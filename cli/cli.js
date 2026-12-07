@@ -2,7 +2,7 @@
 'use strict';
 // mock-users CLI (interface I1 v1). Node stdlib only.
 // JSON to stdout; errors to stderr; exit 0 on success, 1 on any error.
-const BASE = (process.env.MOCK_USERS_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
+const BASE = (process.env.MOCK_USERS_URL || 'http://127.0.0.1:3999').replace(/\/+$/, '');
 const INT_FIELDS = new Set(['age', 'limit', 'skip']);
 const USAGE = 'usage: cli.js list [--limit N --skip N] | get <id> | add --firstName X --lastName Y [--age N --email ...]';
 

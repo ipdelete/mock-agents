@@ -32,5 +32,15 @@ out=$(MOCK_USERS_URL=http://127.0.0.1:$HPORT node cli/cli.js get 1 2>"$T/err"); 
 [ $c = 1 ] && [ -z "$out" ] && grep -q "not the mock-users API" "$T/err" && ! grep -q "<" "$T/err" && [ $(wc -l < "$T/err") = 1 ] && ok "non-JSON server -> one-line error, no HTML, exit 1" || ko "non-JSON server (exit $c)"
 kill $HP; wait $HP 2>/dev/null
 out=$(MOCK_USERS_URL=http://127.0.0.1:1 node cli/cli.js list 2>"$T/err"); c=$?; [ $c = 1 ] && [ -z "$out" ] && grep -q "cannot reach" "$T/err" && ok "API down -> stderr, exit 1" || ko "unreachable (exit $c)"
+# Default URL (I1 v2): with MOCK_USERS_URL unset the CLI must use http://127.0.0.1:3999.
+# A stub is bound on :3999 if it is free; if not (e.g. the real API runs there), the error/output must still name :3999 or succeed.
+PORT=3999 node cli/test/stub.js > "$T/dport" 2>/dev/null & DP=$!; sleep 0.5
+out=$(env -u MOCK_USERS_URL node cli/cli.js get 1 2>"$T/err"); c=$?
+if [ -s "$T/dport" ]; then
+  [ $c = 0 ] && echo "$out" | node -e "if(($J).id!==1) process.exit(1)" && ok "default URL is 127.0.0.1:3999 (stub bound there)" || ko "default URL (exit $c)"
+else
+  { [ $c = 0 ] || grep -q "127.0.0.1:3999" "$T/err"; } && ok "default URL is 127.0.0.1:3999 (port busy; answered or named in error)" || ko "default URL (exit $c)"
+fi
+kill $DP 2>/dev/null; wait $DP 2>/dev/null
 rm -rf "$T"
 echo "$PASS passed, $FAIL failed"; [ $FAIL = 0 ]
