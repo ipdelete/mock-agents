@@ -84,12 +84,14 @@ The CLI prints JSON (`list`, `get`) or markdown (`soul`) on stdout. Errors go to
 
 ## Tests
 
+From the repository root, name the test files. On Node 22, `node --test test/` with a folder path is read as a module and fails.
+
 ```sh
-node --test test/agents.test.js     # API, CLI and the data contract
-node api/data/check-souls.js        # the seed souls follow the Genesis soul template
+node --test test/agents.test.js evals/test/*.test.js   # API, CLI, data contract, answer keys and the eval harness
+node api/data/check-souls.js                           # the seed souls follow the Genesis soul template
 ```
 
-The tests check the data files, the API and the CLI. They read whatever is in `api/data/`.
+The tests check the data files, the API, the CLI, the answer keys and the eval harness. They read whatever is in `api/data/` and `evals/keys/`. The harness tests use a stub `pi` and call no model.
 
 ## Evals: does a soul take?
 
@@ -136,7 +138,7 @@ Run folders are written to be committed: pretty-printed JSON and plain text, wit
 
 Each call runs in its own empty temporary folder with `--no-session --no-context-files --no-extensions --no-skills --no-prompt-templates`, so nothing from your own Pi setup or an earlier call affects the result.
 
-The harness tests use a stub `pi` and call no model:
+The harness tests use a stub `pi` and call no model. Name the files; don't pass a folder:
 
 ```sh
 node --test evals/test/*.test.js

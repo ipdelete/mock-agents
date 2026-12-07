@@ -12,6 +12,7 @@ const lib = require('../lib.js');
 const ROOT = path.join(__dirname, '..', '..');
 const STUB = path.join(__dirname, '..', 'fixtures', 'stub-pi.js');
 const RUN = path.join(ROOT, 'evals', 'run.js');
+const SLUG = 'agathe-brennock';
 
 // Make the stub executable as `pi` through PI_BIN.
 function stubBin() {
@@ -20,7 +21,9 @@ function stubBin() {
   fs.writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${STUB}" "$@"\n`, { mode: 0o755 });
   return { bin, dir };
 }
+// Tests pin one soul with --souls unless they pass their own, so they don't depend on how many keys exist.
 function runCli(args, env = {}) {
+  if (args.includes('--model') && !args.includes('--souls')) args = [...args, '--souls', SLUG];
   const { bin, dir } = stubBin();
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-run-'));
   const log = path.join(out, 'stub.log');
@@ -32,7 +35,6 @@ function runCli(args, env = {}) {
 }
 const readJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const cleanup = r => fs.rmSync(r.out, { recursive: true, force: true });
-const SLUG = 'agathe-brennock';
 const SOUL = fs.readFileSync(path.join(ROOT, 'api', 'data', 'souls', `${SLUG}.md`), 'utf8');
 
 test('RC-harness-setup: judge == subject is refused before any model call (also case and provider-prefix variants)', () => {
@@ -218,4 +220,18 @@ test('T5 committable: run files are pretty JSON/text with no absolute home, temp
     assert.match(c.subject.reply, /<redacted>/); assert.match(c.subject.reply, /~\/notes/); assert.match(c.subject.reply, /<repo>\/api/);
     assert.ok(c.subject.events.every(e => e.type !== 'message_update' && e.type !== 'agent_end'), 'streaming deltas and duplicate transcripts dropped');
   } finally { cleanup(r); }
+});
+
+test('all keys: with no --souls the run covers every evals/keys/*.json (I1: adding a soul needs no code change)', () => {
+  const keys = fs.readdirSync(path.join(ROOT, 'evals', 'keys')).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')).sort();
+  const { bin, dir } = stubBin();
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-run-'));
+  try {
+    const r = spawnSync(process.execPath, [RUN, '--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1', '--out', path.join(out, 'run')], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PI_BIN: bin }, timeout: 300000 });
+    assert.equal(r.status, 0, r.stderr);
+    const s = readJson(path.join(out, 'run', 'setup.json'));
+    assert.deepEqual(s.souls.map(x => x.slug).sort(), keys);
+    assert.equal(fs.readdirSync(path.join(out, 'run', 'calls')).length, keys.length * 4 * 2);
+    for (const k of keys) assert.match(r.stdout, new RegExp(`^${k}\\s+name\\s`, 'm'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true }); }
 });
