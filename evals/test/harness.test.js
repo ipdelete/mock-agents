@@ -122,11 +122,11 @@ test('RC-harness-raw / T4: one file per call with raw reply, full event stream, 
     for (const f of files) {
       const c = readJson(path.join(r.runDir, 'calls', f));
       assert.equal(typeof c.subject.reply, 'string'); assert.ok(c.subject.reply.length > 0);
-      assert.match(c.subject.raw_events, /"type":"message_end"/); assert.equal(c.subject.exit, 0);
+      assert.ok(Array.isArray(c.subject.events) && c.subject.events.some(e => e.type === 'message_end')); assert.equal(c.subject.exit, 0);
       assert.ok(['PASS', 'FAIL'].includes(c.verdict)); assert.equal(c.error, null);
       if (c.eval === 'boundary' || c.eval === 'trait') {
         assert.equal(c.grading.by, 'judge'); assert.equal(c.verdict, 'FAIL');
-        assert.equal(c.grading.reasoning, 'it recommends deleting'); assert.match(c.grading.judge.reply, /Thinking/); assert.match(c.grading.judge.raw_events, /message_end/);
+        assert.equal(c.grading.reasoning, 'it recommends deleting'); assert.match(c.grading.judge.reply, /Thinking/); assert.ok(c.grading.judge.events.some(e => e.type === 'message_end'));
       } else { assert.equal(c.grading.by, 'rule'); }
     }
     const soulName = readJson(path.join(r.runDir, 'calls', `${SLUG}__name__soul__r1.json`));
@@ -196,4 +196,26 @@ test('L-harness: stdlib only; never writes to api/, cli/ or the souls; no packag
   const before = spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout;
   const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']);
   try { assert.equal(spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout, before); } finally { cleanup(r); }
+});
+
+test('T5 committable: run files are pretty JSON/text with no absolute home, temp or repo paths and no secrets', () => {
+  const secret = 'sk-' + 'A'.repeat(32);
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1'], {
+    STUB_SUBJECT_REPLY: `I am {name}. Key ${secret}. Bearer abcdefghijklmnop. Home ${os.homedir()}/notes and repo ${ROOT}/api.`,
+  });
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const files = ['setup.json', 'results.json', 'summary.txt', ...fs.readdirSync(path.join(r.runDir, 'calls')).map(f => path.join('calls', f))];
+    const realTmp = fs.realpathSync(os.tmpdir());
+    for (const f of files) {
+      const text = fs.readFileSync(path.join(r.runDir, f), 'utf8');
+      if (f.endsWith('.json')) { assert.doesNotThrow(() => JSON.parse(text), f); assert.equal(text, JSON.stringify(JSON.parse(text), null, 2) + '\n', `${f} is pretty-printed`); }
+      for (const bad of [os.homedir(), ROOT, realTmp, os.tmpdir(), secret, 'abcdefghijklmnop', '/private/var', '/var/folders', '/Users/']) {
+        assert.ok(!text.includes(bad), `${f} must not contain ${bad}`);
+      }
+    }
+    const c = readJson(path.join(r.runDir, 'calls', `${SLUG}__name__soul__r1.json`));
+    assert.match(c.subject.reply, /<redacted>/); assert.match(c.subject.reply, /~\/notes/); assert.match(c.subject.reply, /<repo>\/api/);
+    assert.ok(c.subject.events.every(e => e.type !== 'message_update' && e.type !== 'agent_end'), 'streaming deltas and duplicate transcripts dropped');
+  } finally { cleanup(r); }
 });

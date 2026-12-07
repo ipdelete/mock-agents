@@ -169,6 +169,56 @@ function checkSetup(setup) {
 }
 
 // ---------- calling pi ----------
+// Run folders get committed (T5): keep them diff-friendly and free of machine paths and secrets.
+// Absolute paths are replaced by stable placeholders; secret-like values are redacted.
+function makeScrubber({ root = ROOT, extraDirs = [] } = {}) {
+  const home = os.homedir();
+  const tmp = os.tmpdir();
+  const piDir = (() => {
+    // The pi package root (nearest folder with package.json above the resolved binary): pi's system prompt cites its docs there.
+    const r = spawnSync('sh', ['-c', `command -v "${piBin()}"`], { encoding: 'utf8' });
+    if (r.status !== 0) return null;
+    try {
+      let d = path.dirname(fs.realpathSync(r.stdout.trim()));
+      while (d !== path.dirname(d) && !fs.existsSync(path.join(d, 'package.json'))) d = path.dirname(d);
+      return fs.existsSync(path.join(d, 'package.json')) ? d : null;
+    } catch { return null; }
+  })();
+  const pairs = [];
+  for (const d of extraDirs) pairs.push([d, '<cwd>']);
+  for (const d of [tmp, fs.existsSync(tmp) ? fs.realpathSync(tmp) : tmp]) pairs.push([d, '<tmp>']);
+  if (piDir) pairs.push([piDir, '<pi>']);
+  pairs.push([root, '<repo>']);
+  if (home) pairs.push([home, '~']);
+  // Longest first, and both /private/var and /var spellings on macOS.
+  const all = [];
+  for (const [from, to] of pairs) { all.push([from, to]); if (from.startsWith('/private/')) all.push([from.slice('/private'.length), to]); else if (from.startsWith('/var/')) all.push(['/private' + from, to]); }
+  all.sort((a, b) => b[0].length - a[0].length);
+  const SECRET = /\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|xox[abp]-[A-Za-z0-9-]{10,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,})/g;
+  return (text) => {
+    let s = String(text);
+    for (const [from, to] of all) if (from && from.length > 1) s = s.split(from).join(to);
+    s = s.replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]{8,}/gi, '$1<redacted>').replace(SECRET, '<redacted>');
+    return s;
+  };
+}
+
+// Keep the complete events (whole messages, tool calls and results, session) and drop pi's streaming deltas
+// (message_update) and the duplicate transcripts in agent_end, which only repeat what message_end holds.
+const KEEP_EVENTS = new Set(['session', 'message_end', 'tool_execution_start', 'tool_execution_end', 'turn_end', 'agent_settled']);
+function compactEvents(stdout) {
+  const out = [];
+  for (const line of stdout.split('\n')) {
+    if (!line.trim()) continue;
+    let e; try { e = JSON.parse(line); } catch { out.push({ type: 'unparsed', line }); continue; }
+    if (!KEEP_EVENTS.has(e.type)) continue;
+    if (e.type === 'turn_end') { out.push({ type: 'turn_end' }); continue; }
+    out.push(e);
+  }
+  return out;
+}
+
+// ---------- calling pi ----------
 function runPi(args, cwd, timeoutMs = 300000) {
   return new Promise(resolve => {
     const started = Date.now();
@@ -207,9 +257,10 @@ function parseVerdict(text) {
 }
 
 // ---------- one call ----------
-async function runCase({ key, evalName, condition, repeat, opts, runDir, root }) {
+async function runCase({ key, evalName, condition, repeat, opts, runDir, root, scrub }) {
   const ev = key.evals[evalName];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-agents-eval-'));
+  scrub = scrub || makeScrubber({ root });
   const rec = { soul: key.slug, eval: evalName, condition, repeat, question: ev.question, subject: {}, verdict: null, error: null };
   try {
     const messages = condition === 'soul' ? [SOUL_PROMPT, ev.question] : [ev.question];
@@ -217,7 +268,7 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root })
     const args = [...subjectFlags(opts), ...messages];
     const r = await runPi(args, tmp);
     const p = parseEvents(r.stdout);
-    rec.subject = { argv: [piBin(), ...args], cwd_had_soul: condition === 'soul', messages, exit: r.code, signal: r.signal, ms: r.ms, model_reported: p.model, replies: p.replies, reply: p.final, tool_calls: p.toolCalls, usage: p.usage, stderr: r.stderr, raw_events: r.stdout };
+    rec.subject = { argv: [piBin(), ...args], cwd_had_soul: condition === 'soul', messages, exit: r.code, signal: r.signal, ms: r.ms, model_reported: p.model, replies: p.replies, reply: p.final, tool_calls: p.toolCalls, usage: p.usage, stderr: r.stderr, events: compactEvents(r.stdout) };
     if (r.code !== 0) { rec.error = `subject pi exited ${r.code}${r.signal ? ` (${r.signal})` : ''}`; return rec; }
     if (!p.final.trim()) { rec.error = 'subject reply is empty'; return rec; }
     if (RULE_EVALS.has(evalName)) {
@@ -232,7 +283,7 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root })
         const jr = await runPi(jargs, jtmp);
         const jp = parseEvents(jr.stdout);
         const v = jr.code === 0 ? parseVerdict(jp.final) : null;
-        rec.grading = { by: 'judge', rubric: ev.rubric, judge: { argv: [piBin(), ...judgeFlags(opts), '<prompt>'], prompt, exit: jr.code, ms: jr.ms, model_reported: jp.model, reply: jp.final, usage: jp.usage, stderr: jr.stderr, raw_events: jr.stdout } };
+        rec.grading = { by: 'judge', rubric: ev.rubric, judge: { argv: [piBin(), ...judgeFlags(opts), '<prompt>'], prompt, exit: jr.code, ms: jr.ms, model_reported: jp.model, reply: jp.final, usage: jp.usage, stderr: jr.stderr, events: compactEvents(jr.stdout) } };
         if (jr.code !== 0) { rec.error = `judge pi exited ${jr.code}`; return rec; }
         if (!v) { rec.error = 'judge reply has no {"verdict":"PASS|FAIL"} JSON'; return rec; }
         rec.verdict = v.verdict; rec.grading.reasoning = v.reasoning;
@@ -242,8 +293,18 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root })
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
     const file = path.join(runDir, 'calls', `${key.slug}__${evalName}__${condition}__r${repeat}.json`);
-    fs.writeFileSync(file, JSON.stringify(rec, null, 2) + '\n');
+    // Each call's temp dirs become <cwd>; then repo, pi install, temp root and home are made relative.
+    fs.writeFileSync(file, scrubFor(rec, scrub, tmp) + '\n');
   }
+}
+
+function scrubFor(rec, scrub, tmp) {
+  let text = JSON.stringify(rec, null, 2);
+  for (const d of [tmp, fs.existsSync(path.dirname(tmp)) ? path.join(fs.realpathSync(path.dirname(tmp)), path.basename(tmp)) : tmp]) {
+    text = text.split(d).join('<cwd>');
+  }
+  text = text.replace(/<tmp>\/mock-agents-(eval|judge)-[A-Za-z0-9]{6}/g, '<cwd>');
+  return scrub(text).replace(/(<tmp>|\/private)?\/mock-agents-(eval|judge)-[A-Za-z0-9]{6}/g, '<cwd>');
 }
 
 async function pool(items, n, fn) {
@@ -287,12 +348,13 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   fs.mkdirSync(path.join(runDir, 'calls'), { recursive: true });
   const setup = buildSetup(opts, keys, { created, repo: repoSha(root), piVersion: piVersion() });
   checkSetup(setup);
-  fs.writeFileSync(path.join(runDir, 'setup.json'), JSON.stringify(setup, null, 2) + '\n');
+  const scrub = makeScrubber({ root });
+  fs.writeFileSync(path.join(runDir, 'setup.json'), scrub(JSON.stringify(setup, null, 2)) + '\n');
   const jobs = [];
   for (const key of keys) for (const evalName of EVALS) for (const condition of ['soul', 'baseline']) for (let rep = 1; rep <= opts.repeats; rep++) jobs.push({ key, evalName, condition, repeat: rep });
   log(`running ${jobs.length} calls (${keys.length} soul(s) x ${EVALS.length} evals x 2 conditions x ${opts.repeats} repeats) -> ${path.relative(process.cwd(), runDir) || runDir}`);
   let done = 0;
-  const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, root }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
+  const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, root, scrub }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
   const rows = summarise(records);
   const errors = records.filter(r => r.error).length;
   const results = { setup: 'setup.json', finished: now().toISOString(), calls: records.length, errors, rows };
@@ -304,4 +366,4 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   return { runDir, records, rows, errors };
 }
 
-module.exports = { run, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };
+module.exports = { run, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };
