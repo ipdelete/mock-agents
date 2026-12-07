@@ -25,6 +25,12 @@ const FIXED = [
 ];
 // Bracketed template placeholders that must not survive, e.g. "[Define the division of labor here.]"
 const PLACEHOLDER = /\[(Define|Add|List|builder|their)[^\]]*\]/;
+// Testable decision traits of the control souls (note N-souls-control-traits); the Pi check relies on them.
+const CONTROL_TRAITS = {
+  'ilse-marrowby': ['- **Provenance before memory.**', '- **Nothing is thrown away; it is moved to cold storage.**'],
+  'tobiah-fenwright': ['- **Levels first, gates second.**', '- **One boat in the lock at a time.**'],
+  'priya-saltmarsh': ['- **One short question before any advice.**', '- **Read it back.**'],
+};
 
 let failed = 0;
 function check(name, ok, detail) {
@@ -72,6 +78,12 @@ for (const a of agents) {
   const lost = FIXED.filter(t => !md.includes(t));
   check(`#${a.id} ${a.slug}: template fixed text kept`, lost.length === 0, `missing ${JSON.stringify(lost)}`);
   check(`#${a.id} ${a.slug}: no template placeholders left`, !PLACEHOLDER.test(md), (md.match(PLACEHOLDER) || [])[0]);
+  if (a.control) {
+    const traits = CONTROL_TRAITS[a.slug] || [];
+    const coreTruths = md.split('## Core Truths')[1]?.split('## Boundaries')[0] || '';
+    check(`#${a.id} ${a.slug}: control has its testable decision traits in Core Truths`,
+      traits.length > 0 && traits.every(t => coreTruths.includes(t)), `expected ${JSON.stringify(traits)}`);
+  }
 }
 
 const files = fs.readdirSync(SOULS).filter(f => f.endsWith('.md'));
