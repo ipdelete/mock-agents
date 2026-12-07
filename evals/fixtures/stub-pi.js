@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Stub `pi` for offline tests (never calls a model). Emits pi 1.6.0's --mode json event shapes.
+// Kept outside evals/test/ so that `node --test` (which runs every .js under a test/ folder) never runs it as a test.
 // Behaviour is controlled by env vars:
 //   STUB_LOG            file to append one JSON line per call (argv, cwd, files in cwd, SOUL.md text if present)
 //   STUB_SUBJECT_REPLY  reply text for subject calls; '{name}' is replaced by the first heading of SOUL.md if present

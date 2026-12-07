@@ -1,4 +1,4 @@
-// Offline tests for the eval harness. They use a stub pi (evals/test/stub-pi.js); no model is called.
+// Offline tests for the eval harness. They use a stub pi (evals/fixtures/stub-pi.js); no model is called.
 // Run from the repo root:  node --test evals/test/*.test.js
 'use strict';
 const test = require('node:test');
@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 const lib = require('../lib.js');
 
 const ROOT = path.join(__dirname, '..', '..');
-const STUB = path.join(__dirname, 'stub-pi.js');
+const STUB = path.join(__dirname, '..', 'fixtures', 'stub-pi.js');
 const RUN = path.join(ROOT, 'evals', 'run.js');
 
 // Make the stub executable as `pi` through PI_BIN.
