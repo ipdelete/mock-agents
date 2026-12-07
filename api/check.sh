@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # End-to-end check of the real API process against interface I1 v1.
-# Usage (from the repo root): bash api/check.sh     Needs: node, curl. Uses PORT (default 3999).
+# Usage (from the repo root): bash api/check.sh     Needs: node, curl. Main checks use PORT (default 3998);
+# a final step starts the server with PORT unset and expects the I1 v2 default 3999.
 set -u
-PORT="${PORT:-3999}"
+PORT="${PORT:-3998}"
 B="http://127.0.0.1:$PORT"
 pass=0; fail=0
 ok() { echo "PASS $*"; pass=$((pass+1)); }
@@ -39,5 +40,17 @@ PORT="$PORT" node api/server.js >/dev/null 2>&1 &
 pid=$!
 for _ in $(seq 1 50); do curl -s -o /dev/null "$B/users" && break; sleep 0.1; done
 expect "after restart: added user gone (memory only)" 404 "$(code "$B/users/13")"
+kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+
+# I1 v2: with PORT unset the server listens on the default 3999 (skipped if 3999 is busy).
+if node -e "require('node:net').createServer().once('error',()=>process.exit(1)).listen(3999,'127.0.0.1',function(){this.close()})"; then
+  env -u PORT node api/server.js >/tmp/mock-users-api-default.$$.log 2>&1 &
+  pid=$!
+  for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:3999/users" && break; sleep 0.1; done
+  expect "PORT unset -> default 3999" "mock-users API listening on http://127.0.0.1:3999" "$(head -1 /tmp/mock-users-api-default.$$.log)"
+  rm -f /tmp/mock-users-api-default.$$.log
+else
+  echo "SKIP default-port check: 3999 is in use"
+fi
 echo "RESULT pass=$pass fail=$fail"
 [ "$fail" -eq 0 ]
