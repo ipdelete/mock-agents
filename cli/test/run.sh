@@ -25,6 +25,12 @@ node cli/cli.js add --firstName X 2>/dev/null; [ $? = 1 ] && ok "add missing --l
 node cli/cli.js add --firstName X --lastName Y --age old 2>/dev/null; [ $? = 1 ] && ok "add --age non-int -> exit 1" || ko "age validation"
 node cli/cli.js bogus 2>/dev/null; [ $? = 1 ] && ok "unknown command -> exit 1" || ko "unknown cmd"
 [ -n "$SP" ] && { kill $SP; wait $SP 2>/dev/null; }
+# R-port-3000: a non-I1 server (HTML) on the URL -> one-line clear error, no body dump, exit 1
+node -e 'const s=require("http").createServer((q,r)=>{r.writeHead(404,{"Content-Type":"text/html"});r.end("<!DOCTYPE html><title>Grafana</title>")}).listen(0,"127.0.0.1",()=>console.log(s.address().port))' > "$T/hport" & HP=$!
+for i in 1 2 3 4 5 6 7 8 9 10; do HPORT=$(cat "$T/hport"); [ -n "$HPORT" ] && break; sleep 0.2; done
+out=$(MOCK_USERS_URL=http://127.0.0.1:$HPORT node cli/cli.js get 1 2>"$T/err"); c=$?
+[ $c = 1 ] && [ -z "$out" ] && grep -q "not the mock-users API" "$T/err" && ! grep -q "<" "$T/err" && [ $(wc -l < "$T/err") = 1 ] && ok "non-JSON server -> one-line error, no HTML, exit 1" || ko "non-JSON server (exit $c)"
+kill $HP; wait $HP 2>/dev/null
 out=$(MOCK_USERS_URL=http://127.0.0.1:1 node cli/cli.js list 2>"$T/err"); c=$?; [ $c = 1 ] && [ -z "$out" ] && grep -q "cannot reach" "$T/err" && ok "API down -> stderr, exit 1" || ko "unreachable (exit $c)"
 rm -rf "$T"
 echo "$PASS passed, $FAIL failed"; [ $FAIL = 0 ]

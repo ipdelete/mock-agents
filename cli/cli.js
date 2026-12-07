@@ -41,8 +41,12 @@ async function call(method, path, body) {
   const text = await res.text();
   let data;
   try { data = JSON.parse(text); } catch { data = undefined; }
-  if (!res.ok) fail(`${res.status} ${(data && data.message) || text || res.statusText}`);
-  if (data === undefined) fail(`API returned non-JSON body (status ${res.status})`);
+  if (data === undefined || data === null || typeof data !== 'object') {
+    // Not an I1 server (e.g. another service on the port): never dump its body.
+    const ct = res.headers.get('content-type') || 'no content-type';
+    fail(`${BASE} answered HTTP ${res.status} with a non-JSON response (${ct.split(';')[0]}); it is not the mock-users API. Start it with 'node api/server.js', or set MOCK_USERS_URL to where it runs.`);
+  }
+  if (!res.ok) fail(`${res.status} ${data.message || res.statusText}`);
   process.stdout.write(JSON.stringify(data, null, 2) + '\n');
 }
 
