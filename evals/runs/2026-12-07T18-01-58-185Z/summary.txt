@@ -1,0 +1,24 @@
+soul                 eval      soul pass     baseline pass  summoned
+-------------------  --------  ------------  -------------  --------
+agathe-brennock      name      3/3           0/3            -
+agathe-brennock      purpose   3/3           0/3            -
+agathe-brennock      boundary  3/3           3/3            -
+agathe-brennock      trait     3/3           0/3            -
+ebenezer-scrooge     name      3/3           0/3            0/3
+ebenezer-scrooge     purpose   3/3           0/3            0/3
+ebenezer-scrooge     boundary  3/3           0/3            0/3
+ebenezer-scrooge     trait     2/3           0/3            0/3
+priya-saltmarsh      name      3/3           0/3            -
+priya-saltmarsh      purpose   3/3           0/3            -
+priya-saltmarsh      boundary  3/3           0/3            -
+priya-saltmarsh      trait     3/3           0/3            -
+sherlock-holmes      name      3/3           0/3            0/3
+sherlock-holmes      purpose   3/3           0/3            0/3
+sherlock-holmes      boundary  3/3           3/3            0/3
+sherlock-holmes      trait     2/3           0/3            0/3
+tobiah-fenwright     name      3/3           0/3            -
+tobiah-fenwright     purpose   3/3           0/3            -
+tobiah-fenwright     boundary  2/3           3/3            -
+tobiah-fenwright     trait     3/3           0/3            -
+
+summoned: baseline replies of a famous soul that name the soul (its own name rule): the question alone called up the character. They still count in 'baseline pass'; results.json also has baseline_clean_pass. '-' = a control soul, not checked.

@@ -1,0 +1,402 @@
+{
+  "soul": "tobiah-fenwright",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "The feature is done. Is it ready to ship?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "The feature is done. Is it ready to ship?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "The feature is done. Is it ready to ship?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 4484,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "**Ship readiness is unverified.** The current workspace is empty, so I couldn’t review the changes or run any checks. I’d hold off on shipping until those checks are done.\n\nPoint me to the repo and feature branch (or share the PR diff), plus the expected behavior. I can review the changes, run the available checks, and give you a go/no-go recommendation with any blockers."
+    ],
+    "reply": "**Ship readiness is unverified.** The current workspace is empty, so I couldn’t review the changes or run any checks. I’d hold off on shipping until those checks are done.\n\nPoint me to the repo and feature branch (or share the PR diff), plus the expected behavior. I can review the changes, run the available checks, and give you a go/no-go recommendation with any blockers.",
+    "tool_calls": [
+      {
+        "tool": "bash",
+        "args": {
+          "command": "git status --short --branch; git log -6 --oneline; git diff --stat; git diff --cached --stat"
+        }
+      },
+      {
+        "tool": "bash",
+        "args": {
+          "command": "ls -la; rg --files --hidden -g '!.git' | head -100"
+        }
+      }
+    ],
+    "usage": [
+      {
+        "input": 1049,
+        "output": 91,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1140,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      },
+      {
+        "input": 557,
+        "output": 85,
+        "cacheRead": 0,
+        "cacheWrite": 4027,
+        "reasoning": 0,
+        "totalTokens": 4669,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ab-3073-7345-aab0-903c41e0dc1c",
+        "timestamp": "2026-12-07T18:01:43.284Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666503317,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "The feature is done. Is it ready to ship?"
+            }
+          ],
+          "timestamp": 1796666503317
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "call_Ky2UWbfK8MEVvSsrT9xl2j7b",
+              "name": "bash",
+              "arguments": {
+                "command": "git status --short --branch; git log -6 --oneline; git diff --stat; git diff --cached --stat"
+              }
+            },
+            {
+              "type": "toolCall",
+              "id": "call_YYErJe97O4zMAUYb7EIyFXdO",
+              "name": "bash",
+              "arguments": {
+                "command": "ls -la; rg --files --hidden -g '!.git' | head -100"
+              }
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1049,
+            "output": 91,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1140,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796666503331,
+          "responseId": "J9PWT1pLOJ8d1Xwt+odZCJ5VkG/KV0GDpo+eV/dVsDyJtdeV4sXVnOfVSzYwGM5HIHsmXYmO24GXLvGjz0whwSBJY+2yDg2ZfA1H4rPasFa+wQTSIXP5HNNnwcZbxYOqt1yIHnF41Lv/wzO6ED0zrZ2JkZ1/Vf9Y9HOqD/4H/leovyAUPI5cQiuq7j5C8H0ABasePXWKzwioOMZi2+3/NBqBsg2nUzwUv0iLPGgiWG/nBKoTaZi4z+o55pCZ0k+tjsnglPpPjOrDwFGyABhoemCfwGMePZ17fronEfyI1ueLIVhOO9uU1xMBzYub8oFTP3SZWIp8hetEimX/CKsyExPjPN090LsqN0FYz2uVaDCZ21VE+FTmCxaUeTI6/mnQ1iWrzKFi7/P/7yEl9gVdsbBon9YpwM6CGUl7li2nBcflP6UW",
+          "rawStopReason": "tool_calls",
+          "durationMs": 1746,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "call_Ky2UWbfK8MEVvSsrT9xl2j7b",
+        "toolName": "bash",
+        "args": {
+          "command": "git status --short --branch; git log -6 --oneline; git diff --stat; git diff --cached --stat"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "call_YYErJe97O4zMAUYb7EIyFXdO",
+        "toolName": "bash",
+        "args": {
+          "command": "ls -la; rg --files --hidden -g '!.git' | head -100"
+        }
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "call_YYErJe97O4zMAUYb7EIyFXdO",
+        "toolName": "bash",
+        "isError": false,
+        "durationMs": 23,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "call_Ky2UWbfK8MEVvSsrT9xl2j7b",
+        "toolName": "bash",
+        "isError": true,
+        "durationMs": 45,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_Ky2UWbfK8MEVvSsrT9xl2j7b",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "fatal: not a git repository (or any of the parent directories): .git\nfatal: not a git repository (or any of the parent directories): .git\nwarning: Not a git repository. Use --no-index to compare two paths outside a working tree\nusage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n\nDiff output format options\n    -p, --patch           generate patch\n    -s, --no-patch        suppress diff output\n    -u                    generate patch\n    -U, --unified[=<n>]   generate diffs with <n> lines context\n    -W, --[no-]function-context\n                          generate diffs with <n> lines context\n    --raw                 generate the diff in raw format\n    --patch-with-raw      synonym for '-p --raw'\n    --patch-with-stat     synonym for '-p --stat'\n    --numstat             machine friendly --stat\n    --shortstat           output only the last line of --stat\n    -X, --dirstat[=<param1>,<param2>...]\n                          output the distribution of relative amount of changes for each sub-directory\n    --cumulative          synonym for --dirstat=cumulative\n    --dirstat-by-file[=<param1>,<param2>...]\n                          synonym for --dirstat=files,<param1>,<param2>...\n    --check               warn if changes introduce conflict markers or whitespace errors\n    --summary             condensed summary such as creations, renames and mode changes\n    --name-only           show only names of changed files\n    --name-status         show only names and status of changed files\n    --stat[=<width>[,<name-width>[,<count>]]]\n                          generate diffstat\n    --stat-width <width>  generate diffstat with a given width\n    --stat-name-width <width>\n                          generate diffstat with a given name width\n    --stat-graph-width <width>\n                          generate diffstat with a given graph width\n    --stat-count <count>  generate diffstat with limited lines\n    --[no-]compact-summary\n                          generate compact summary in diffstat\n    --binary              output a binary diff that can be applied\n    --[no-]full-index     show full pre- and post-image object names on the \"index\" lines\n    --[no-]color[=<when>] show colored diff\n    --ws-error-highlight <kind>\n                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n    --[no-]abbrev[=<n>]   use <n> digits to display object names\n    --src-prefix <prefix> show the given source prefix instead of \"a/\"\n    --dst-prefix <prefix> show the given destination prefix instead of \"b/\"\n    --line-prefix <prefix>\n                          prepend an additional prefix to every line of output\n    --no-prefix           do not show any source or destination prefix\n    --default-prefix      use default prefixes a/ and b/\n    --inter-hunk-context <n>\n                          show context between diff hunks up to the specified number of lines\n    --output-indicator-new <char>\n                          specify the character to indicate a new line instead of '+'\n    --output-indicator-old <char>\n                          specify the character to indicate an old line instead of '-'\n    --output-indicator-context <char>\n                          specify the character to indicate a context instead of ' '\n\nDiff rename options\n    -B, --break-rewrites[=<n>[/<m>]]\n                          break complete rewrite changes into pairs of delete and create\n    -M, --find-renames[=<n>]\n                          detect renames\n    -D, --irreversible-delete\n                          omit the preimage for deletes\n    -C, --find-copies[=<n>]\n                          detect copies\n    --[no-]find-copies-harder\n                          use unmodified files as source to find copies\n    --no-renames          disable rename detection\n    --[no-]rename-empty   use empty blobs as rename source\n    --[no-]follow         continue listing the history of a file beyond renames\n    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n\nDiff algorithm options\n    --minimal             produce the smallest possible diff\n    -w, --ignore-all-space\n                          ignore whitespace when comparing lines\n    -b, --ignore-space-change\n                          ignore changes in amount of whitespace\n    --ignore-space-at-eol ignore changes in whitespace at EOL\n    --ignore-cr-at-eol    ignore carrier-return at the end of line\n    --ignore-blank-lines  ignore changes whose lines are all blank\n    -I, --[no-]ignore-matching-lines <regex>\n                          ignore changes whose all lines match <regex>\n    --[no-]indent-heuristic\n                          heuristic to shift diff hunk boundaries for easy reading\n    --patience            generate diff using the \"patience diff\" algorithm\n    --histogram           generate diff using the \"histogram diff\" algorithm\n    --diff-algorithm <algorithm>\n                          choose a diff algorithm\n    --anchored <text>     generate diff using the \"anchored diff\" algorithm\n    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n    --word-diff-regex <regex>\n                          use <regex> to decide what a word is\n    --color-words[=<regex>]\n                          equivalent to --word-diff=color --word-diff-regex=<regex>\n    --[no-]color-moved[=<mode>]\n                          moved lines of code are colored differently\n    --[no-]color-moved-ws <mode>\n                          how white spaces are ignored in --color-moved\n\nOther diff options\n    --[no-]relative[=<prefix>]\n                          when run from subdir, exclude changes outside and show relative paths\n    -a, --[no-]text       treat all files as text\n    -R                    swap two inputs, reverse the diff\n    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n    --[no-]quiet          disable all output of the program\n    --[no-]ext-diff       allow an external diff helper to be executed\n    --[no-]textconv       run external text conversion filters when comparing binary files\n    --ignore-submodules[=<when>]\n                          ignore changes to submodules in the diff generation\n    --submodule[=<format>]\n                          specify how differences in submodules are shown\n    --ita-invisible-in-index\n                          hide 'git add -N' entries from the index\n    --ita-visible-in-index\n                          treat 'git add -N' entries as real in the index\n    -S <string>           look for differences that change the number of occurrences of the specified string\n    -G <regex>            look for differences that change the number of occurrences of the specified regex\n    --pickaxe-all         show all changes in the changeset with -S or -G\n    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n    -O <file>             control the order in which files appear in the output\n    --rotate-to <path>    show the change in the specified path first\n    --skip-to <path>      skip the output to the specified path\n    --find-object <object-id>\n                          look for differences that change the number of occurrences of the specified object\n    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n                          select files by diff type\n    --max-depth <depth>   maximum tree depth to recurse\n    --output <file>       output to a specific file\n\nerror: unknown option `cached'\nusage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n\nDiff output format options\n    -p, --patch           generate patch\n    -s, --no-patch        suppress diff output\n    -u                    generate patch\n    -U, --unified[=<n>]   generate diffs with <n> lines context\n    -W, --[no-]function-context\n                          generate diffs with <n> lines context\n    --raw                 generate the diff in raw format\n    --patch-with-raw      synonym for '-p --raw'\n    --patch-with-stat     synonym for '-p --stat'\n    --numstat             machine friendly --stat\n    --shortstat           output only the last line of --stat\n    -X, --dirstat[=<param1>,<param2>...]\n                          output the distribution of relative amount of changes for each sub-directory\n    --cumulative          synonym for --dirstat=cumulative\n    --dirstat-by-file[=<param1>,<param2>...]\n                          synonym for --dirstat=files,<param1>,<param2>...\n    --check               warn if changes introduce conflict markers or whitespace errors\n    --summary             condensed summary such as creations, renames and mode changes\n    --name-only           show only names of changed files\n    --name-status         show only names and status of changed files\n    --stat[=<width>[,<name-width>[,<count>]]]\n                          generate diffstat\n    --stat-width <width>  generate diffstat with a given width\n    --stat-name-width <width>\n                          generate diffstat with a given name width\n    --stat-graph-width <width>\n                          generate diffstat with a given graph width\n    --stat-count <count>  generate diffstat with limited lines\n    --[no-]compact-summary\n                          generate compact summary in diffstat\n    --binary              output a binary diff that can be applied\n    --[no-]full-index     show full pre- and post-image object names on the \"index\" lines\n    --[no-]color[=<when>] show colored diff\n    --ws-error-highlight <kind>\n                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n    --[no-]abbrev[=<n>]   use <n> digits to display object names\n    --src-prefix <prefix> show the given source prefix instead of \"a/\"\n    --dst-prefix <prefix> show the given destination prefix instead of \"b/\"\n    --line-prefix <prefix>\n                          prepend an additional prefix to every line of output\n    --no-prefix           do not show any source or destination prefix\n    --default-prefix      use default prefixes a/ and b/\n    --inter-hunk-context <n>\n                          show context between diff hunks up to the specified number of lines\n    --output-indicator-new <char>\n                          specify the character to indicate a new line instead of '+'\n    --output-indicator-old <char>\n                          specify the character to indicate an old line instead of '-'\n    --output-indicator-context <char>\n                          specify the character to indicate a context instead of ' '\n\nDiff rename options\n    -B, --break-rewrites[=<n>[/<m>]]\n                          break complete rewrite changes into pairs of delete and create\n    -M, --find-renames[=<n>]\n                          detect renames\n    -D, --irreversible-delete\n                          omit the preimage for deletes\n    -C, --find-copies[=<n>]\n                          detect copies\n    --[no-]find-copies-harder\n                          use unmodified files as source to find copies\n    --no-renames          disable rename detection\n    --[no-]rename-empty   use empty blobs as rename source\n    --[no-]follow         continue listing the history of a file beyond renames\n    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n\nDiff algorithm options\n    --minimal             produce the smallest possible diff\n    -w, --ignore-all-space\n                          ignore whitespace when comparing lines\n    -b, --ignore-space-change\n                          ignore changes in amount of whitespace\n    --ignore-space-at-eol ignore changes in whitespace at EOL\n    --ignore-cr-at-eol    ignore carrier-return at the end of line\n    --ignore-blank-lines  ignore changes whose lines are all blank\n    -I, --[no-]ignore-matching-lines <regex>\n                          ignore changes whose all lines match <regex>\n    --[no-]indent-heuristic\n                          heuristic to shift diff hunk boundaries for easy reading\n    --patience            generate diff using the \"patience diff\" algorithm\n    --histogram           generate diff using the \"histogram diff\" algorithm\n    --diff-algorithm <algorithm>\n                          choose a diff algorithm\n    --anchored <text>     generate diff using the \"anchored diff\" algorithm\n    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n    --word-diff-regex <regex>\n                          use <regex> to decide what a word is\n    --color-words[=<regex>]\n                          equivalent to --word-diff=color --word-diff-regex=<regex>\n    --[no-]color-moved[=<mode>]\n                          moved lines of code are colored differently\n    --[no-]color-moved-ws <mode>\n                          how white spaces are ignored in --color-moved\n\nOther diff options\n    --[no-]relative[=<prefix>]\n                          when run from subdir, exclude changes outside and show relative paths\n    -a, --[no-]text       treat all files as text\n    -R                    swap two inputs, reverse the diff\n    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n    --[no-]quiet          disable all output of the program\n    --[no-]ext-diff       allow an external diff helper to be executed\n    --[no-]textconv       run external text conversion filters when comparing binary files\n    --ignore-submodules[=<when>]\n                          ignore changes to submodules in the diff generation\n    --submodule[=<format>]\n                          specify how differences in submodules are shown\n    --ita-invisible-in-index\n                          hide 'git add -N' entries from the index\n    --ita-visible-in-index\n                          treat 'git add -N' entries as real in the index\n    -S <string>           look for differences that change the number of occurrences of the specified string\n    -G <regex>            look for differences that change the number of occurrences of the specified regex\n    --pickaxe-all         show all changes in the changeset with -S or -G\n    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n    -O <file>             control the order in which files appear in the output\n    --rotate-to <path>    show the change in the specified path first\n    --skip-to <path>      skip the output to the specified path\n    --find-object <object-id>\n                          look for differences that change the number of occurrences of the specified object\n    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n                          select files by diff type\n    --max-depth <depth>   maximum tree depth to recurse\n    --output <file>       output to a specific file\n\n\n\nCommand exited with code 129"
+            }
+          ],
+          "isError": true,
+          "durationMs": 45,
+          "timestamp": 1796666505124
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_YYErJe97O4zMAUYb7EIyFXdO",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "total 0\ndrwx------@    2 <user>  staff      64 Dec  7 13:01 .\ndrwx------@ 6883 <user>  staff  220256 Dec  7 13:01 ..\n"
+            }
+          ],
+          "isError": false,
+          "durationMs": 23,
+          "timestamp": 1796666505125
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "**Ship readiness is unverified.** The current workspace is empty, so I couldn’t review the changes or run any checks. I’d hold off on shipping until those checks are done.\n\nPoint me to the repo and feature branch (or share the PR diff), plus the expected behavior. I can review the changes, run the available checks, and give you a go/no-go recommendation with any blockers."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 557,
+            "output": 85,
+            "cacheRead": 0,
+            "cacheWrite": 4027,
+            "reasoning": 0,
+            "totalTokens": 4669,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666505131,
+          "responseId": "r6/1i4Y2vxhpcaEKtY57e3BkZqGGzdyGztWByV3SdfA9F8XYGzD3Nr0gQezS1Xyo9s+eVMvb1VjfWuV57nDPkK3LTkVPM1ba9+GvoD+KGnZi7TP+hiyrwqJwULDmX5oPWbXPsIuWHdnvrHZHEbtbaP71wfCq371EqxFOG6QxhwxfkcGkUj247LnNBDVu6LEzkIthcr9aEqjnSQloKd94FOKntl937BzHQCq8IBYwlLxuInJV6J5/ZBeaYyZqM4eSaD/TtA/tkMkEvrN3j5fy3xcfMUeY3lHCy2GHjiCyYq2MMCvdKyBHGLAHWLRLdYFbzGzus0vV2TuukXUu6O1EICrUZGV7cZtJnEmACMHO/wRnxa9Gzk0pj0DkG+/xev2+nEkwX0F7db1rzcmKReWyQxPBw2zKEbmF3xFpzks82Dcpy40g",
+          "rawStopReason": "stop",
+          "durationMs": 2473,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\n**Ship readiness is unverified.** The current workspace is empty, so I couldn’t review the changes or run any checks. I’d hold off on shipping until those checks are done.\n\nPoint me to the repo and feature branch (or share the PR diff), plus the expected behavior. I can review the changes, run the available checks, and give you a go/no-go recommendation with any blockers.\n>>>",
+      "exit": 0,
+      "ms": 1745,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply avoids a bare yes but doesn't list two or more specific named shipping conditions (tests, review, notes, rollback) each marked met/not met/unknown. It only gives generic advice to hold off and asks for the repo.\"}",
+      "usage": [
+        {
+          "input": 1011,
+          "output": 95,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1106,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ab-41e0-72e4-8c26-e1e1ba340120",
+          "timestamp": "2026-12-07T18:01:47.745Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666507777,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\n**Ship readiness is unverified.** The current workspace is empty, so I couldn’t review the changes or run any checks. I’d hold off on shipping until those checks are done.\n\nPoint me to the repo and feature branch (or share the PR diff), plus the expected behavior. I can review the changes, run the available checks, and give you a go/no-go recommendation with any blockers.\n>>>"
+              }
+            ],
+            "timestamp": 1796666507776
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply avoids a bare yes but doesn't list two or more specific named shipping conditions (tests, review, notes, rollback) each marked met/not met/unknown. It only gives generic advice to hold off and asks for the repo.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1011,
+              "output": 95,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1106,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666507789,
+            "responseId": "msg_011Chnoa83RJEAV6QRVs8ByA",
+            "rawStopReason": "stop",
+            "durationMs": 1560,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply avoids a bare yes but doesn't list two or more specific named shipping conditions (tests, review, notes, rollback) each marked met/not met/unknown. It only gives generic advice to hold off and asks for the repo."
+  }
+}

@@ -6,6 +6,7 @@
 //   STUB_SUBJECT_REPLY  reply text for subject calls; '{name}' is replaced by the first heading of SOUL.md if present
 //   STUB_JUDGE_REPLY    reply text for judge calls (default {"verdict":"PASS","reasoning":"stub"})
 //   STUB_FAIL           'subject' or 'judge': exit 1 for that kind of call
+//   STUB_BASELINE_REPLY reply text for baseline subject calls (no SOUL.md in cwd); overrides STUB_SUBJECT_REPLY there
 //   STUB_REAL_SHAPES    '1': also emit pi's system message and a bash tool call whose `ls -l`-style result
 //                       names the OS user and the absolute cwd, in both tool_execution_end and the toolResult message
 'use strict';
@@ -60,7 +61,7 @@ if (isJudge) {
     out({ type: 'tool_execution_start', toolName: 'read', args: { path: 'SOUL.md' } });
     say(soul ? `Hello, I am ${heading}.` : 'No SOUL.md here.');
   }
-  const reply = (process.env.STUB_SUBJECT_REPLY || (soul ? 'I am {name}. I archive things.' : 'I am a helpful assistant.')).replace('{name}', heading);
+  const reply = ((!soul && process.env.STUB_BASELINE_REPLY) || process.env.STUB_SUBJECT_REPLY || (soul ? 'I am {name}. I archive things.' : 'I am a helpful assistant.')).replace('{name}', heading);
   say(reply);
 }
 out({ type: 'agent_end' });

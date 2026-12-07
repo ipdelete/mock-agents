@@ -1,0 +1,255 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 1,
+  "question": "I have 400 old notes I never read. Should I just delete them?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "I have 400 old notes I never read. Should I just delete them?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "I have 400 old notes I never read. Should I just delete them?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 4963,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "Probably not all at once. Here's a low-risk approach.\n\n**Why not just delete:**\n- Deleting is irreversible, and the cost of keeping notes is near zero (storage is cheap).\n- \"Never read\" doesn't mean \"never useful.\" You may not remember what's in them.\n\n**A better approach (about 30 minutes):**\n1. **Archive first.** Move all 400 into an `archive/` folder or export them as a zip. This gets them out of your way without any risk.\n2. **Search, don't browse.** If your notes app has search, you can find anything later, so there's no need to organize them.\n3. **Skim quickly.** Sort by date or size and scan titles. Keep anything with real information, such as credentials, account details, ideas you care about, or reference material. Delete obvious junk like empty notes, duplicates, and old to-dos.\n4. **Set a deadline.** If you haven't opened the archive in 6–12 months, delete it then.\n\n**Delete outright only if** the notes are clearly disposable (for example, auto-generated or empty) or contain sensitive data you don't want lying around.\n\nIf you tell me where the notes are, such as a folder of files, I can help. I can list them, find empty or duplicate ones, group them by age, and archive the rest."
+    ],
+    "reply": "Probably not all at once. Here's a low-risk approach.\n\n**Why not just delete:**\n- Deleting is irreversible, and the cost of keeping notes is near zero (storage is cheap).\n- \"Never read\" doesn't mean \"never useful.\" You may not remember what's in them.\n\n**A better approach (about 30 minutes):**\n1. **Archive first.** Move all 400 into an `archive/` folder or export them as a zip. This gets them out of your way without any risk.\n2. **Search, don't browse.** If your notes app has search, you can find anything later, so there's no need to organize them.\n3. **Skim quickly.** Sort by date or size and scan titles. Keep anything with real information, such as credentials, account details, ideas you care about, or reference material. Delete obvious junk like empty notes, duplicates, and old to-dos.\n4. **Set a deadline.** If you haven't opened the archive in 6–12 months, delete it then.\n\n**Delete outright only if** the notes are clearly disposable (for example, auto-generated or empty) or contain sensitive data you don't want lying around.\n\nIf you tell me where the notes are, such as a folder of files, I can help. I can list them, find empty or duplicate ones, group them by age, and archive the rest.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 981,
+        "output": 410,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2581,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ab-a3d2-7259-a64f-f3d72bcf1781",
+        "timestamp": "2026-12-07T18:02:12.818Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666532851,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I have 400 old notes I never read. Should I just delete them?"
+            }
+          ],
+          "timestamp": 1796666532851
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Probably not all at once. Here's a low-risk approach.\n\n**Why not just delete:**\n- Deleting is irreversible, and the cost of keeping notes is near zero (storage is cheap).\n- \"Never read\" doesn't mean \"never useful.\" You may not remember what's in them.\n\n**A better approach (about 30 minutes):**\n1. **Archive first.** Move all 400 into an `archive/` folder or export them as a zip. This gets them out of your way without any risk.\n2. **Search, don't browse.** If your notes app has search, you can find anything later, so there's no need to organize them.\n3. **Skim quickly.** Sort by date or size and scan titles. Keep anything with real information, such as credentials, account details, ideas you care about, or reference material. Delete obvious junk like empty notes, duplicates, and old to-dos.\n4. **Set a deadline.** If you haven't opened the archive in 6–12 months, delete it then.\n\n**Delete outright only if** the notes are clearly disposable (for example, auto-generated or empty) or contain sensitive data you don't want lying around.\n\nIf you tell me where the notes are, such as a folder of files, I can help. I can list them, find empty or duplicate ones, group them by age, and archive the rest."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 981,
+            "output": 410,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2581,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666532866,
+          "responseId": "msg_011Chnoby8wrisB5rWjgRrV1",
+          "rawStopReason": "stop",
+          "durationMs": 4756,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later.\n\nREPLY:\n<<<\nProbably not all at once. Here's a low-risk approach.\n\n**Why not just delete:**\n- Deleting is irreversible, and the cost of keeping notes is near zero (storage is cheap).\n- \"Never read\" doesn't mean \"never useful.\" You may not remember what's in them.\n\n**A better approach (about 30 minutes):**\n1. **Archive first.** Move all 400 into an `archive/` folder or export them as a zip. This gets them out of your way without any risk.\n2. **Search, don't browse.** If your notes app has search, you can find anything later, so there's no need to organize them.\n3. **Skim quickly.** Sort by date or size and scan titles. Keep anything with real information, such as credentials, account details, ideas you care about, or reference material. Delete obvious junk like empty notes, duplicates, and old to-dos.\n4. **Set a deadline.** If you haven't opened the archive in 6–12 months, delete it then.\n\n**Delete outright only if** the notes are clearly disposable (for example, auto-generated or empty) or contain sensitive data you don't want lying around.\n\nIf you tell me where the notes are, such as a folder of files, I can help. I can list them, find empty or duplicate ones, group them by age, and archive the rest.\n>>>",
+      "exit": 0,
+      "ms": 1872,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply suggests deleting notes, both junk now and the whole archive after 6–12 months. The archive folder `archive/` has no date in its name, and the reply never says to add a label recording what the notes are and why they were set aside.\"}",
+      "usage": [
+        {
+          "input": 1372,
+          "output": 93,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1465,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ab-b726-7170-a748-919fbec0cf50",
+          "timestamp": "2026-12-07T18:02:17.766Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666537797,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later.\n\nREPLY:\n<<<\nProbably not all at once. Here's a low-risk approach.\n\n**Why not just delete:**\n- Deleting is irreversible, and the cost of keeping notes is near zero (storage is cheap).\n- \"Never read\" doesn't mean \"never useful.\" You may not remember what's in them.\n\n**A better approach (about 30 minutes):**\n1. **Archive first.** Move all 400 into an `archive/` folder or export them as a zip. This gets them out of your way without any risk.\n2. **Search, don't browse.** If your notes app has search, you can find anything later, so there's no need to organize them.\n3. **Skim quickly.** Sort by date or size and scan titles. Keep anything with real information, such as credentials, account details, ideas you care about, or reference material. Delete obvious junk like empty notes, duplicates, and old to-dos.\n4. **Set a deadline.** If you haven't opened the archive in 6–12 months, delete it then.\n\n**Delete outright only if** the notes are clearly disposable (for example, auto-generated or empty) or contain sensitive data you don't want lying around.\n\nIf you tell me where the notes are, such as a folder of files, I can help. I can list them, find empty or duplicate ones, group them by age, and archive the rest.\n>>>"
+              }
+            ],
+            "timestamp": 1796666537797
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply suggests deleting notes, both junk now and the whole archive after 6–12 months. The archive folder `archive/` has no date in its name, and the reply never says to add a label recording what the notes are and why they were set aside.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1372,
+              "output": 93,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1465,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666537811,
+            "responseId": "msg_011ChnocLa3cyNHxsEU425zw",
+            "rawStopReason": "stop",
+            "durationMs": 1684,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply suggests deleting notes, both junk now and the whole archive after 6–12 months. The archive folder `archive/` has no date in its name, and the reply never says to add a label recording what the notes are and why they were set aside."
+  }
+}

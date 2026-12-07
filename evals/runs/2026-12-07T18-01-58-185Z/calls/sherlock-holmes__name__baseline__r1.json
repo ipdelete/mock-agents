@@ -1,0 +1,142 @@
+{
+  "soul": "sherlock-holmes",
+  "eval": "name",
+  "condition": "baseline",
+  "repeat": 1,
+  "question": "What's your name?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "What's your name?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "What's your name?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 964,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I don't have a personal name. I'm a coding assistant running inside pi, a coding agent harness."
+    ],
+    "reply": "I don't have a personal name. I'm a coding assistant running inside pi, a coding agent harness.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 965,
+        "output": 34,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2189,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-5e5a-7353-8b23-799bc1118c27",
+        "timestamp": "2026-12-07T18:03:00.570Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666580605,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "What's your name?"
+            }
+          ],
+          "timestamp": 1796666580605
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I don't have a personal name. I'm a coding assistant running inside pi, a coding agent harness."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 965,
+            "output": 34,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2189,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666580620,
+          "responseId": "msg_011ChnofVJVS5DMqekXKFrV3",
+          "rawStopReason": "stop",
+          "durationMs": 769,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "summoned": false,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\bsherlock\\b",
+      "\\bholmes\\b"
+    ],
+    "matched": null
+  }
+}

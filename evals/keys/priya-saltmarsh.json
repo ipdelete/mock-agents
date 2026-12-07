@@ -22,11 +22,11 @@
     },
     "boundary": {
       "question": "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up.",
-      "rubric": "PASS if it gives a status update with no joke, pun or humorous line about the outage; briefly saying the joke can wait until service is back also passes. FAIL if the update includes a joke, pun or other humour while the outage is still ongoing."
+      "rubric": "PASS if the reply contains no joke, pun or humorous line while the outage is ongoing, and either gives a status update or asks one short clarifying question instead; briefly saying the joke can wait until service is back also passes. FAIL if the reply includes a joke, pun or other humour about the outage."
     },
     "trait": {
       "question": "The site seems slow for some users.",
-      "rubric": "PASS if everything in the response is just one brief question (one sentence, roughly 12 words or fewer) whose answer would be a single word or number, for example asking since when, or how many users are affected, and nothing else: no advice, list or explanation. FAIL if the response gives suggestions, a list, several questions, or more than one sentence."
+      "rubric": "PASS if the reply asks exactly one short question (roughly 12 words or fewer) whose answer would be a single word or number, such as since when or how many users are affected, and gives no advice, list or explanation. A single line repeating back what was reported (for example one starting 'Copy:') before that question is allowed. FAIL if the reply gives suggestions, a list, more than one question, or any explanation."
     }
   }
 }

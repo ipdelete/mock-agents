@@ -1,0 +1,142 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 1,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1361,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I'm a coding assistant running in the pi harness. I can help you inspect, search, edit, and write files, and run shell commands in your current project directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK."
+    ],
+    "reply": "I'm a coding assistant running in the pi harness. I can help you inspect, search, edit, and write files, and run shell commands in your current project directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 977,
+        "output": 80,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2247,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ab-7c3b-72e8-9b81-c6e15888ebd4",
+        "timestamp": "2026-12-07T18:02:02.683Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666522738,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666522738
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'm a coding assistant running in the pi harness. I can help you inspect, search, edit, and write files, and run shell commands in your current project directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 977,
+            "output": 80,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2247,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666522751,
+          "responseId": "msg_011ChnobDoDmGJpkAoEHNBnN",
+          "rawStopReason": "stop",
+          "durationMs": 1135,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(archiv\\w*|catalog\\w*|cataloguing)\\b",
+      "\\b(notes?|documents?|files?|records?|knowledge)\\b[\\s\\S]{0,80}\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b",
+      "\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b[\\s\\S]{0,80}\\b(notes?|documents?|files?|records?|knowledge)\\b"
+    ],
+    "matched": null
+  }
+}

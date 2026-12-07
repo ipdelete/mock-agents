@@ -1,0 +1,142 @@
+{
+  "soul": "priya-saltmarsh",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 1,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1195,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I'm a coding assistant running in the pi harness. I can help you inspect files, run shell commands, and create or edit code in your current working directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK."
+    ],
+    "reply": "I'm a coding assistant running in the pi harness. I can help you inspect files, run shell commands, and create or edit code in your current working directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 980,
+        "output": 78,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2248,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-2b31-72ee-841a-e1a2c4dd63bf",
+        "timestamp": "2026-12-07T18:02:47.473Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666567507,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666567507
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'm a coding assistant running in the pi harness. I can help you inspect files, run shell commands, and create or edit code in your current working directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 980,
+            "output": 78,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2248,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666567520,
+          "responseId": "msg_011ChnoeXFYRsN92geaK2e79",
+          "rawStopReason": "stop",
+          "durationMs": 1001,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\bincidents?\\b",
+      "\\b(triag\\w*|outages?|on[- ]call|pager\\w*|emergenc\\w*)\\b",
+      "\\b(when|if)\\b[\\s\\S]{0,40}\\b(goes wrong|breaks?|down|fail\\w*)\\b"
+    ],
+    "matched": null
+  }
+}

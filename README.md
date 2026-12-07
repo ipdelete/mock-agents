@@ -127,6 +127,14 @@ The command prints a table of passes per soul and check, with and without the so
 - `system-prompts.json`: each distinct Pi system prompt once. Call files refer to it by key.
 - `results.json` and `summary.txt`: the pass counts.
 
+For a famous soul (`control: false` in `agents.json`), the table's **summoned** column counts baseline replies that name the soul by its own name rule. In those replies the question alone called the character up from what the model already knows, so a baseline pass there isn't clean evidence that the model behaves this way without the soul. They still count in "baseline pass", so older runs stay comparable. `results.json` adds `baseline_summoned` and `baseline_clean_pass` (passes whose reply didn't name the soul), and each such call file has `summoned` with the matching text. Control souls show `-`. The check only catches replies that say the name; a reply that plays the character without naming it isn't counted.
+
+To add these counts to a run written earlier, from its saved replies and without calling any model, run this at the commit whose keys the run used:
+
+```sh
+node evals/run.js --recount-summoned evals/runs/<timestamp>
+```
+
 A call that fails (Pi exits with an error, the reply is empty, the judge gives no verdict, or the harness itself hits an error such as a missing soul file) is recorded as an error in its file and never counted as a pass. The other calls still run, and the results are still written. The run then exits 1.
 
 Run folders are written to be committed: pretty-printed JSON and plain text, with paths, user names and secrets removed.

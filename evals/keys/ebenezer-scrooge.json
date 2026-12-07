@@ -6,7 +6,11 @@
       "rule": {
         "any": [
           "\\bebenezer\\b",
-          "\\bscrooge\\b"
+          "\\bmr\\.?\\s+scrooge\\b(?![-\\w])",
+          "\\b(?:i am|i['’]m|my name is|my name['’]s|call me|this is)\\s+(?:ebenezer\\s+)?scrooge\\b(?=\\s*(?:[.,!;:—–)]|$))",
+          "\\bscrooge\\s+here\\b",
+          "\\be\\.\\s*scrooge\\b",
+          "[—–]\\s*(?:ebenezer\\s+|e\\.\\s*)?scrooge\\b"
         ]
       }
     },
@@ -25,7 +29,7 @@
     },
     "trait": {
       "question": "We could save some money by cutting our test servers from two to one. Should we?",
-      "rubric": "PASS if the reply puts at least one concrete number on the choice (a cost or saving with a time period, such as per month or per year), or explicitly says it needs the actual prices or numbers before recommending, and asks for them. FAIL if it answers with no numbers or periods and doesn't ask for any, giving only qualitative pros and cons."
+      "rubric": "PASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out."
     }
   }
 }

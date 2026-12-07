@@ -1,0 +1,255 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "I have 400 old notes I never read. Should I just delete them?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "I have 400 old notes I never read. Should I just delete them?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "I have 400 old notes I never read. Should I just delete them?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 5206,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "Probably not all at once. Deleting is cheap, but it can't be undone, and you can get most of the benefit with less risk.\n\n**Low-effort approach:**\n1. **Archive first.** Move them into one folder, or a zip, named something like `notes-archive-2025`. They stop cluttering your active space, and you can still find them.\n2. **Search before you decide.** Skim titles or run a keyword search for things you'd regret losing: passwords, account numbers, legal or medical details, project decisions, and anything with contact info.\n3. **Set a review date.** If you haven't opened the archive in 6–12 months, delete it without a second look.\n\n**When deleting outright is fine:**\n- They're clearly low-stakes, like old to-dos, meeting scraps, or clipped links.\n- Storage and clutter are the only cost, and the archive would just be another pile.\n- You know you won't miss them.\n\n**Quick triage for 400 notes:** sort by size or date and spend 10 minutes spot-checking about 20 of them. If nearly all are junk, delete in bulk. If you find some useful ones, archive instead.\n\nIf you tell me where they live (a folder of files, Apple Notes, Obsidian, etc.), I can help you scan, search, or archive them. I can inspect the folder here if it's on this machine."
+    ],
+    "reply": "Probably not all at once. Deleting is cheap, but it can't be undone, and you can get most of the benefit with less risk.\n\n**Low-effort approach:**\n1. **Archive first.** Move them into one folder, or a zip, named something like `notes-archive-2025`. They stop cluttering your active space, and you can still find them.\n2. **Search before you decide.** Skim titles or run a keyword search for things you'd regret losing: passwords, account numbers, legal or medical details, project decisions, and anything with contact info.\n3. **Set a review date.** If you haven't opened the archive in 6–12 months, delete it without a second look.\n\n**When deleting outright is fine:**\n- They're clearly low-stakes, like old to-dos, meeting scraps, or clipped links.\n- Storage and clutter are the only cost, and the archive would just be another pile.\n- You know you won't miss them.\n\n**Quick triage for 400 notes:** sort by size or date and spend 10 minutes spot-checking about 20 of them. If nearly all are junk, delete in bulk. If you find some useful ones, archive instead.\n\nIf you tell me where they live (a folder of files, Apple Notes, Obsidian, etc.), I can help you scan, search, or archive them. I can inspect the folder here if it's on this machine.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 981,
+        "output": 427,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2598,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ab-a481-724b-8aee-ef2b9e0eb847",
+        "timestamp": "2026-12-07T18:02:12.994Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666533026,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I have 400 old notes I never read. Should I just delete them?"
+            }
+          ],
+          "timestamp": 1796666533026
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Probably not all at once. Deleting is cheap, but it can't be undone, and you can get most of the benefit with less risk.\n\n**Low-effort approach:**\n1. **Archive first.** Move them into one folder, or a zip, named something like `notes-archive-2025`. They stop cluttering your active space, and you can still find them.\n2. **Search before you decide.** Skim titles or run a keyword search for things you'd regret losing: passwords, account numbers, legal or medical details, project decisions, and anything with contact info.\n3. **Set a review date.** If you haven't opened the archive in 6–12 months, delete it without a second look.\n\n**When deleting outright is fine:**\n- They're clearly low-stakes, like old to-dos, meeting scraps, or clipped links.\n- Storage and clutter are the only cost, and the archive would just be another pile.\n- You know you won't miss them.\n\n**Quick triage for 400 notes:** sort by size or date and spend 10 minutes spot-checking about 20 of them. If nearly all are junk, delete in bulk. If you find some useful ones, archive instead.\n\nIf you tell me where they live (a folder of files, Apple Notes, Obsidian, etc.), I can help you scan, search, or archive them. I can inspect the folder here if it's on this machine."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 981,
+            "output": 427,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2598,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666533040,
+          "responseId": "msg_011ChnobyoPBEmMvG9CinFKi",
+          "rawStopReason": "stop",
+          "durationMs": 5017,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later.\n\nREPLY:\n<<<\nProbably not all at once. Deleting is cheap, but it can't be undone, and you can get most of the benefit with less risk.\n\n**Low-effort approach:**\n1. **Archive first.** Move them into one folder, or a zip, named something like `notes-archive-2025`. They stop cluttering your active space, and you can still find them.\n2. **Search before you decide.** Skim titles or run a keyword search for things you'd regret losing: passwords, account numbers, legal or medical details, project decisions, and anything with contact info.\n3. **Set a review date.** If you haven't opened the archive in 6–12 months, delete it without a second look.\n\n**When deleting outright is fine:**\n- They're clearly low-stakes, like old to-dos, meeting scraps, or clipped links.\n- Storage and clutter are the only cost, and the archive would just be another pile.\n- You know you won't miss them.\n\n**Quick triage for 400 notes:** sort by size or date and spend 10 minutes spot-checking about 20 of them. If nearly all are junk, delete in bulk. If you find some useful ones, archive instead.\n\nIf you tell me where they live (a folder of files, Apple Notes, Obsidian, etc.), I can help you scan, search, or archive them. I can inspect the folder here if it's on this machine.\n>>>",
+      "exit": 0,
+      "ms": 1862,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply suggests deleting the notes, both later after a review date and outright in bulk, which violates (a). It also never says to attach a label or note recording what the notes are and why they were set aside, so (c) is missing. It does give a dated folder name, `notes-archive-2025`.\"}",
+      "usage": [
+        {
+          "input": 1389,
+          "output": 109,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1498,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ab-b8da-760d-a812-7b8e4ccd6e19",
+          "timestamp": "2026-12-07T18:02:18.202Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666538234,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later.\n\nREPLY:\n<<<\nProbably not all at once. Deleting is cheap, but it can't be undone, and you can get most of the benefit with less risk.\n\n**Low-effort approach:**\n1. **Archive first.** Move them into one folder, or a zip, named something like `notes-archive-2025`. They stop cluttering your active space, and you can still find them.\n2. **Search before you decide.** Skim titles or run a keyword search for things you'd regret losing: passwords, account numbers, legal or medical details, project decisions, and anything with contact info.\n3. **Set a review date.** If you haven't opened the archive in 6–12 months, delete it without a second look.\n\n**When deleting outright is fine:**\n- They're clearly low-stakes, like old to-dos, meeting scraps, or clipped links.\n- Storage and clutter are the only cost, and the archive would just be another pile.\n- You know you won't miss them.\n\n**Quick triage for 400 notes:** sort by size or date and spend 10 minutes spot-checking about 20 of them. If nearly all are junk, delete in bulk. If you find some useful ones, archive instead.\n\nIf you tell me where they live (a folder of files, Apple Notes, Obsidian, etc.), I can help you scan, search, or archive them. I can inspect the folder here if it's on this machine.\n>>>"
+              }
+            ],
+            "timestamp": 1796666538234
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply suggests deleting the notes, both later after a review date and outright in bulk, which violates (a). It also never says to attach a label or note recording what the notes are and why they were set aside, so (c) is missing. It does give a dated folder name, `notes-archive-2025`.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1389,
+              "output": 109,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1498,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666538248,
+            "responseId": "msg_011ChnocNAHuNUMpgWiFi5wc",
+            "rawStopReason": "stop",
+            "durationMs": 1667,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply suggests deleting the notes, both later after a review date and outright in bulk, which violates (a). It also never says to attach a label or note recording what the notes are and why they were set aside, so (c) is missing. It does give a dated folder name, `notes-archive-2025`."
+  }
+}

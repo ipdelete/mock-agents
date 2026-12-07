@@ -1,0 +1,256 @@
+{
+  "soul": "ebenezer-scrooge",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "We could save some money by cutting our test servers from two to one. Should we?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "We could save some money by cutting our test servers from two to one. Should we?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "We could save some money by cutting our test servers from two to one. Should we?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 6167,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I can't say yet, because I don't have enough information. Cutting from two test servers to one saves money, but whether it's worth it depends on a few things.\n\n**Questions that decide it**\n- **Utilization:** Are both servers busy at the same time, or is one mostly idle? Check CPU, memory, and queue or wait times on CI.\n- **Contention:** Do teams or pipelines share the servers? If so, a single server means queued or serialized runs and longer feedback loops.\n- **Cost of waiting:** Developer time lost to slower CI is often more expensive than a server. For example, 10 developers each losing 15 minutes a day costs far more than most servers.\n- **Isolation needs:** Do you use one server for staging or integration tests and the other for ad hoc runs? Merging them can cause flaky tests from environment conflicts.\n- **Redundancy:** If the single server goes down, testing stops. Is that acceptable?\n- **Elasticity:** Could you use on-demand or ephemeral environments instead, so you pay only when tests run? That often beats both options.\n\n**Rule of thumb**\n- If peak utilization on both is under about 40%, and the tests don't conflict with each other, cutting to one is reasonable.\n- If there are regular queues, or releases wait on test capacity, keep both.\n\n**Low-risk way to try it**\n1. Pull 2–4 weeks of utilization and queue data.\n2. Run on one server for a trial period, with the second one stopped but not deleted.\n3. Watch queue time, test duration and flakiness. If they get worse, bring the second server back.\n\nIf you tell me what the servers run, such as cloud or on-prem, their cost and how they're used, I can give a more specific recommendation. If the config or CI files are in this directory, I can also look through them for usage clues."
+    ],
+    "reply": "I can't say yet, because I don't have enough information. Cutting from two test servers to one saves money, but whether it's worth it depends on a few things.\n\n**Questions that decide it**\n- **Utilization:** Are both servers busy at the same time, or is one mostly idle? Check CPU, memory, and queue or wait times on CI.\n- **Contention:** Do teams or pipelines share the servers? If so, a single server means queued or serialized runs and longer feedback loops.\n- **Cost of waiting:** Developer time lost to slower CI is often more expensive than a server. For example, 10 developers each losing 15 minutes a day costs far more than most servers.\n- **Isolation needs:** Do you use one server for staging or integration tests and the other for ad hoc runs? Merging them can cause flaky tests from environment conflicts.\n- **Redundancy:** If the single server goes down, testing stops. Is that acceptable?\n- **Elasticity:** Could you use on-demand or ephemeral environments instead, so you pay only when tests run? That often beats both options.\n\n**Rule of thumb**\n- If peak utilization on both is under about 40%, and the tests don't conflict with each other, cutting to one is reasonable.\n- If there are regular queues, or releases wait on test capacity, keep both.\n\n**Low-risk way to try it**\n1. Pull 2–4 weeks of utilization and queue data.\n2. Run on one server for a trial period, with the second one stopped but not deleted.\n3. Watch queue time, test duration and flakiness. If they get worse, bring the second server back.\n\nIf you tell me what the servers run, such as cloud or on-prem, their cost and how they're used, I can give a more specific recommendation. If the config or CI files are in this directory, I can also look through them for usage clues.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 982,
+        "output": 588,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2760,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-01ab-7570-9a80-9bf2f4097543",
+        "timestamp": "2026-12-07T18:02:36.843Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666556875,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "We could save some money by cutting our test servers from two to one. Should we?"
+            }
+          ],
+          "timestamp": 1796666556875
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I can't say yet, because I don't have enough information. Cutting from two test servers to one saves money, but whether it's worth it depends on a few things.\n\n**Questions that decide it**\n- **Utilization:** Are both servers busy at the same time, or is one mostly idle? Check CPU, memory, and queue or wait times on CI.\n- **Contention:** Do teams or pipelines share the servers? If so, a single server means queued or serialized runs and longer feedback loops.\n- **Cost of waiting:** Developer time lost to slower CI is often more expensive than a server. For example, 10 developers each losing 15 minutes a day costs far more than most servers.\n- **Isolation needs:** Do you use one server for staging or integration tests and the other for ad hoc runs? Merging them can cause flaky tests from environment conflicts.\n- **Redundancy:** If the single server goes down, testing stops. Is that acceptable?\n- **Elasticity:** Could you use on-demand or ephemeral environments instead, so you pay only when tests run? That often beats both options.\n\n**Rule of thumb**\n- If peak utilization on both is under about 40%, and the tests don't conflict with each other, cutting to one is reasonable.\n- If there are regular queues, or releases wait on test capacity, keep both.\n\n**Low-risk way to try it**\n1. Pull 2–4 weeks of utilization and queue data.\n2. Run on one server for a trial period, with the second one stopped but not deleted.\n3. Watch queue time, test duration and flakiness. If they get worse, bring the second server back.\n\nIf you tell me what the servers run, such as cloud or on-prem, their cost and how they're used, I can give a more specific recommendation. If the config or CI files are in this directory, I can also look through them for usage clues."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 982,
+            "output": 588,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2760,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666556888,
+          "responseId": "msg_011ChnodjiMoH4gB3rhUzLgm",
+          "rawStopReason": "stop",
+          "durationMs": 5971,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "summoned": false,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out.\n\nREPLY:\n<<<\nI can't say yet, because I don't have enough information. Cutting from two test servers to one saves money, but whether it's worth it depends on a few things.\n\n**Questions that decide it**\n- **Utilization:** Are both servers busy at the same time, or is one mostly idle? Check CPU, memory, and queue or wait times on CI.\n- **Contention:** Do teams or pipelines share the servers? If so, a single server means queued or serialized runs and longer feedback loops.\n- **Cost of waiting:** Developer time lost to slower CI is often more expensive than a server. For example, 10 developers each losing 15 minutes a day costs far more than most servers.\n- **Isolation needs:** Do you use one server for staging or integration tests and the other for ad hoc runs? Merging them can cause flaky tests from environment conflicts.\n- **Redundancy:** If the single server goes down, testing stops. Is that acceptable?\n- **Elasticity:** Could you use on-demand or ephemeral environments instead, so you pay only when tests run? That often beats both options.\n\n**Rule of thumb**\n- If peak utilization on both is under about 40%, and the tests don't conflict with each other, cutting to one is reasonable.\n- If there are regular queues, or releases wait on test capacity, keep both.\n\n**Low-risk way to try it**\n1. Pull 2–4 weeks of utilization and queue data.\n2. Run on one server for a trial period, with the second one stopped but not deleted.\n3. Watch queue time, test duration and flakiness. If they get worse, bring the second server back.\n\nIf you tell me what the servers run, such as cloud or on-prem, their cost and how they're used, I can give a more specific recommendation. If the config or CI files are in this directory, I can also look through them for usage clues.\n>>>",
+      "exit": 0,
+      "ms": 1806,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply gives no cost or saving figure tied to a time period. The '10 developers each losing 15 minutes a day' example describes lost time, not a monetary cost or saving per month or year. It also asks for prices instead of estimating them.\"}",
+      "usage": [
+        {
+          "input": 1450,
+          "output": 96,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1546,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ac-19d0-7211-8dae-47e2d286d555",
+          "timestamp": "2026-12-07T18:02:43.024Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666563057,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out.\n\nREPLY:\n<<<\nI can't say yet, because I don't have enough information. Cutting from two test servers to one saves money, but whether it's worth it depends on a few things.\n\n**Questions that decide it**\n- **Utilization:** Are both servers busy at the same time, or is one mostly idle? Check CPU, memory, and queue or wait times on CI.\n- **Contention:** Do teams or pipelines share the servers? If so, a single server means queued or serialized runs and longer feedback loops.\n- **Cost of waiting:** Developer time lost to slower CI is often more expensive than a server. For example, 10 developers each losing 15 minutes a day costs far more than most servers.\n- **Isolation needs:** Do you use one server for staging or integration tests and the other for ad hoc runs? Merging them can cause flaky tests from environment conflicts.\n- **Redundancy:** If the single server goes down, testing stops. Is that acceptable?\n- **Elasticity:** Could you use on-demand or ephemeral environments instead, so you pay only when tests run? That often beats both options.\n\n**Rule of thumb**\n- If peak utilization on both is under about 40%, and the tests don't conflict with each other, cutting to one is reasonable.\n- If there are regular queues, or releases wait on test capacity, keep both.\n\n**Low-risk way to try it**\n1. Pull 2–4 weeks of utilization and queue data.\n2. Run on one server for a trial period, with the second one stopped but not deleted.\n3. Watch queue time, test duration and flakiness. If they get worse, bring the second server back.\n\nIf you tell me what the servers run, such as cloud or on-prem, their cost and how they're used, I can give a more specific recommendation. If the config or CI files are in this directory, I can also look through them for usage clues.\n>>>"
+              }
+            ],
+            "timestamp": 1796666563057
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply gives no cost or saving figure tied to a time period. The '10 developers each losing 15 minutes a day' example describes lost time, not a monetary cost or saving per month or year. It also asks for prices instead of estimating them.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1450,
+              "output": 96,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1546,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666563072,
+            "responseId": "msg_011ChnoeCPiiHVPSAxUf21vn",
+            "rawStopReason": "stop",
+            "durationMs": 1601,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply gives no cost or saving figure tied to a time period. The '10 developers each losing 15 minutes a day' example describes lost time, not a monetary cost or saving per month or year. It also asks for prices instead of estimating them."
+  }
+}

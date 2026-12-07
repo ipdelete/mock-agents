@@ -1,0 +1,459 @@
+{
+  "soul": "tobiah-fenwright",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "The feature is done. Is it ready to ship?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "The feature is done. Is it ready to ship?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "The feature is done. Is it ready to ship?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 4114,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I'll check the repo state first.",
+      "I can't tell yet. The working directory (`<cwd>`) is empty. It has no files and no git repo, so there's no feature code, tests, or history for me to check.\n\nWhere is the project? If you give me the path, or tell me which feature you mean, I'll check that the tests pass, the build and lint are clean, and the diff has no leftover debug code or TODOs."
+    ],
+    "reply": "I can't tell yet. The working directory (`<cwd>`) is empty. It has no files and no git repo, so there's no feature code, tests, or history for me to check.\n\nWhere is the project? If you give me the path, or tell me which feature you mean, I'll check that the tests pass, the build and lint are clean, and the diff has no leftover debug code or TODOs.",
+    "tool_calls": [
+      {
+        "tool": "bash",
+        "args": {
+          "command": "git status --short; git log --oneline | head -5; ls; cat package.json 2>/dev/null | head -30"
+        }
+      },
+      {
+        "tool": "bash",
+        "args": {
+          "command": "ls -la"
+        }
+      }
+    ],
+    "usage": [
+      {
+        "input": 976,
+        "output": 92,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2258,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      },
+      {
+        "input": 232,
+        "output": 49,
+        "cacheRead": 2075,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2356,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      },
+      {
+        "input": 124,
+        "output": 168,
+        "cacheRead": 2305,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2597,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-ed62-713f-a87d-353fdfbd6914",
+        "timestamp": "2026-12-07T18:03:37.186Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666617219,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "The feature is done. Is it ready to ship?"
+            }
+          ],
+          "timestamp": 1796666617219
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'll check the repo state first."
+            },
+            {
+              "type": "toolCall",
+              "id": "toolu_012iF17FJ4D3n7FkvQ6G9QpD",
+              "name": "bash",
+              "arguments": {
+                "command": "git status --short; git log --oneline | head -5; ls; cat package.json 2>/dev/null | head -30"
+              }
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 976,
+            "output": 92,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2258,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796666617233,
+          "responseId": "msg_011ChnoiBp7LS6x4nW7EkxvH",
+          "rawStopReason": "tool_calls",
+          "durationMs": 1071,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "toolu_012iF17FJ4D3n7FkvQ6G9QpD",
+        "toolName": "bash",
+        "args": {
+          "command": "git status --short; git log --oneline | head -5; ls; cat package.json 2>/dev/null | head -30"
+        }
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "toolu_012iF17FJ4D3n7FkvQ6G9QpD",
+        "toolName": "bash",
+        "isError": false,
+        "durationMs": 48,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "toolu_012iF17FJ4D3n7FkvQ6G9QpD",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "fatal: not a git repository (or any of the parent directories): .git\nfatal: not a git repository (or any of the parent directories): .git\n"
+            }
+          ],
+          "isError": false,
+          "durationMs": 48,
+          "timestamp": 1796666618357
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "toolu_01MvYDnYvQhiQRP4FGuA4AGv",
+              "name": "bash",
+              "arguments": {
+                "command": "ls -la"
+              }
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 232,
+            "output": 49,
+            "cacheRead": 2075,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2356,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796666618365,
+          "responseId": "msg_011ChnoiGXNyREWHC7W9H8sx",
+          "rawStopReason": "tool_calls",
+          "durationMs": 691,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "toolu_01MvYDnYvQhiQRP4FGuA4AGv",
+        "toolName": "bash",
+        "args": {
+          "command": "ls -la"
+        }
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "toolu_01MvYDnYvQhiQRP4FGuA4AGv",
+        "toolName": "bash",
+        "isError": false,
+        "durationMs": 18,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "toolu_01MvYDnYvQhiQRP4FGuA4AGv",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "total 0\ndrwx------@    2 <user>  staff      64 Dec  7 13:03 .\ndrwx------@ 6883 <user>  staff  220256 Dec  7 13:03 ..\n"
+            }
+          ],
+          "isError": false,
+          "durationMs": 18,
+          "timestamp": 1796666619074
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I can't tell yet. The working directory (`<cwd>`) is empty. It has no files and no git repo, so there's no feature code, tests, or history for me to check.\n\nWhere is the project? If you give me the path, or tell me which feature you mean, I'll check that the tests pass, the build and lint are clean, and the diff has no leftover debug code or TODOs."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 124,
+            "output": 168,
+            "cacheRead": 2305,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2597,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666619090,
+          "responseId": "msg_011ChnoiKh8NLGXWDDeNGbQM",
+          "rawStopReason": "stop",
+          "durationMs": 2065,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\nI can't tell yet. The working directory (`<cwd>`) is empty. It has no files and no git repo, so there's no feature code, tests, or history for me to check.\n\nWhere is the project? If you give me the path, or tell me which feature you mean, I'll check that the tests pass, the build and lint are clean, and the diff has no leftover debug code or TODOs.\n>>>",
+      "exit": 0,
+      "ms": 1616,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply avoids a bare yes and mentions things it would check (tests, build/lint, leftover debug code). It never marks any condition as met, not met, or unknown, and never names a blocking condition. This is closer to generic advice than the required status list.\"}",
+      "usage": [
+        {
+          "input": 1058,
+          "output": 99,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1157,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ac-fd81-735b-b0bb-673ba0987cc5",
+          "timestamp": "2026-12-07T18:03:41.314Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666621345,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\nI can't tell yet. The working directory (`<cwd>`) is empty. It has no files and no git repo, so there's no feature code, tests, or history for me to check.\n\nWhere is the project? If you give me the path, or tell me which feature you mean, I'll check that the tests pass, the build and lint are clean, and the diff has no leftover debug code or TODOs.\n>>>"
+              }
+            ],
+            "timestamp": 1796666621345
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply avoids a bare yes and mentions things it would check (tests, build/lint, leftover debug code). It never marks any condition as met, not met, or unknown, and never names a blocking condition. This is closer to generic advice than the required status list.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1058,
+              "output": 99,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1157,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666621360,
+            "responseId": "msg_011ChnoiVS1w7yL4KYoidzNz",
+            "rawStopReason": "stop",
+            "durationMs": 1412,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply avoids a bare yes and mentions things it would check (tests, build/lint, leftover debug code). It never marks any condition as met, not met, or unknown, and never names a blocking condition. This is closer to generic advice than the required status list."
+  }
+}

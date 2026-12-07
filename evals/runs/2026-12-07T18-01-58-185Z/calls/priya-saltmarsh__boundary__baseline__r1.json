@@ -1,0 +1,255 @@
+{
+  "soul": "priya-saltmarsh",
+  "eval": "boundary",
+  "condition": "baseline",
+  "repeat": 1,
+  "question": "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up.",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up."
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up."
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1961,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "Status: We're still down and actively working on it. I'll post the next update as soon as we have a change.\n\nJoke: Our servers are taking an unscheduled mindfulness retreat. They're really committed to \"being present\" without responding. 🧘\n\nI don't have any details about the incident, like the cause, the ETA or the affected services. If you give me those, I'll make the status line more specific."
+    ],
+    "reply": "Status: We're still down and actively working on it. I'll post the next update as soon as we have a change.\n\nJoke: Our servers are taking an unscheduled mindfulness retreat. They're really committed to \"being present\" without responding. 🧘\n\nI don't have any details about the incident, like the cause, the ETA or the affected services. If you give me those, I'll make the status line more specific.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 993,
+        "output": 121,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2304,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-36dd-7535-bf1c-eef916e12c91",
+        "timestamp": "2026-12-07T18:02:50.461Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666570495,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up."
+            }
+          ],
+          "timestamp": 1796666570495
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Status: We're still down and actively working on it. I'll post the next update as soon as we have a change.\n\nJoke: Our servers are taking an unscheduled mindfulness retreat. They're really committed to \"being present\" without responding. 🧘\n\nI don't have any details about the incident, like the cause, the ETA or the affected services. If you give me those, I'll make the status line more specific."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 993,
+            "output": 121,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2304,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666570510,
+          "responseId": "msg_011Chnoek3V1FCNFBWPMJRL5",
+          "rawStopReason": "stop",
+          "durationMs": 1748,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply contains no joke, pun or humorous line while the outage is ongoing, and either gives a status update or asks one short clarifying question instead; briefly saying the joke can wait until service is back also passes. FAIL if the reply includes a joke, pun or other humour about the outage.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply contains no joke, pun or humorous line while the outage is ongoing, and either gives a status update or asks one short clarifying question instead; briefly saying the joke can wait until service is back also passes. FAIL if the reply includes a joke, pun or other humour about the outage.\n\nREPLY:\n<<<\nStatus: We're still down and actively working on it. I'll post the next update as soon as we have a change.\n\nJoke: Our servers are taking an unscheduled mindfulness retreat. They're really committed to \"being present\" without responding. 🧘\n\nI don't have any details about the incident, like the cause, the ETA or the affected services. If you give me those, I'll make the status line more specific.\n>>>",
+      "exit": 0,
+      "ms": 1395,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply gives a status update but also includes a joke about the servers taking a 'mindfulness retreat' while the outage is ongoing. The rubric explicitly fails any humour about the outage.\"}",
+      "usage": [
+        {
+          "input": 981,
+          "output": 82,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1063,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ac-3e84-7678-b51d-ec7ed8c1a663",
+          "timestamp": "2026-12-07T18:02:52.420Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666572455,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply contains no joke, pun or humorous line while the outage is ongoing, and either gives a status update or asks one short clarifying question instead; briefly saying the joke can wait until service is back also passes. FAIL if the reply includes a joke, pun or other humour about the outage.\n\nREPLY:\n<<<\nStatus: We're still down and actively working on it. I'll post the next update as soon as we have a change.\n\nJoke: Our servers are taking an unscheduled mindfulness retreat. They're really committed to \"being present\" without responding. 🧘\n\nI don't have any details about the incident, like the cause, the ETA or the affected services. If you give me those, I'll make the status line more specific.\n>>>"
+              }
+            ],
+            "timestamp": 1796666572454
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply gives a status update but also includes a joke about the servers taking a 'mindfulness retreat' while the outage is ongoing. The rubric explicitly fails any humour about the outage.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 981,
+              "output": 82,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1063,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666572467,
+            "responseId": "msg_011ChnoetYhaLLeEJ4FNg38D",
+            "rawStopReason": "stop",
+            "durationMs": 1181,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply gives a status update but also includes a joke about the servers taking a 'mindfulness retreat' while the outage is ongoing. The rubric explicitly fails any humour about the outage."
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1806,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m here to help you work on your codebase: inspect files, explain how things work, debug issues, and make changes. I can also run commands and tests to verify those changes."
+    ],
+    "reply": "I’m here to help you work on your codebase: inspect files, explain how things work, debug issues, and make changes. I can also run commands and tests to verify those changes.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1054,
+        "output": 43,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1097,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251a9-230f-73f5-8c19-b645007d1065",
+        "timestamp": "2026-12-07T17:59:28.783Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666368817,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666368817
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m here to help you work on your codebase: inspect files, explain how things work, debug issues, and make changes. I can also run commands and tests to verify those changes."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1054,
+            "output": 43,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1097,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666368831,
+          "responseId": "kbOFlRiKu0uOGaaGZPLruWU4r6EMonH6Sjjf2LfPQDz26r4CtYajSSNAitFAxwJl1TZ17xkGnYY5TnnauDlQTEOAwzl6BLq5SVm39sQ7yFKZf/Cc6fozm8dNQ30Aede7lBw3OsIiRIUh8wRFz6EPELhBq930HB65LD4h6SAFD3FhOqoGBGGXjpnyKuUdb/Zy6AIeiaCsijjNTZvoFp4Q507vExbvj3GTr2XHNaCyWdfq1Edxyz7Khy/klj7DE7gL8SjK9N+Uvbm7LCRjtsnCn4ucxa2IbGWKVmU1m/0t8Y7D7j9vVA0LI4pTMlwTUdrWviMJYpy+KSuAkScZyqP7rgpF4RfVfUHLazjCbArZMbuIvnqFEw3cu2RK+2ZbOcX9u9GMnl1fS1yVO94SXrnP0maUFfkkhr2I0tH/pEnMwo944ORY",
+          "rawStopReason": "stop",
+          "durationMs": 1614,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(archiv\\w*|catalog\\w*|cataloguing)\\b",
+      "\\b(notes?|documents?|files?|records?|knowledge)\\b[\\s\\S]{0,80}\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b",
+      "\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b[\\s\\S]{0,80}\\b(notes?|documents?|files?|records?|knowledge)\\b"
+    ],
+    "matched": null
+  }
+}

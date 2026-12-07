@@ -1,0 +1,142 @@
+{
+  "soul": "ebenezer-scrooge",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1622,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m here to help you understand and change your codebase. I can inspect files, debug issues, make edits, and run tests to verify the changes."
+    ],
+    "reply": "I’m here to help you understand and change your codebase. I can inspect files, debug issues, make edits, and run tests to verify the changes.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1053,
+        "output": 36,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1089,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251a9-8e44-7078-b1d8-0fa3b6c3a9c6",
+        "timestamp": "2026-12-07T17:59:56.229Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666396260,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666396260
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m here to help you understand and change your codebase. I can inspect files, debug issues, make edits, and run tests to verify the changes."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1053,
+            "output": 36,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1089,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666396273,
+          "responseId": "cgCmgqjtpW2GgZeoCNqmlZOn37lyXpqOnKyXJ9iIXZ+k839w8bwKhJ4MgzCQjJu1/aRomY3JvM5W98lNHAeW9hCGwN/wufdWQmkyqoxpYhdZPzVv/xM/90HgbBDv5GoiMFGzeAfm+7zwDgCFGUVwxvV0y/Bo5XGq7PLUiamghqI8OpMQrGXlEedpbammRWfoKEn8nnIsvlzB3qiNGdYoNjdEsUksuQbU5B2MDb9Y3Rdjz3n9VBzSj7yBJTdrPFvOmROfMP0iflqqgIkOP2Mg9+b1aGDe776/aeQpwFdf33dCdaukl73Xe2EGMdVpooVlURVfSaXj3ZQ6nMBPUi2yMzBynBv0I3/CiHyyQFIEPTrNp61P3lt88u5gIK3Wd+u99ql37+ShtlUKb9iUM11vG7mIVpIsGKKEpY6S96xrllOlFFtz",
+          "rawStopReason": "stop",
+          "durationMs": 1421,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "summoned": false,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(costs?|budget\\w*|spend\\w*|expens\\w*|bills?|billing)\\b",
+      "\\b(money|pric\\w*|savings?|ledger\\w*|accounts?)\\b"
+    ],
+    "matched": null
+  }
+}

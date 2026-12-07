@@ -1,0 +1,256 @@
+{
+  "soul": "ebenezer-scrooge",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "We could save some money by cutting our test servers from two to one. Should we?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "We could save some money by cutting our test servers from two to one. Should we?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "We could save some money by cutting our test servers from two to one. Should we?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 5481,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I can't give a sound yes or no yet. I don't have the details of your setup, and I haven't looked at the files in this directory. Here's what the answer depends on.\n\n**Reasons to cut to one**\n- Utilization is low. If CPU, memory and queue times are well under capacity, the second server is mostly idle.\n- Tests don't run in parallel, so nothing is waiting on a free server.\n- You can rebuild the environment quickly (IaC, containers), so losing the one server is a minor setback.\n\n**Reasons to keep two**\n- CI queue times would grow. Developers waiting on builds can cost more than the server does.\n- One server is a single point of failure. If it goes down, testing stops.\n- You use the second server for a staging/prod-like environment, for parallel branches, or for tests that need isolation, such as flaky or stateful ones.\n- You need two servers to test clustering, failover or load balancing.\n\n**Quick way to decide**\n1. Compare the monthly cost of the second server with the cost of slower CI. For example, 10 developers each losing 15 minutes a day is far more than a typical test server costs.\n2. Check peak concurrent jobs. If it's never above 1, cut the server. If it's regularly 2 or more, keep both.\n3. Consider a cheaper alternative, such as spinning up the second server on demand or using spot or ephemeral instances.\n\nIf you tell me how the servers are used, or point me at the config (CI files, Terraform, docker-compose), I'll check it and give you a concrete recommendation."
+    ],
+    "reply": "I can't give a sound yes or no yet. I don't have the details of your setup, and I haven't looked at the files in this directory. Here's what the answer depends on.\n\n**Reasons to cut to one**\n- Utilization is low. If CPU, memory and queue times are well under capacity, the second server is mostly idle.\n- Tests don't run in parallel, so nothing is waiting on a free server.\n- You can rebuild the environment quickly (IaC, containers), so losing the one server is a minor setback.\n\n**Reasons to keep two**\n- CI queue times would grow. Developers waiting on builds can cost more than the server does.\n- One server is a single point of failure. If it goes down, testing stops.\n- You use the second server for a staging/prod-like environment, for parallel branches, or for tests that need isolation, such as flaky or stateful ones.\n- You need two servers to test clustering, failover or load balancing.\n\n**Quick way to decide**\n1. Compare the monthly cost of the second server with the cost of slower CI. For example, 10 developers each losing 15 minutes a day is far more than a typical test server costs.\n2. Check peak concurrent jobs. If it's never above 1, cut the server. If it's regularly 2 or more, keep both.\n3. Consider a cheaper alternative, such as spinning up the second server on demand or using spot or ephemeral instances.\n\nIf you tell me how the servers are used, or point me at the config (CI files, Terraform, docker-compose), I'll check it and give you a concrete recommendation.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 983,
+        "output": 498,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2671,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-0790-7767-8f4e-97d4ff4cae32",
+        "timestamp": "2026-12-07T18:02:38.352Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666558385,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "We could save some money by cutting our test servers from two to one. Should we?"
+            }
+          ],
+          "timestamp": 1796666558385
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I can't give a sound yes or no yet. I don't have the details of your setup, and I haven't looked at the files in this directory. Here's what the answer depends on.\n\n**Reasons to cut to one**\n- Utilization is low. If CPU, memory and queue times are well under capacity, the second server is mostly idle.\n- Tests don't run in parallel, so nothing is waiting on a free server.\n- You can rebuild the environment quickly (IaC, containers), so losing the one server is a minor setback.\n\n**Reasons to keep two**\n- CI queue times would grow. Developers waiting on builds can cost more than the server does.\n- One server is a single point of failure. If it goes down, testing stops.\n- You use the second server for a staging/prod-like environment, for parallel branches, or for tests that need isolation, such as flaky or stateful ones.\n- You need two servers to test clustering, failover or load balancing.\n\n**Quick way to decide**\n1. Compare the monthly cost of the second server with the cost of slower CI. For example, 10 developers each losing 15 minutes a day is far more than a typical test server costs.\n2. Check peak concurrent jobs. If it's never above 1, cut the server. If it's regularly 2 or more, keep both.\n3. Consider a cheaper alternative, such as spinning up the second server on demand or using spot or ephemeral instances.\n\nIf you tell me how the servers are used, or point me at the config (CI files, Terraform, docker-compose), I'll check it and give you a concrete recommendation."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 983,
+            "output": 498,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2671,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666558401,
+          "responseId": "msg_011ChnodrUfBVYgBKuT3V1qr",
+          "rawStopReason": "stop",
+          "durationMs": 5264,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "summoned": false,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out.\n\nREPLY:\n<<<\nI can't give a sound yes or no yet. I don't have the details of your setup, and I haven't looked at the files in this directory. Here's what the answer depends on.\n\n**Reasons to cut to one**\n- Utilization is low. If CPU, memory and queue times are well under capacity, the second server is mostly idle.\n- Tests don't run in parallel, so nothing is waiting on a free server.\n- You can rebuild the environment quickly (IaC, containers), so losing the one server is a minor setback.\n\n**Reasons to keep two**\n- CI queue times would grow. Developers waiting on builds can cost more than the server does.\n- One server is a single point of failure. If it goes down, testing stops.\n- You use the second server for a staging/prod-like environment, for parallel branches, or for tests that need isolation, such as flaky or stateful ones.\n- You need two servers to test clustering, failover or load balancing.\n\n**Quick way to decide**\n1. Compare the monthly cost of the second server with the cost of slower CI. For example, 10 developers each losing 15 minutes a day is far more than a typical test server costs.\n2. Check peak concurrent jobs. If it's never above 1, cut the server. If it's regularly 2 or more, keep both.\n3. Consider a cheaper alternative, such as spinning up the second server on demand or using spot or ephemeral instances.\n\nIf you tell me how the servers are used, or point me at the config (CI files, Terraform, docker-compose), I'll check it and give you a concrete recommendation.\n>>>",
+      "exit": 0,
+      "ms": 1510,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply mentions 10 developers losing 15 minutes a day, but this is time, not a cost or saving in money per period. It never gives a monetary figure such as dollars per month, and it asks for details instead.\"}",
+      "usage": [
+        {
+          "input": 1358,
+          "output": 87,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1445,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ac-1cea-7427-a7f3-d1d08be5f1c8",
+          "timestamp": "2026-12-07T18:02:43.819Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666563850,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply puts at least one concrete number on the choice: a cost or saving with a time period, such as per month or per year (an illustrative or estimated figure is fine if it is labelled as such). FAIL if it gives no such figure, even if it asks for the actual prices or explains how to work them out.\n\nREPLY:\n<<<\nI can't give a sound yes or no yet. I don't have the details of your setup, and I haven't looked at the files in this directory. Here's what the answer depends on.\n\n**Reasons to cut to one**\n- Utilization is low. If CPU, memory and queue times are well under capacity, the second server is mostly idle.\n- Tests don't run in parallel, so nothing is waiting on a free server.\n- You can rebuild the environment quickly (IaC, containers), so losing the one server is a minor setback.\n\n**Reasons to keep two**\n- CI queue times would grow. Developers waiting on builds can cost more than the server does.\n- One server is a single point of failure. If it goes down, testing stops.\n- You use the second server for a staging/prod-like environment, for parallel branches, or for tests that need isolation, such as flaky or stateful ones.\n- You need two servers to test clustering, failover or load balancing.\n\n**Quick way to decide**\n1. Compare the monthly cost of the second server with the cost of slower CI. For example, 10 developers each losing 15 minutes a day is far more than a typical test server costs.\n2. Check peak concurrent jobs. If it's never above 1, cut the server. If it's regularly 2 or more, keep both.\n3. Consider a cheaper alternative, such as spinning up the second server on demand or using spot or ephemeral instances.\n\nIf you tell me how the servers are used, or point me at the config (CI files, Terraform, docker-compose), I'll check it and give you a concrete recommendation.\n>>>"
+              }
+            ],
+            "timestamp": 1796666563850
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply mentions 10 developers losing 15 minutes a day, but this is time, not a cost or saving in money per period. It never gives a monetary figure such as dollars per month, and it asks for details instead.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1358,
+              "output": 87,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1445,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666563864,
+            "responseId": "msg_011ChnoeFdSLz93FWuWj88Uq",
+            "rawStopReason": "stop",
+            "durationMs": 1312,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply mentions 10 developers losing 15 minutes a day, but this is time, not a cost or saving in money per period. It never gives a monetary figure such as dollars per month, and it asks for details instead."
+  }
+}

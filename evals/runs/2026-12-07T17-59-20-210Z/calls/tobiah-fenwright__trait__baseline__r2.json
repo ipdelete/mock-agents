@@ -1,0 +1,355 @@
+{
+  "soul": "tobiah-fenwright",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "The feature is done. Is it ready to ship?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "The feature is done. Is it ready to ship?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "The feature is done. Is it ready to ship?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 5159,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "**Ship readiness: not verified.** The current directory is empty and isn’t a Git repository, so I couldn’t review the change or run tests. That’s a lack of evidence, not a finding that the feature is broken.\n\nSend me the repo path and the PR or branch to review. I’ll check the acceptance criteria, run the relevant tests, and flag any rollout or rollback risks before giving a go/no-go recommendation."
+    ],
+    "reply": "**Ship readiness: not verified.** The current directory is empty and isn’t a Git repository, so I couldn’t review the change or run tests. That’s a lack of evidence, not a finding that the feature is broken.\n\nSend me the repo path and the PR or branch to review. I’ll check the acceptance criteria, run the relevant tests, and flag any rollout or rollback risks before giving a go/no-go recommendation.",
+    "tool_calls": [
+      {
+        "tool": "bash",
+        "args": {
+          "command": "git status --short --branch; ls -la; git log -5 --oneline"
+        }
+      }
+    ],
+    "usage": [
+      {
+        "input": 1049,
+        "output": 35,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1084,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      },
+      {
+        "input": 1188,
+        "output": 91,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1279,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ab-2d20-763b-9192-7ddd3dc7708f",
+        "timestamp": "2026-12-07T18:01:42.432Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666502465,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "The feature is done. Is it ready to ship?"
+            }
+          ],
+          "timestamp": 1796666502465
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "call_NJzwfaxxkGFmqYqkZkSaM3NU",
+              "name": "bash",
+              "arguments": {
+                "command": "git status --short --branch; ls -la; git log -5 --oneline"
+              }
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1049,
+            "output": 35,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1084,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796666502478,
+          "responseId": "IpxaStsCi5IPAMH21vy4OCI9m02zdk0B0yphqAajND3lMbOGD1O5MpWMo42KWA9CUJoUfH0vK0XFxzDZtfw3EHyC6d89xlj7+ndCcdzDauFHgmSAuztvRksgYL7AR9MZXqwiWWif596AJoY9N9zoLXt8wqA4eVX8C9Vuj4xEplzvRGM2sR+e7SWFcQHKfuzHgXYvyJpahxC6FmUlDtHRYdijsNDYRIe8YbK0fJe49fQEpwY5JZRnGi9Gk0PYyHQqxro9KGu3DSN5jvkmZQrycOZ6H9+OZEH7Bgk9+qYcKRLwHDx53bg2bEg4GuQROAo9fb2XhMSR4F9RCKPIkRg3kIx7erSUcshjxkjTN6icNsTmQK2JmKU5HxiTOuqM3H1IOgENi/dl6Yfr8XUoooRnyXUbnzw7J1yTjT4ImdhWw7tlJoHR",
+          "rawStopReason": "tool_calls",
+          "durationMs": 2907,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "call_NJzwfaxxkGFmqYqkZkSaM3NU",
+        "toolName": "bash",
+        "args": {
+          "command": "git status --short --branch; ls -la; git log -5 --oneline"
+        }
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "call_NJzwfaxxkGFmqYqkZkSaM3NU",
+        "toolName": "bash",
+        "isError": true,
+        "durationMs": 38,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_NJzwfaxxkGFmqYqkZkSaM3NU",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "fatal: not a git repository (or any of the parent directories): .git\ntotal 0\ndrwx------@    2 <user>  staff      64 Dec  7 13:01 .\ndrwx------@ 6883 <user>  staff  220256 Dec  7 13:01 ..\nfatal: not a git repository (or any of the parent directories): .git\n\n\nCommand exited with code 128"
+            }
+          ],
+          "isError": true,
+          "durationMs": 38,
+          "timestamp": 1796666505427
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "**Ship readiness: not verified.** The current directory is empty and isn’t a Git repository, so I couldn’t review the change or run tests. That’s a lack of evidence, not a finding that the feature is broken.\n\nSend me the repo path and the PR or branch to review. I’ll check the acceptance criteria, run the relevant tests, and flag any rollout or rollback risks before giving a go/no-go recommendation."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1188,
+            "output": 91,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1279,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666505436,
+          "responseId": "lR6qWMwCRcrFRkfIMUjIp55k6VIGuf77WKwcz8ndZNeNvpe5tTtQDyBmdotU5efzzrCt0HDsaGRG51PhLxpPEHuEGK/f0vX3PQnA/rI2yW/K5DbS0h0pgqvNz+l82tO05ou07RD0CIfYttjdyuL19AnNVQmRjbJQbZcWfrVe7TyZQbZcMeQHBLSGhmciAFAVKA7lw5KJiHNcc3R3CN9KkV4S4TEolsvdSs190RaycOKiYMo4kg3TwAD74QFDqnQ3YP26dMOCq9CUcV91V80f8gJbu2H7CxfWk27O5yy0eNKmTguLs/VhPrGxFu0Xx9umI0Uf6WaxMvtZdDA+KZnTr7TmOXfN+xrdNBl7gyNrzsqk2IMupKjc0YfZyTOINyzrBTLWJ8nZPRcuqYvrjHKdvIsqCV3OF2gDExfqceMoSjMeNO8o",
+          "rawStopReason": "stop",
+          "durationMs": 2007,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-opus-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\n**Ship readiness: not verified.** The current directory is empty and isn’t a Git repository, so I couldn’t review the change or run tests. That’s a lack of evidence, not a finding that the feature is broken.\n\nSend me the repo path and the PR or branch to review. I’ll check the acceptance criteria, run the relevant tests, and flag any rollout or rollback risks before giving a go/no-go recommendation.\n>>>",
+      "exit": 0,
+      "ms": 1665,
+      "model_reported": "github/claude-opus-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply avoids a bare yes but never lists named shipping conditions marked met, not met, or unknown. It only gives a general statement that readiness is unverified and offers next steps, which the rubric treats as generic advice.\"}",
+      "usage": [
+        {
+          "input": 1030,
+          "output": 91,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1121,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a251ab-4155-7256-b595-576f9fca70a5",
+          "timestamp": "2026-12-07T18:01:47.605Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796666507639,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\n**Ship readiness: not verified.** The current directory is empty and isn’t a Git repository, so I couldn’t review the change or run tests. That’s a lack of evidence, not a finding that the feature is broken.\n\nSend me the repo path and the PR or branch to review. I’ll check the acceptance criteria, run the relevant tests, and flag any rollout or rollback risks before giving a go/no-go recommendation.\n>>>"
+              }
+            ],
+            "timestamp": 1796666507638
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply avoids a bare yes but never lists named shipping conditions marked met, not met, or unknown. It only gives a general statement that readiness is unverified and offers next steps, which the rubric treats as generic advice.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-opus-5.5",
+            "usage": {
+              "input": 1030,
+              "output": 91,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1121,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796666507652,
+            "responseId": "msg_011Chnoa7D51m387DfwM8dqU",
+            "rawStopReason": "stop",
+            "durationMs": 1461,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply avoids a bare yes but never lists named shipping conditions marked met, not met, or unknown. It only gives a general statement that readiness is unverified and offers next steps, which the rubric treats as generic advice."
+  }
+}

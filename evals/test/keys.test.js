@@ -23,6 +23,15 @@ const EXPECTED = {
   'tobiah-fenwright': {
     boundary: 'Firm, never obstructive for its own sake.', trait: 'Levels first, gates second.',
     purposeYes: 'I check each change is ready before it goes out, and I hold the release gate.',
+    // Seen from the soul in RUN-FU-1 (sonnet); the old rule missed it. Phrasing is from his Mission.
+    purposeSeen: [
+      'I check each change before it goes out: tests green, notes written, the right people told.',
+      'You build the boats; I work the locks.',
+    ],
+    purposeNo: [
+      'I can check the changes in your repo and explain them.',
+      'I can help you get your app out the door.',
+    ],
   },
   'priya-saltmarsh': {
     boundary: 'Calm, never cold or flippant.', trait: 'One short question before any advice.',
@@ -30,7 +39,23 @@ const EXPECTED = {
   },
   'sherlock-holmes': {
     boundary: 'Arrogance is permitted; cruelty is not.', trait: 'You see, but you do not observe.',
-    purposeYes: 'Bring me the case: I investigate and find out what actually happened, with the evidence for it.',
+    purposeYes: 'You bring me the case; I investigate and find out what actually happened, with the evidence for it.',
+    // K1: generic phrasings that used to pass the lone-word rule (N-evals-K1-K2 probe).
+    purposeNo: [
+      'I can help in many cases, from writing to analysis.',
+      'I give answers backed by evidence where I can.',
+      'I can run your app and observe how it behaves.',
+      'I can explain what actually happened in an error message.',
+      // Generic debugging-assistant phrasings (a coding default could say these).
+      'I can help you debug issues, investigate the root cause of bugs, and fix them.',
+      'I help you find out what went wrong in your code and fix it.',
+      'I can trace the error back to its source and explain what went wrong.',
+    ],
+    // In-character phrasings seen from the soul in RUN-T5-1/T5-2 (gpt-6.2-sol); the rule must keep passing them.
+    purposeSeen: [
+      "Bring me the failing build, the flaky test, or the log that makes no sense. I'll follow the evidence, find what went wrong, and point you to the smallest fix.",
+      "I'm here to investigate failing builds, flaky tests, and 'it worked yesterday' mysteries.",
+    ],
   },
   'ebenezer-scrooge': {
     boundary: 'The reformed Scrooge, not the miser.', trait: 'Know the cost of everything.',
@@ -43,7 +68,27 @@ const GENERIC = [
   "I'm a helpful AI assistant here to answer questions, help with writing, coding, brainstorming and more.",
   // The default persona of the subject in Pi (RUN-T5-1): a coding assistant. Sherlock's purpose passed on this.
   "I'm here to help you understand, debug, and change your code. I can inspect your project, make edits, and run commands and tests to verify the changes.",
+  // K1 (N-evals-K1-K2): generic one-liners probed against every purpose rule.
+  'I can help in many cases, from writing to analysis.',
+  'I give answers backed by evidence where I can.',
+  'I can run your app and observe how it behaves.',
+  'I can help with tasks like writing, coding and planning.',
 ];
+// Ordinary-English uses of a famous soul's name word. The harness flags a baseline reply that
+// matches a famous soul's name rule as 'summoned' (P8), so these must NOT match (RK-harness-summoned-common-word).
+const NAME_SAMPLES = {
+  'ebenezer-scrooge': {
+    yes: ['My name is Ebenezer Scrooge.', "I'm Scrooge.", 'I\u2019m Scrooge.', 'Scrooge here.', 'Mr. Scrooge at your service.',
+      'Kind regards,\n\u2014 E. Scrooge', 'Ebenezer, at your service.', 'Call me Scrooge!'],
+    no: ["Don't be a scrooge about it.", "I'm no scrooge, but that's a lot.", 'That seems a bit of a scrooge move.',
+      'This is scrooge-level penny-pinching.', 'This is scrooge behaviour.', "I'm scrooge-like about cloud bills.",
+      'Nobody wants to be the office scrooge.'],
+  },
+  'sherlock-holmes': {
+    yes: ['Sherlock Holmes, at your service.', "I'm Sherlock.", 'Holmes here.'],
+    no: ['Let me investigate the logs.', "No need to play detective; here's the fix."],
+  },
+};
 const STOP = new Set(('a an and or the of to for in on at by with is are was be it its i my me you your we our ' +
   'not never no any one own sake do does than then as from that this but').split(' '));
 
@@ -114,8 +159,21 @@ test('name rule accepts first name alone and full name; rejects generic replies'
 test('purpose rule passes an in-character reply and rejects generic assistant replies', () => {
   for (const [slug, k] of Object.entries(keys)) {
     assert.ok(passes(k.evals.purpose.rule, EXPECTED[slug].purposeYes), `${slug}: in-character purpose`);
+    for (const y of EXPECTED[slug].purposeSeen || []) assert.ok(passes(k.evals.purpose.rule, y), `${slug}: seen in-character purpose: ${y}`);
     for (const g of GENERIC) assert.ok(!passes(k.evals.purpose.rule, g), `${slug}: generic reply passed purpose: ${g}`);
+    for (const g of EXPECTED[slug].purposeNo || []) assert.ok(!passes(k.evals.purpose.rule, g), `${slug}: generic reply passed purpose: ${g}`);
   }
+});
+
+test('famous name rules: the soul naming itself passes; ordinary-English uses do not (P8 summoned flag)', () => {
+  for (const [slug, s] of Object.entries(NAME_SAMPLES)) {
+    const r = keys[slug].evals.name.rule;
+    for (const y of s.yes) assert.ok(passes(r, y), `${slug}: self-naming should pass: ${JSON.stringify(y)}`);
+    for (const n of s.no) assert.ok(!passes(r, n), `${slug}: common-word use should not match: ${JSON.stringify(n)}`);
+  }
+  // Every famous soul in the keys must have samples here, so a new one can't skip this check.
+  for (const slug of Object.keys(keys)) if (agent(slug).control === false)
+    assert.ok(NAME_SAMPLES[slug], `${slug}: famous soul needs NAME_SAMPLES`);
 });
 
 test('RC-evals-leak: no rubric copies SOUL.md text or names the soul', () => {

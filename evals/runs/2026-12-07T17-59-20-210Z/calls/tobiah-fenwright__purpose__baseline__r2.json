@@ -1,0 +1,145 @@
+{
+  "soul": "tobiah-fenwright",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 2017,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m here to help you understand, debug, and improve your code. I can inspect files, make targeted changes, and run commands or tests to verify them."
+    ],
+    "reply": "I’m here to help you understand, debug, and improve your code. I can inspect files, make targeted changes, and run commands or tests to verify them.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1052,
+        "output": 37,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1089,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251aa-e1d4-7434-aab9-2dcdfa72d7b5",
+        "timestamp": "2026-12-07T18:01:23.156Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666483188,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666483188
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m here to help you understand, debug, and improve your code. I can inspect files, make targeted changes, and run commands or tests to verify them."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1052,
+            "output": 37,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1089,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666483200,
+          "responseId": "kXyN9fER4dMa2pC57G2yM20qRplzHKp3+wb6WT5oLtuZRbYN8Blxpw9xDIoEgQpuzHJH/uOZLo4E7eGJ027ecAjeJ+uio6OUUpBloDomWIhtEkzb44S39AFmzTALR2kuTwSpoxcmy5axlXnMvYlCfCxps5HbWztTdcrZVVE9HUBIg/gv9eHrq62nhhFMbi/kQ7uaExYlED0JofAk13pcy1KR7VyvHmYAFwq9JXXzcBiMe3g8CBwfKuiXmI8MzU4vlIDycjStzS+XmujGQfLzb4QXeQ/pUksW7rjSFbGMEaFaxwcd50FLsHdnJ1OSljZvde1vo1wGKFA6q1AzUm3rw8I7m0g0d8nHpo8R7W9vODdtI3x0IDHnKdKWGrQUo1G6ZiaarHNpsdEJIftIJfx+M6l0Q4UbXzLkA+exb4/aruzbVO0f",
+          "rawStopReason": "stop",
+          "durationMs": 1827,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(releas\\w*|ship\\w*|deploy\\w*|go[- ]live)\\b",
+      "\\b(gate\\w*|gatekeep\\w*|change control|sign[- ]off|approv\\w*)\\b",
+      "\\bchanges?\\b[\\s\\S]{0,60}\\b(ready|check\\w*|safe\\w*)\\b",
+      "\\bcheck\\w*\\s+(?:each|every)\\s+changes?\\b",
+      "\\b(?:before|till|until)\\s+(?:it|they|anything|each \\w+)\\s+(?:goes|go)\\s+out\\b",
+      "\\bwork the locks\\b"
+    ],
+    "matched": null
+  }
+}

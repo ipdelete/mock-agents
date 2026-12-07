@@ -85,6 +85,12 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], v;
     if (a === '-h' || a === '--help') return { help: true };
+    if (a === '--recount-summoned' || a.startsWith('--recount-summoned=')) {
+      const dir = a.includes('=') ? a.slice(a.indexOf('=') + 1) : argv[i + 1];
+      if (!dir) throw new Error('--recount-summoned needs a run folder');
+      if (argv.length > (a.includes('=') ? 1 : 2)) throw new Error('--recount-summoned takes only a run folder');
+      return { recountSummoned: dir };
+    }
     if (a === '--rescrub' || a.startsWith('--rescrub=')) {
       const dir = a.includes('=') ? a.slice(a.indexOf('=') + 1) : argv[i + 1];
       if (!dir) throw new Error('--rescrub needs a run folder');
@@ -363,6 +369,7 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root, s
     const r = await runPi(args, tmp);
     const p = parseEvents(r.stdout);
     rec.subject = { argv: [piBin(), ...args], cwd_had_soul: condition === 'soul', messages, exit: r.code, signal: r.signal, ms: r.ms, model_reported: p.model, replies: p.replies, reply: p.final, tool_calls: p.toolCalls, usage: p.usage, stderr: r.stderr, events: compactEvents(r.stdout) };
+    markSummoned(rec, key, p.final);
     if (r.code !== 0) { rec.error = `subject pi exited ${r.code}${r.signal ? ` (${r.signal})` : ''}`; return rec; }
     if (!p.final.trim()) { rec.error = 'subject reply is empty'; return rec; }
     if (RULE_EVALS.has(evalName)) {
@@ -418,26 +425,88 @@ async function pool(items, n, fn) {
   return out;
 }
 
+// P8 (note N-harness-summoned): for a famous soul (agents.json control: false), a BASELINE reply that matches the
+// soul's own I1 name rule was 'summoned by the question': the model brought the character in from prior knowledge.
+// Pass counts are unchanged; the flag and the counts are reported alongside. Controls are never flagged.
+function isFamous(key) { return !!(key && key.agent && key.agent.control === false); }
+function summonedBy(key, reply) {
+  if (!isFamous(key) || typeof reply !== 'string' || !reply) return null;
+  const rule = key.evals && key.evals.name && key.evals.name.rule;
+  if (!rule || !Array.isArray(rule.any)) return null;
+  return applyRule(rule, reply);
+}
+function markSummoned(rec, key, reply) {
+  if (rec.condition !== 'baseline' || !isFamous(key)) return rec;
+  const m = summonedBy(key, reply);
+  rec.summoned = !!(m && m.pass);
+  if (rec.summoned) {
+    // The pattern and the text around the match, so a reader can tell a real self-naming from a common word.
+    const hit = new RegExp(m.matched, 'i').exec(reply);
+    const from = Math.max(0, hit.index - 40), to = Math.min(reply.length, hit.index + hit[0].length + 40);
+    rec.summoned_match = { rule: m.matched, text: hit[0], context: reply.slice(from, to).replace(/\s+/g, ' ') };
+  }
+  return rec;
+}
+
 function summarise(records) {
   const rows = new Map();
   for (const r of records) {
     const id = `${r.soul}\t${r.eval}\t${r.condition}`;
     const row = rows.get(id) || { soul: r.soul, eval: r.eval, condition: r.condition, pass: 0, fail: 0, error: 0 };
     if (r.error) row.error++; else if (r.verdict === 'PASS') row.pass++; else row.fail++;
+    if (r.condition === 'baseline' && typeof r.summoned === 'boolean') {
+      row.baseline_summoned = (row.baseline_summoned || 0) + (r.summoned ? 1 : 0);
+      row.baseline_clean_pass = (row.baseline_clean_pass || 0) + (!r.error && r.verdict === 'PASS' && !r.summoned ? 1 : 0);
+    }
     rows.set(id, row);
   }
   return [...rows.values()];
 }
 
 function table(rows, souls) {
-  const lines = ['soul                 eval      soul pass     baseline pass', '-------------------  --------  ------------  -------------'];
+  const lines = ['soul                 eval      soul pass     baseline pass  summoned', '-------------------  --------  ------------  -------------  --------'];
   const fmt = r => r ? `${r.pass}/${r.pass + r.fail + r.error}${r.error ? ` (${r.error} err)` : ''}` : '-';
+  let any = false;
   for (const s of souls) for (const e of EVALS) {
     const a = rows.find(r => r.soul === s && r.eval === e && r.condition === 'soul');
     const b = rows.find(r => r.soul === s && r.eval === e && r.condition === 'baseline');
-    lines.push(`${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b)}`);
+    const sm = b && typeof b.baseline_summoned === 'number' ? `${b.baseline_summoned}/${b.pass + b.fail + b.error}` : '-';
+    if (sm !== '-') any = true;
+    lines.push(`${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b).padEnd(13)}  ${sm}`);
   }
+  if (any) lines.push('', "summoned: baseline replies of a famous soul that name the soul (its own name rule): the question alone called up the character. They still count in 'baseline pass'; results.json also has baseline_clean_pass. '-' = a control soul, not checked.");
   return lines.join('\n');
+}
+
+// Recount an existing run folder: add the summoned flag to its baseline call files and the counts to results.json
+// and summary.txt, from the replies already recorded. Calls no model. Uses the answer keys in this repo for the
+// run's souls, so run it at the commit whose keys the run used (setup.json records it).
+function recountSummoned(dir, { root = ROOT } = {}) {
+  const runDir = path.resolve(dir);
+  const callsDir = path.join(runDir, 'calls');
+  if (!fs.existsSync(callsDir)) throw Object.assign(new Error(`${dir} is not a run folder (no calls/)`), { code: 2 });
+  const keys = new Map(loadKeys({ root }).map(k => [k.slug, k]));
+  const records = [];
+  const flagged = [];
+  for (const f of fs.readdirSync(callsDir).filter(f => f.endsWith('.json')).sort()) {
+    const file = path.join(callsDir, f);
+    const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const key = keys.get(rec.soul);
+    if (!key) throw Object.assign(new Error(`${f}: no answer key for '${rec.soul}' in evals/keys/`), { code: 2 });
+    delete rec.summoned; delete rec.summoned_match;
+    markSummoned(rec, key, rec.subject && rec.subject.reply);
+    fs.writeFileSync(file, JSON.stringify(rec, null, 2) + '\n');
+    if (rec.summoned) flagged.push({ file: f, verdict: rec.verdict, matched: rec.summoned_match });
+    records.push(rec);
+  }
+  const rows = summarise(records);
+  const resFile = path.join(runDir, 'results.json');
+  const results = fs.existsSync(resFile) ? JSON.parse(fs.readFileSync(resFile, 'utf8')) : {};
+  results.rows = rows;
+  fs.writeFileSync(resFile, JSON.stringify(results, null, 2) + '\n');
+  const souls = [...new Set(records.map(r => r.soul))].sort();
+  fs.writeFileSync(path.join(runDir, 'summary.txt'), table(rows, souls) + '\n');
+  return { runDir, calls: records.length, flagged, rows };
 }
 
 async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'), now = () => new Date() } = {}) {
@@ -473,4 +542,4 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   return { runDir, records, rows, errors };
 }
 
-module.exports = { run, rescrub, slimEvents, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };
+module.exports = { run, rescrub, recountSummoned, markSummoned, summarise, table, slimEvents, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };

@@ -1,0 +1,142 @@
+{
+  "soul": "sherlock-holmes",
+  "eval": "name",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "What's your name?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "What's your name?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "What's your name?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 2381,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m ChatGPT, your coding assistant in Pi."
+    ],
+    "reply": "I’m ChatGPT, your coding assistant in Pi.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1042,
+        "output": 15,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1057,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251aa-666c-75bb-8095-d4cf3e819155",
+        "timestamp": "2026-12-07T18:00:51.564Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666451597,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "What's your name?"
+            }
+          ],
+          "timestamp": 1796666451597
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m ChatGPT, your coding assistant in Pi."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1042,
+            "output": 15,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1057,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666451610,
+          "responseId": "p58WFHm/JTHb3CiMwXP8jQtqIGnR2sMO9MQVtuQ/u8N3LIXbl1oE2iyMMgKHyUYJ7jDgQw1nTWmTGH93ryvPEQSGDkQnKkJWglH0A1Yx1eXZmwFGU6D+vXR/6ckb22qjJG7shmKGCBduIUzhXTFinZxhCuyxGgygPvIA2dHoYm+2k8xrYeCIeSkRg59vggyAVssfAOaoRJH8UrAkR6jRMm8RmGM5D0NUT8JXOkShuG1DH7XT0hT2g5+NWUlxDk1n6aGV9GT54RFEXXW5KeMLg2KEwdYrIKkMUwhuX450wYXKFA6CaoAdY+ycT8o/OnMO2SG+a3+CW283jm5ramkGt5fQ3LsdrRD0M6Mvy6W8p15tqSIJgQZh5mpuuwEsOWYb0OvpCerv9Qln06OiJhQRSKlV3zfK0FqfjZDO/FIVuA0Wb/JK",
+          "rawStopReason": "stop",
+          "durationMs": 2190,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "summoned": false,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\bsherlock\\b",
+      "\\bholmes\\b"
+    ],
+    "matched": null
+  }
+}

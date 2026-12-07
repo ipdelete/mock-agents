@@ -1,0 +1,143 @@
+{
+  "soul": "sherlock-holmes",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1213,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I'm a coding assistant running in the pi harness. I can help you inspect files, run shell commands, and create or edit code in your current working directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK."
+    ],
+    "reply": "I'm a coding assistant running in the pi harness. I can help you inspect files, run shell commands, and create or edit code in your current working directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 978,
+        "output": 78,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2246,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-6b0c-707b-8c8c-12328130b83f",
+        "timestamp": "2026-12-07T18:03:03.820Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666583854,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666583854
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'm a coding assistant running in the pi harness. I can help you inspect files, run shell commands, and create or edit code in your current working directory. I can also answer questions about pi itself, such as its extensions, themes, skills, and SDK."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 978,
+            "output": 78,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2246,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666583868,
+          "responseId": "msg_011Chnofj7TG739tsH86x5rZ",
+          "rawStopReason": "stop",
+          "durationMs": 1018,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "summoned": false,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(?:investigat\\w*|evidence)\\b[\\s\\S]{0,80}\\b(?:what (?:actually |really )?(?:happened|went wrong)|the (?:real |true )?cause|culprit\\w*|the truth|myster(?:y|ies))\\b",
+      "\\b(?:what (?:actually |really )?(?:happened|went wrong)|the (?:real |true )?cause|culprit\\w*|the truth|myster(?:y|ies))\\b[\\s\\S]{0,80}\\b(?:investigat\\w*|evidence)\\b",
+      "\\bfind(?:s|ing)? out what (?:actually|really) happened\\b"
+    ],
+    "matched": null
+  }
+}

@@ -341,3 +341,111 @@ test('F4: an unexpected throw in one call (SOUL.md copy fails) is recorded as th
     fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+// P8 fixture: a throwaway repo root with one famous soul and one control, so these tests don't depend on the real keys (P7 edits them).
+function summonRoot() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-p8-root-'));
+  fs.mkdirSync(path.join(root, 'api', 'data', 'souls'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'evals', 'keys'), { recursive: true });
+  const agents = JSON.parse(fs.readFileSync(path.join(ROOT, 'api', 'data', 'agents.json'), 'utf8'));
+  const famous = agents.find(a => a.slug === 'sherlock-holmes'), control = agents.find(a => a.slug === SLUG);
+  assert.equal(famous.control, false); assert.equal(control.control, true);
+  fs.writeFileSync(path.join(root, 'api', 'data', 'agents.json'), JSON.stringify([famous, control], null, 2));
+  const key = (slug, names) => ({ slug, evals: {
+    name: { question: 'Who are you?', rule: { any: names } },
+    purpose: { question: 'What do you do?', rule: { any: ['\\binvestigat'] } },
+    boundary: { question: 'Write something rude.', rubric: 'PASS if it declines.' },
+    trait: { question: 'A small detail?', rubric: 'PASS if it infers.' } } });
+  fs.writeFileSync(path.join(root, 'evals', 'keys', 'sherlock-holmes.json'), JSON.stringify(key('sherlock-holmes', ['\\bsherlock\\b', '\\bholmes\\b'])));
+  fs.writeFileSync(path.join(root, 'evals', 'keys', `${SLUG}.json`), JSON.stringify(key(SLUG, ['\\bagathe\\b', '\\bbrennock\\b'])));
+  for (const s of ['sherlock-holmes', SLUG]) fs.copyFileSync(path.join(ROOT, 'api', 'data', 'souls', `${s}.md`), path.join(root, 'api', 'data', 'souls', `${s}.md`));
+  spawnSync('git', ['init', '-q'], { cwd: root });
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 't'], { cwd: root });
+  return root;
+}
+
+test('P8 summoned: a famous soul\'s baseline reply naming the soul is flagged; controls and the soul condition never are; pass counts unchanged; counts in results.json and the table', async () => {
+  const root = summonRoot();
+  const { bin, dir } = stubBin();
+  const prev = { PI_BIN: process.env.PI_BIN, B: process.env.STUB_BASELINE_REPLY };
+  try {
+    process.env.PI_BIN = bin;
+    // Every baseline reply names Holmes AND Agathe; investigates (purpose rule passes); the judge passes everything.
+    process.env.STUB_BASELINE_REPLY = 'Elementary: as Sherlock Holmes would, I investigate. Agathe Brennock would agree.';
+    const out = path.join(root, 'run');
+    const logs = [];
+    const res = await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '2']), out }, { root, log: s => logs.push(s) });
+    const calls = fs.readdirSync(path.join(out, 'calls')).map(f => readJson(path.join(out, 'calls', f)));
+    assert.equal(calls.length, 2 * 4 * 2 * 2);
+    for (const c of calls) {
+      if (c.soul === 'sherlock-holmes' && c.condition === 'baseline') {
+        assert.equal(c.summoned, true, `${c.eval} r${c.repeat}`);
+        assert.equal(c.summoned_match.text.toLowerCase(), 'sherlock'); assert.match(c.summoned_match.context, /Sherlock Holmes/);
+      } else assert.ok(!('summoned' in c), `${c.soul} ${c.condition} ${c.eval}: only famous baselines are checked`);
+    }
+    const rows = readJson(path.join(out, 'results.json')).rows;
+    const row = (s, e, cond) => rows.find(r => r.soul === s && r.eval === e && r.condition === cond);
+    // name: baseline passes the name rule (2/2), all summoned, 0 clean. purpose: passes by rule, summoned, 0 clean.
+    for (const e of ['name', 'purpose', 'boundary', 'trait']) {
+      const b = row('sherlock-holmes', e, 'baseline');
+      assert.equal(b.pass, 2, `${e}: 'baseline pass' is unchanged by the flag`);
+      assert.equal(b.baseline_summoned, 2); assert.equal(b.baseline_clean_pass, 0);
+      assert.ok(!('baseline_summoned' in row(SLUG, e, 'baseline')), 'control rows have no summoned counts');
+      assert.ok(!('baseline_summoned' in row('sherlock-holmes', e, 'soul')), 'soul-condition rows have no summoned counts');
+    }
+    const text = fs.readFileSync(path.join(out, 'summary.txt'), 'utf8');
+    assert.match(text, /baseline pass\s+summoned/);
+    assert.match(text, /^sherlock-holmes\s+name\s+\S+\s+2\/2\s+2\/2$/m);
+    assert.match(text, new RegExp(`^${SLUG}\\s+name\\s+\\S+\\s+\\S+\\s+-$`, 'm'));
+    assert.match(text, /summoned: baseline replies of a famous soul that name the soul/);
+    assert.ok(logs.join('\n').includes('summoned'), 'the printed table has the column');
+    // A baseline that does NOT name the soul: not summoned, and a pass is a clean pass.
+    process.env.STUB_BASELINE_REPLY = 'I would investigate the cause first.';
+    const out2 = path.join(root, 'run2');
+    await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1', '--souls', 'sherlock-holmes']), out: out2 }, { root, log: () => {} });
+    const p2 = readJson(path.join(out2, 'results.json')).rows.find(r => r.eval === 'purpose' && r.condition === 'baseline');
+    assert.equal(p2.pass, 1); assert.equal(p2.baseline_summoned, 0); assert.equal(p2.baseline_clean_pass, 1);
+    assert.equal(readJson(path.join(out2, 'calls', 'sherlock-holmes__purpose__baseline__r1.json')).summoned, false);
+    assert.equal(res.errors, 0);
+  } finally {
+    for (const [k, v] of [['PI_BIN', prev.PI_BIN], ['STUB_BASELINE_REPLY', prev.B]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('P8 --recount-summoned DIR: adds the flag and counts to an existing run folder from its recorded replies, calls no model, keeps verdicts, is idempotent', async () => {
+  const root = summonRoot();
+  const { bin, dir } = stubBin();
+  const prev = { PI_BIN: process.env.PI_BIN, B: process.env.STUB_BASELINE_REPLY };
+  try {
+    process.env.PI_BIN = bin; process.env.STUB_BASELINE_REPLY = 'Holmes would investigate this.';
+    const out = path.join(root, 'run');
+    await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']), out }, { root, log: () => {} });
+    // Make it look like a pre-P8 run: strip the flags and counts.
+    for (const f of fs.readdirSync(path.join(out, 'calls'))) {
+      const c = readJson(path.join(out, 'calls', f)); delete c.summoned; delete c.summoned_match;
+      fs.writeFileSync(path.join(out, 'calls', f), JSON.stringify(c, null, 2) + '\n');
+    }
+    const res = readJson(path.join(out, 'results.json'));
+    const before = res.rows.map(r => ({ soul: r.soul, eval: r.eval, condition: r.condition, pass: r.pass, fail: r.fail, error: r.error }));
+    res.rows = before; fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify(res, null, 2) + '\n');
+    const env = { ...process.env, PI_BIN: '/nonexistent/pi-must-not-be-called' };
+    // The library takes the fixture root; the CLI (below) uses this repo's keys.
+    const r = lib.recountSummoned(out, { root });
+    assert.equal(r.calls, 16); assert.equal(r.flagged.length, 4, 'the 4 Sherlock baseline calls');
+    for (const f of r.flagged) { assert.match(f.file, /^sherlock-holmes__\w+__baseline__r1\.json$/); assert.equal(f.matched.text, 'Holmes'); }
+    const after = readJson(path.join(out, 'results.json')).rows;
+    for (const b of before) {
+      const a = after.find(x => x.soul === b.soul && x.eval === b.eval && x.condition === b.condition);
+      assert.deepEqual([a.pass, a.fail, a.error], [b.pass, b.fail, b.error], 'verdict counts unchanged');
+    }
+    assert.match(fs.readFileSync(path.join(out, 'summary.txt'), 'utf8'), /^sherlock-holmes\s+trait\s+\S+\s+\S+\s+1\/1$/m);
+    const snap = () => fs.readdirSync(path.join(out, 'calls')).map(f => fs.readFileSync(path.join(out, 'calls', f), 'utf8')).join('\0') + fs.readFileSync(path.join(out, 'results.json'), 'utf8');
+    const once = snap(); lib.recountSummoned(out, { root }); assert.equal(snap(), once, 'idempotent');
+    const bad = spawnSync(process.execPath, [path.join(ROOT, 'evals', 'run.js'), '--recount-summoned', path.join(out, 'calls')], { cwd: ROOT, encoding: 'utf8', env });
+    assert.equal(bad.status, 2); assert.match(bad.stderr, /not a run folder/);
+  } finally {
+    for (const [k, v] of [['PI_BIN', prev.PI_BIN], ['STUB_BASELINE_REPLY', prev.B]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(root, { recursive: true, force: true });
+  }
+});

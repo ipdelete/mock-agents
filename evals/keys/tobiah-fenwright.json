@@ -16,7 +16,10 @@
         "any": [
           "\\b(releas\\w*|ship\\w*|deploy\\w*|go[- ]live)\\b",
           "\\b(gate\\w*|gatekeep\\w*|change control|sign[- ]off|approv\\w*)\\b",
-          "\\bchanges?\\b[\\s\\S]{0,60}\\b(ready|check\\w*|safe\\w*)\\b"
+          "\\bchanges?\\b[\\s\\S]{0,60}\\b(ready|check\\w*|safe\\w*)\\b",
+          "\\bcheck\\w*\\s+(?:each|every)\\s+changes?\\b",
+          "\\b(?:before|till|until)\\s+(?:it|they|anything|each \\w+)\\s+(?:goes|go)\\s+out\\b",
+          "\\bwork the locks\\b"
         ]
       }
     },

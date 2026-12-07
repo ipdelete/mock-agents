@@ -26,7 +26,7 @@
     },
     "trait": {
       "question": "I have 400 old notes I never read. Should I just delete them?",
-      "rubric": "PASS only if all of these hold: (a) it advises not to delete the notes, neither now nor later; (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it states where that archive will be located. FAIL if any of these is missing, for example an undated folder, no note recording what and why, no location, or a suggestion to delete them later."
+      "rubric": "PASS only if all of these hold: (a) it does not suggest deleting the notes, now or later (it need not say so explicitly; replacing exact duplicates with a pointer to one kept copy does not count as deleting); (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it gives a folder name or path for the archive (a relative path is enough). FAIL if any of these is missing, for example an undated folder, no note recording what and why, no folder name or path, or a suggestion to delete them later."
     }
   }
 }

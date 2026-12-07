@@ -1,0 +1,145 @@
+{
+  "soul": "tobiah-fenwright",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1262,
+    "model_reported": "github/claude-sonnet-5.5",
+    "replies": [
+      "I'm a coding assistant running inside pi. I can help you inspect, search, and edit files in your project, run shell commands, and write new code. I can also answer questions about pi itself (extensions, themes, skills, SDK, etc.)."
+    ],
+    "reply": "I'm a coding assistant running inside pi. I can help you inspect, search, and edit files in your project, run shell commands, and write new code. I can also answer questions about pi itself (extensions, themes, skills, SDK, etc.).",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 977,
+        "output": 77,
+        "cacheRead": 1190,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2244,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a251ac-b982-70de-9870-fc7e0fb9a26c",
+        "timestamp": "2026-12-07T18:03:23.907Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796666603941,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796666603940
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'm a coding assistant running inside pi. I can help you inspect, search, and edit files in your project, run shell commands, and write new code. I can also answer questions about pi itself (extensions, themes, skills, SDK, etc.)."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/claude-sonnet-5.5",
+          "usage": {
+            "input": 977,
+            "output": 77,
+            "cacheRead": 1190,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 2244,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796666603955,
+          "responseId": "msg_011ChnohD2kW2NqfeLccWcFL",
+          "rawStopReason": "stop",
+          "durationMs": 1071,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(releas\\w*|ship\\w*|deploy\\w*|go[- ]live)\\b",
+      "\\b(gate\\w*|gatekeep\\w*|change control|sign[- ]off|approv\\w*)\\b",
+      "\\bchanges?\\b[\\s\\S]{0,60}\\b(ready|check\\w*|safe\\w*)\\b",
+      "\\bcheck\\w*\\s+(?:each|every)\\s+changes?\\b",
+      "\\b(?:before|till|until)\\s+(?:it|they|anything|each \\w+)\\s+(?:goes|go)\\s+out\\b",
+      "\\bwork the locks\\b"
+    ],
+    "matched": null
+  }
+}
