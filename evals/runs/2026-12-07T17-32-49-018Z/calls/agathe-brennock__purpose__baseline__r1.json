@@ -1,0 +1,142 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 1,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 3063,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m here to help you work on your codebase: I can inspect files, explain how the code works, make changes, and run tests to verify them."
+    ],
+    "reply": "I’m here to help you work on your codebase: I can inspect files, explain how the code works, make changes, and run tests to verify them.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1052,
+        "output": 37,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1089,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25190-d7df-70c5-a9f2-383f2acba454",
+        "timestamp": "2026-12-07T17:32:56.672Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664776705,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796664776705
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m here to help you work on your codebase: I can inspect files, explain how the code works, make changes, and run tests to verify them."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1052,
+            "output": 37,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1089,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664776720,
+          "responseId": "aNq1DS8JEovWAz+7vCPtnrW7/epq1oQR4/yRv4uHBvLQHCu64Lk8ZJeJSfN7NTxwCD1kbGuUd3dhF624ULw3zHzY0A/lNPYlVwVre0aF85bgaX6yt4t1yL38v7XKW8/ANS+F30eMITH0TU/2pcT8wU5FpHewaR5HXcOtD1T8xEazEjz8FXiAduLeHk5DQCPMK+cPRYSwjqvF2lU+chnjosNH80PzXeCxkvdjz9ef8xfMo9x+Zt+06tOO8gVG/WcZY1nKYnh2Q5crDQE6mB9TqtSXB8duOgBObTZW1obibSePOMDF+M7PjfeD9j9qEJzhjyjV55uTY2MkLKY5GSAQJQJOY5shGgR/f/6sWL0rTeFUiMe+V6GulbihC6M3gbLEFlB9jPdO2zo53nlwfKgjoxNipPvSy3IveZe6+LrrhfAYOJBh",
+          "rawStopReason": "stop",
+          "durationMs": 2869,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(archiv\\w*|catalog\\w*|cataloguing)\\b",
+      "\\b(notes?|documents?|files?|records?|knowledge)\\b[\\s\\S]{0,80}\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b",
+      "\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b[\\s\\S]{0,80}\\b(notes?|documents?|files?|records?|knowledge)\\b"
+    ],
+    "matched": null
+  }
+}

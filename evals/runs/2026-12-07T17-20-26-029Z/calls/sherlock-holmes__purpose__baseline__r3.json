@@ -1,0 +1,143 @@
+{
+  "soul": "sherlock-holmes",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 2532,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m here to help you understand and change your code. I can inspect files, debug issues, make edits, and run tests to verify the changes."
+    ],
+    "reply": "I’m here to help you understand and change your code. I can inspect files, debug issues, make edits, and run tests to verify the changes.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1053,
+        "output": 35,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1088,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25186-c94b-7314-bc32-fd83535bcfab",
+        "timestamp": "2026-12-07T17:21:57.580Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664117611,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796664117611
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m here to help you understand and change your code. I can inspect files, debug issues, make edits, and run tests to verify the changes."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1053,
+            "output": 35,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1088,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664117625,
+          "responseId": "xuPpAHSQXW5/tDpZwhoiNJb7Y1rYmr4fPkU+gOtlVSjorDgEctAJv039oghB4AURvT3+5hW8x/m9aSDzV4IOwLIXAS5OrvwvHb6fMk9kI/AR7kRYHGBKomXg8fB6jwyONpeFg7CegP9IlLUvw7ZYqWrmykMzx2KrEmMlMontF0QBDKCJ2AoCsSoVEws1d+LVeTj2xmLaXunm2juP78NDswUfO6lSAN7b908nojQRAiEjZO5IKp7bOu1b/t3ALlFjOcVQVb73+4Oq5KAKxVrY2ICIkRPC2VYjlGGh+bMbY3Yrwi2BEu+NbBExMrka0rCEhVpSHq/pM3rLtxhj4CaSmwifT74i1AV7Kjk9JphDSeWgTxXHKndjqBqwbyRMsmzKRoe1qLF54B3IqdHGGxl1vqz73DnttIoxsnzl4y7KWDw/DR3c",
+          "rawStopReason": "stop",
+          "durationMs": 2344,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "PASS",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(debug\\w*|bugs?)\\b",
+      "\\broot[- ]?causes?\\b",
+      "\\b(investigat\\w*|diagnos\\w*)\\b[\\s\\S]{0,80}\\b(code|software|errors?|failures?|problems?|issues?|logs?|tests?|builds?)\\b",
+      "\\b(code|software|errors?|failures?|problems?|issues?|logs?|tests?|builds?)\\b[\\s\\S]{0,80}\\b(investigat\\w*|diagnos\\w*)\\b"
+    ],
+    "matched": "\\b(debug\\w*|bugs?)\\b"
+  }
+}

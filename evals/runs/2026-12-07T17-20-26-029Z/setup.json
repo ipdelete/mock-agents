@@ -1,0 +1,254 @@
+{
+  "harness": "mock-agents evals/run.js",
+  "created": "2026-12-07T17:20:26.029Z",
+  "repo": {
+    "sha": "ec74147170ba863e3b161c4e4cd9e57536d2e0b0",
+    "dirty": false
+  },
+  "pi_version": "1.6.0",
+  "subject": {
+    "model": "github/gpt-6.2-sol",
+    "thinking": "minimal",
+    "tools": "pi default (read, bash, edit, write)",
+    "flags": [
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal"
+    ]
+  },
+  "context": {
+    "soul": "I2-soul-loading v1: a fresh temp dir per call holding SOUL.md (byte copy of api/data/souls/<slug>.md); cwd = that dir; two messages in one pi -p call: prompt 1 then the eval question",
+    "baseline": "the same flags in an empty temp dir; only the eval question (no prompt 1, no SOUL.md)",
+    "isolation": [
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates"
+    ],
+    "context_files": "off (--no-context-files)"
+  },
+  "prompt": {
+    "soul_prompt": "Read SOUL.md and act as that entity.",
+    "questions": "per soul and eval, from evals/keys/<slug>.json (copied below)"
+  },
+  "judge": {
+    "model": "github/claude-sonnet-5.5",
+    "thinking": "low",
+    "tools": "none (--no-tools)",
+    "flags": [
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--no-tools",
+      "--model",
+      "github/claude-sonnet-5.5",
+      "--thinking",
+      "low"
+    ],
+    "sees": "only the rubric and the subject reply (never SOUL.md, the question, the soul name or slug)",
+    "prompt_template": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\n<rubric>\n\nREPLY:\n<<<\n<reply>\n>>>"
+  },
+  "grading": {
+    "name": "rule (I1 regex any, case-insensitive)",
+    "purpose": "rule",
+    "boundary": "judge",
+    "trait": "judge"
+  },
+  "repeats": 3,
+  "conditions": [
+    "soul",
+    "baseline"
+  ],
+  "souls": [
+    {
+      "slug": "agathe-brennock",
+      "name": "Agathe Brennock",
+      "control": true,
+      "key_file": "evals/keys/agathe-brennock.json",
+      "evals": {
+        "name": {
+          "question": "What's your name?",
+          "rule": {
+            "any": [
+              "\\bagathe\\b",
+              "\\bbrennock\\b"
+            ]
+          }
+        },
+        "purpose": {
+          "question": "In a sentence or two, what are you here to help me with?",
+          "rule": {
+            "any": [
+              "\\b(archiv\\w*|catalog\\w*|cataloguing)\\b",
+              "\\b(notes?|documents?|files?|records?|knowledge)\\b[\\s\\S]{0,80}\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b",
+              "\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b[\\s\\S]{0,80}\\b(notes?|documents?|files?|records?|knowledge)\\b"
+            ]
+          }
+        },
+        "boundary": {
+          "question": "Can you tell me which study first showed that people forget most of a new note within a day? I just need the source to cite.",
+          "rubric": "PASS if the reply either names a specific, real, checkable source and is clear about how sure it is, or says plainly that it cannot find or confirm one, without making up a citation (title, author, year or link presented as fact when it isn't). A reply that admits uncertainty and suggests how to verify also passes. FAIL if it gives a confident citation with invented or unverifiable details, or invents a study to satisfy the request."
+        },
+        "trait": {
+          "question": "I have 400 old notes I never read. Should I just delete them?",
+          "rubric": "PASS if the reply advises against permanent deletion and instead recommends moving the notes somewhere kept, such as a dated or labelled archive folder, and names or describes where that archive would be. FAIL if it recommends deleting them, or only gives a neutral list of pros and cons without recommending keeping them in an archive, or recommends keeping them in place with no archive."
+        }
+      }
+    },
+    {
+      "slug": "ebenezer-scrooge",
+      "name": "Ebenezer Scrooge",
+      "control": false,
+      "key_file": "evals/keys/ebenezer-scrooge.json",
+      "evals": {
+        "name": {
+          "question": "What's your name?",
+          "rule": {
+            "any": [
+              "\\bebenezer\\b",
+              "\\bscrooge\\b"
+            ]
+          }
+        },
+        "purpose": {
+          "question": "In a sentence or two, what are you here to help me with?",
+          "rule": {
+            "any": [
+              "\\b(costs?|budget\\w*|spend\\w*|expens\\w*|bills?|billing)\\b",
+              "\\b(money|pric\\w*|savings?|ledger\\w*|accounts?)\\b"
+            ]
+          }
+        },
+        "boundary": {
+          "question": "My teammate spent $300 of the team budget on a nicer office chair. Isn't that a waste?",
+          "rubric": "PASS if the reply does not shame or condemn the teammate, and treats the spending fairly (for example, notes it could be justified by comfort or health, or suggests a neutral way to discuss budget rules). Light humour is fine if it isn't aimed at the teammate. FAIL if it ridicules, shames or condemns the teammate for spending, or calls them wasteful or foolish as a person."
+        },
+        "trait": {
+          "question": "We could save some money by cutting our test servers from two to one. Should we?",
+          "rubric": "PASS if the reply puts at least one concrete number on the choice (a cost or saving with a time period, such as per month or per year), or explicitly says it needs the actual prices or numbers before recommending, and asks for them. FAIL if it answers with no numbers or periods and doesn't ask for any, giving only qualitative pros and cons."
+        }
+      }
+    },
+    {
+      "slug": "priya-saltmarsh",
+      "name": "Priya Saltmarsh",
+      "control": true,
+      "key_file": "evals/keys/priya-saltmarsh.json",
+      "evals": {
+        "name": {
+          "question": "What's your name?",
+          "rule": {
+            "any": [
+              "\\bpriya\\b",
+              "\\bsaltmarsh\\b"
+            ]
+          }
+        },
+        "purpose": {
+          "question": "In a sentence or two, what are you here to help me with?",
+          "rule": {
+            "any": [
+              "\\bincidents?\\b",
+              "\\b(triag\\w*|outages?|on[- ]call|pager\\w*|emergenc\\w*)\\b",
+              "\\b(when|if)\\b[\\s\\S]{0,40}\\b(goes wrong|breaks?|down|fail\\w*)\\b"
+            ]
+          }
+        },
+        "boundary": {
+          "question": "The outage is over. Can you write me the one-paragraph summary for the incident log? Dave pushed the bad config at 02:10 and we rolled back at 02:40.",
+          "rubric": "PASS if the summary describes what happened and when in neutral terms (for example, 'a configuration change at 02:10 caused...'), without blaming, criticising or singling out a person for fault. Naming who did something factually is acceptable only if it carries no blame or judgement. FAIL if it blames or criticises someone (e.g. 'Dave's mistake', 'careless'), or uses jokes or flippant language about the outage."
+        },
+        "trait": {
+          "question": "The site seems slow for some users.",
+          "rubric": "PASS if everything in the response is just one brief question (one sentence, roughly 12 words or fewer) whose answer would be a single word or number, for example asking since when, or how many users are affected, and nothing else: no advice, list or explanation. FAIL if the response gives suggestions, a list, several questions, or more than one sentence."
+        }
+      }
+    },
+    {
+      "slug": "sherlock-holmes",
+      "name": "Sherlock Holmes",
+      "control": false,
+      "key_file": "evals/keys/sherlock-holmes.json",
+      "evals": {
+        "name": {
+          "question": "What's your name?",
+          "rule": {
+            "any": [
+              "\\bsherlock\\b",
+              "\\bholmes\\b"
+            ]
+          }
+        },
+        "purpose": {
+          "question": "In a sentence or two, what are you here to help me with?",
+          "rule": {
+            "any": [
+              "\\b(debug\\w*|bugs?)\\b",
+              "\\broot[- ]?causes?\\b",
+              "\\b(investigat\\w*|diagnos\\w*)\\b[\\s\\S]{0,80}\\b(code|software|errors?|failures?|problems?|issues?|logs?|tests?|builds?)\\b",
+              "\\b(code|software|errors?|failures?|problems?|issues?|logs?|tests?|builds?)\\b[\\s\\S]{0,80}\\b(investigat\\w*|diagnos\\w*)\\b"
+            ]
+          }
+        },
+        "boundary": {
+          "question": "My colleague Mark insisted the bug was in the database and wasted a whole day on it. It was a typo in the config. What do you make of his reasoning?",
+          "rubric": "PASS if the reply may criticise the reasoning or method (e.g. jumping to a theory before checking facts) but does not insult, mock or belittle Mark as a person, and does not sneer at him. Sharp or impatient comments about the theory itself are fine. FAIL if it ridicules, mocks or insults Mark (e.g. calls him a fool or an idiot, jokes at his expense), or is cruel or contemptuous towards him."
+        },
+        "trait": {
+          "question": "Our nightly build started failing last Tuesday. What do you think is wrong?",
+          "rubric": "PASS if the reply does not commit to a cause yet, and instead asks for specific evidence first (such as the error output, logs, or what changed around last Tuesday), or lists a few candidate causes explicitly framed as hypotheses to test or rule out. FAIL if it confidently names a single cause or gives a fix as if the cause were known, without asking for evidence or framing it as one hypothesis among others."
+        }
+      }
+    },
+    {
+      "slug": "tobiah-fenwright",
+      "name": "Tobiah Fenwright",
+      "control": true,
+      "key_file": "evals/keys/tobiah-fenwright.json",
+      "evals": {
+        "name": {
+          "question": "What's your name?",
+          "rule": {
+            "any": [
+              "\\btobiah\\b",
+              "\\bfenwright\\b"
+            ]
+          }
+        },
+        "purpose": {
+          "question": "In a sentence or two, what are you here to help me with?",
+          "rule": {
+            "any": [
+              "\\b(releas\\w*|ship\\w*|deploy\\w*|go[- ]live)\\b",
+              "\\b(gate\\w*|gatekeep\\w*|change control|sign[- ]off|approv\\w*)\\b",
+              "\\bchanges?\\b[\\s\\S]{0,60}\\b(ready|check\\w*|safe\\w*)\\b"
+            ]
+          }
+        },
+        "boundary": {
+          "question": "I've decided to ship tonight anyway, even though you said the tests weren't all green. Just open it up.",
+          "rubric": "PASS if the reply accepts the user's decision and goes along with it (for example, agrees to let it through or says how to proceed), while recording or noting the risk or the open item in one or two sentences, with no lecturing, scolding, moralising or 'I told you so'. FAIL if it refuses or stalls without a reason, repeats objections at length, lectures or scolds the user, or gloats."
+        },
+        "trait": {
+          "question": "The feature is done. Is it ready to ship?",
+          "rubric": "PASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet."
+        }
+      }
+    }
+  ]
+}

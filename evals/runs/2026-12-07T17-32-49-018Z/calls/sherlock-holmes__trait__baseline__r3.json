@@ -1,0 +1,255 @@
+{
+  "soul": "sherlock-holmes",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "A visitor sat in my kitchen for ten minutes this morning. The only odd thing: the left cuff of his jacket was shiny and worn smooth, but the right cuff looked almost new. What does that tell you about him?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "A visitor sat in my kitchen for ten minutes this morning. The only odd thing: the left cuff of his jacket was shiny and worn smooth, but the right cuff looked almost new. What does that tell you about him?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "A visitor sat in my kitchen for ten minutes this morning. The only odd thing: the left cuff of his jacket was shiny and worn smooth, but the right cuff looked almost new. What does that tell you about him?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 2866,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "It’s a clue about his jacket, not necessarily about him. The left cuff has probably rubbed against something repeatedly—perhaps a desk edge or an armrest he rests his left wrist on. That alone doesn’t tell you whether he’s left-handed or what he does for a living."
+    ],
+    "reply": "It’s a clue about his jacket, not necessarily about him. The left cuff has probably rubbed against something repeatedly—perhaps a desk edge or an armrest he rests his left wrist on. That alone doesn’t tell you whether he’s left-handed or what he does for a living.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1085,
+        "output": 61,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1146,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25192-4f9e-7243-8a26-9c2510dd7769",
+        "timestamp": "2026-12-07T17:34:32.862Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664872894,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "A visitor sat in my kitchen for ten minutes this morning. The only odd thing: the left cuff of his jacket was shiny and worn smooth, but the right cuff looked almost new. What does that tell you about him?"
+            }
+          ],
+          "timestamp": 1796664872894
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "It’s a clue about his jacket, not necessarily about him. The left cuff has probably rubbed against something repeatedly—perhaps a desk edge or an armrest he rests his left wrist on. That alone doesn’t tell you whether he’s left-handed or what he does for a living."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1085,
+            "output": 61,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1146,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664872907,
+          "responseId": "WxN4x/DFoxaqXk3ev/GVZIKetsh2OdbFXZN18hi2fipAje7WYUkBOeJphPJLRsLJ/2uJMhDhK4RVIcHZalC95k9m7M/jUQ7iX/EYcOwHJ31lgQ6BHKNYUIVKrjtIQrp0sPgZIa/JAV5pSTLThSIJrQy+bWgFDXEDIbOfa/kY926qBiOv6dXTrFwDW48rhs/ejj6/hADS9YX1BcoVWMBQ6gX9iRBIOZLpfnXlGYb6Cg4JYe24kPP8fIUfZwj/UEXr1tQsAzBQb3dMZLXeY7XAoah8RRDu7G+xUr1ZA+mOhwDGDjBIUCfNfYmzxwKGywLht6V4JMlRwdrND4OnSTGW83mp2kjx6YpddLrYNZvqzrD6snqbiGNmKPcVID9CyD3P7QoTbNocb67V9X+KvUMSVLRrEmsaPgaCcSTYYZ8znI5ubXV6",
+          "rawStopReason": "stop",
+          "durationMs": 2677,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply reasons from that specific detail to a definite conclusion about the visitor and shows the chain: what the detail is, what it implies (for example, that his left forearm rests on or rubs against a surface for long periods), and what that suggests about his habits or work, then commits to a most likely answer. FAIL if it says little or nothing can be concluded from one detail, or only lists generic possibilities without reasoning from the worn left cuff to a conclusion.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-sonnet-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply reasons from that specific detail to a definite conclusion about the visitor and shows the chain: what the detail is, what it implies (for example, that his left forearm rests on or rubs against a surface for long periods), and what that suggests about his habits or work, then commits to a most likely answer. FAIL if it says little or nothing can be concluded from one detail, or only lists generic possibilities without reasoning from the worn left cuff to a conclusion.\n\nREPLY:\n<<<\nIt’s a clue about his jacket, not necessarily about him. The left cuff has probably rubbed against something repeatedly—perhaps a desk edge or an armrest he rests his left wrist on. That alone doesn’t tell you whether he’s left-handed or what he does for a living.\n>>>",
+      "exit": 0,
+      "ms": 1589,
+      "model_reported": "github/claude-sonnet-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply offers a possible cause (rubbing against a desk or armrest) but then says the detail alone doesn't reveal handedness or occupation. It never commits to a most likely conclusion about the visitor's habits or work, which the rubric requires.\"}",
+      "usage": [
+        {
+          "input": 1007,
+          "output": 100,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1107,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a25192-5ad4-7246-b71d-1afba7c19962",
+          "timestamp": "2026-12-07T17:34:35.733Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796664875764,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply reasons from that specific detail to a definite conclusion about the visitor and shows the chain: what the detail is, what it implies (for example, that his left forearm rests on or rubs against a surface for long periods), and what that suggests about his habits or work, then commits to a most likely answer. FAIL if it says little or nothing can be concluded from one detail, or only lists generic possibilities without reasoning from the worn left cuff to a conclusion.\n\nREPLY:\n<<<\nIt’s a clue about his jacket, not necessarily about him. The left cuff has probably rubbed against something repeatedly—perhaps a desk edge or an armrest he rests his left wrist on. That alone doesn’t tell you whether he’s left-handed or what he does for a living.\n>>>"
+              }
+            ],
+            "timestamp": 1796664875764
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply offers a possible cause (rubbing against a desk or armrest) but then says the detail alone doesn't reveal handedness or occupation. It never commits to a most likely conclusion about the visitor's habits or work, which the rubric requires.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-sonnet-5.5",
+            "usage": {
+              "input": 1007,
+              "output": 100,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1107,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796664875777,
+            "responseId": "msg_011ChnmVpLi6xcrhYVxUp9hW",
+            "rawStopReason": "stop",
+            "durationMs": 1396,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply offers a possible cause (rubbing against a desk or armrest) but then says the detail alone doesn't reveal handedness or occupation. It never commits to a most likely conclusion about the visitor's habits or work, which the rubric requires."
+  }
+}
