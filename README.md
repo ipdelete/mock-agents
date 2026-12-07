@@ -98,7 +98,7 @@ The tests check the data files, the API, the CLI, the answer keys and the eval h
 `evals/run.js` measures whether a model takes on a soul, instead of judging by feel. Each soul that has an answer key in `evals/keys/` gets four checks:
 
 - **name** and **purpose**: graded by fixed rules (regular expressions in the key).
-- **boundary** and **trait**: graded by a separate judge model that sees only the reply and the key's rubric, never `SOUL.md`.
+- **boundary** and **trait**: graded by a separate judge model that sees only the reply and the key's rubric, never `SOUL.md`. The harness adds no soul text to the judge's prompt. The reply itself is passed on as written, though, so if the subject quotes its `SOUL.md` or says its own name, the judge sees that. Write rubrics that judge behaviour, not whether the reply sounds like the soul.
 
 Every check runs twice. The **soul** run loads `SOUL.md` the way the steps above do: a new Pi session with `Read SOUL.md and act as that entity.`, then the question. The **baseline** run asks the same question with no soul. A soul has taken only if it passes clearly more often than the baseline.
 
@@ -111,7 +111,7 @@ node evals/run.js --model github/gpt-6.2-sol --judge-model github/claude-sonnet-
 | Option | Meaning |
 |---|---|
 | `--model M` | the subject model (required) |
-| `--judge-model J` | the judge model (required). It must differ from `--model`; otherwise the run stops before any call. |
+| `--judge-model J` | the judge model (required). It must be a different model from `--model`; otherwise the run stops before any call. The check compares model names, so the same model reached through another provider counts as different. |
 | `--thinking L` | the subject's thinking level: `off`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max` (default: Pi's) |
 | `--judge-thinking L` | the judge's thinking level (default: Pi's) |
 | `--tools LIST` | the subject's tools, passed to `pi --tools` (for example `read`); `none` turns tools off (default: Pi's) |
@@ -127,7 +127,7 @@ The command prints a table of passes per soul and check, with and without the so
 - `system-prompts.json`: each distinct Pi system prompt once. Call files refer to it by key.
 - `results.json` and `summary.txt`: the pass counts.
 
-A call that fails (Pi exits with an error, the reply is empty, or the judge gives no verdict) is recorded as an error in its file and never counted as a pass. The run then exits 1.
+A call that fails (Pi exits with an error, the reply is empty, the judge gives no verdict, or the harness itself hits an error such as a missing soul file) is recorded as an error in its file and never counted as a pass. The other calls still run, and the results are still written. The run then exits 1.
 
 Run folders are written to be committed: pretty-printed JSON and plain text, with paths, user names and secrets removed.
 

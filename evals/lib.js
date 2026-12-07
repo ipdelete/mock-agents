@@ -16,6 +16,16 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const THINKING = new Set(['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
 
 const piBin = () => process.env.PI_BIN || 'pi';
+// Resolve a command on PATH without a shell (quality review, Safe note).
+function whichBin(bin) {
+  if (bin.includes(path.sep)) return fs.existsSync(bin) ? bin : null;
+  for (const d of (process.env.PATH || '').split(path.delimiter)) {
+    if (!d) continue;
+    const f = path.join(d, bin);
+    try { fs.accessSync(f, fs.constants.X_OK); return f; } catch {}
+  }
+  return null;
+}
 const safeUser = () => { try { return os.userInfo().username; } catch { return process.env.USER || process.env.USERNAME || ''; } };
 
 // ---------- I1-answer-key ----------
@@ -184,10 +194,10 @@ function makeScrubber({ root = ROOT, extraDirs = [], user = safeUser() } = {}) {
   const tmp = os.tmpdir();
   const piDir = (() => {
     // The pi package root (nearest folder with package.json above the resolved binary): pi's system prompt cites its docs there.
-    const r = spawnSync('sh', ['-c', `command -v "${piBin()}"`], { encoding: 'utf8' });
-    if (r.status !== 0) return null;
+    const found = whichBin(piBin());
+    if (!found) return null;
     try {
-      let d = path.dirname(fs.realpathSync(r.stdout.trim()));
+      let d = path.dirname(fs.realpathSync(found));
       while (d !== path.dirname(d) && !fs.existsSync(path.join(d, 'package.json'))) d = path.dirname(d);
       return fs.existsSync(path.join(d, 'package.json')) ? d : null;
     } catch { return null; }
@@ -374,12 +384,22 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root, s
       } finally { fs.rmSync(jtmp, { recursive: true, force: true }); }
     }
     return rec;
+  } catch (e) {
+    // F4: anything unexpected (a failed copy, a spawn error, a bug) becomes this call's error;
+    // the call file is still written, the call counts as not passed, and the run goes on.
+    rec.verdict = null;
+    rec.error = `harness error: ${e && e.message ? e.message : String(e)}`;
+    return rec;
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
     const file = path.join(runDir, 'calls', `${key.slug}__${evalName}__${condition}__r${repeat}.json`);
     // Each call's temp dirs become <cwd>; then repo, pi install, temp root and home are made relative.
     // Scrub first so per-call temp paths are <cwd> before system prompts are hashed and shared.
-    fs.writeFileSync(file, scrub(JSON.stringify(slimRecord(JSON.parse(scrubFor(rec, scrub, tmp)), prompts), null, 2)) + '\n');
+    try {
+      fs.writeFileSync(file, scrub(JSON.stringify(slimRecord(JSON.parse(scrubFor(rec, scrub, tmp)), prompts), null, 2)) + '\n');
+    } catch (e) {
+      rec.verdict = null; rec.error = rec.error || `harness error writing ${path.basename(file)}: ${e.message}`;
+    }
   }
 }
 

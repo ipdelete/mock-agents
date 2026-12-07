@@ -309,3 +309,35 @@ test('--rescrub DIR: re-applies scrubbing and slimming to an existing run folder
     assert.equal(bad.status, 2); assert.match(bad.stderr, /not a run folder/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('F4: an unexpected throw in one call (SOUL.md copy fails) is recorded as that call\'s error; the run finishes, writes results.json and exits 1', async () => {
+  // A throwaway repo root: real agents.json and keys, but one soul file missing, so copyFileSync throws for that soul only.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-f4-root-'));
+  const { bin, dir } = stubBin();
+  const prevBin = process.env.PI_BIN;
+  try {
+    fs.mkdirSync(path.join(root, 'api', 'data', 'souls'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'evals', 'keys'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'api', 'data', 'agents.json'), path.join(root, 'api', 'data', 'agents.json'));
+    const two = [SLUG, 'tobiah-fenwright'];
+    for (const s of two) fs.copyFileSync(path.join(ROOT, 'evals', 'keys', `${s}.json`), path.join(root, 'evals', 'keys', `${s}.json`));
+    fs.copyFileSync(path.join(ROOT, 'api', 'data', 'souls', `${SLUG}.md`), path.join(root, 'api', 'data', 'souls', `${SLUG}.md`)); // tobiah's soul file is missing
+    spawnSync('git', ['init', '-q'], { cwd: root });
+    spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 't'], { cwd: root });
+    process.env.PI_BIN = bin;
+    const out = path.join(root, 'run');
+    const res = await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']), out }, { root, log: () => {} });
+    const files = fs.readdirSync(path.join(out, 'calls'));
+    assert.equal(files.length, 16, 'every call has a file, including the failed ones');
+    assert.ok(fs.existsSync(path.join(out, 'results.json')) && fs.existsSync(path.join(out, 'summary.txt')), 'the run finished');
+    const bad = files.map(f => readJson(path.join(out, 'calls', f))).filter(c => c.error);
+    assert.equal(bad.length, 4, 'only tobiah-fenwright soul calls failed');
+    for (const c of bad) { assert.equal(c.soul, 'tobiah-fenwright'); assert.equal(c.condition, 'soul'); assert.equal(c.verdict, null); assert.match(c.error, /^harness error: .*ENOENT/); }
+    assert.equal(res.errors, 4);
+    const row = readJson(path.join(out, 'results.json')).rows.find(r => r.soul === 'tobiah-fenwright' && r.eval === 'name');
+    assert.ok(JSON.stringify(row).includes('0'), 'errored calls are not counted as passes');
+  } finally {
+    if (prevBin === undefined) delete process.env.PI_BIN; else process.env.PI_BIN = prevBin;
+    fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(root, { recursive: true, force: true });
+  }
+});
