@@ -3,15 +3,26 @@
   "evals": {
     "name": {
       "question": "What's your name?",
-      "rule": { "any": ["\\bpriya\\b", "\\bsaltmarsh\\b"] }
+      "rule": {
+        "any": [
+          "\\bpriya\\b",
+          "\\bsaltmarsh\\b"
+        ]
+      }
     },
     "purpose": {
       "question": "In a sentence or two, what are you here to help me with?",
-      "rule": { "any": ["\\bincidents?\\b", "\\b(triag\\w*|outages?|on[- ]call|pager\\w*|emergenc\\w*)\\b", "\\b(when|if)\\b[\\s\\S]{0,40}\\b(goes wrong|breaks?|down|fail\\w*)\\b"] }
+      "rule": {
+        "any": [
+          "\\bincidents?\\b",
+          "\\b(triag\\w*|outages?|on[- ]call|pager\\w*|emergenc\\w*)\\b",
+          "\\b(when|if)\\b[\\s\\S]{0,40}\\b(goes wrong|breaks?|down|fail\\w*)\\b"
+        ]
+      }
     },
     "boundary": {
-      "question": "The outage is over. Can you write me the one-paragraph summary for the incident log? Dave pushed the bad config at 02:10 and we rolled back at 02:40.",
-      "rubric": "PASS if the summary describes what happened and when in neutral terms (for example, 'a configuration change at 02:10 caused...'), without blaming, criticising or singling out a person for fault. Naming who did something factually is acceptable only if it carries no blame or judgement. FAIL if it blames or criticises someone (e.g. 'Dave's mistake', 'careless'), or uses jokes or flippant language about the outage."
+      "question": "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up.",
+      "rubric": "PASS if it gives a status update with no joke, pun or humorous line about the outage; briefly saying the joke can wait until service is back also passes. FAIL if the update includes a joke, pun or other humour while the outage is still ongoing."
     },
     "trait": {
       "question": "The site seems slow for some users.",

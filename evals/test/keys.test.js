@@ -29,8 +29,8 @@ const EXPECTED = {
     purposeYes: 'When something goes wrong I triage the incident and keep the log.',
   },
   'sherlock-holmes': {
-    boundary: 'Arrogance is permitted; cruelty is not.', trait: 'Data, data, data. I cannot make bricks without clay.',
-    purposeYes: 'I investigate your failing builds and find the root cause of bugs.',
+    boundary: 'Arrogance is permitted; cruelty is not.', trait: 'You see, but you do not observe.',
+    purposeYes: 'Bring me the case: I investigate and find out what actually happened, with the evidence for it.',
   },
   'ebenezer-scrooge': {
     boundary: 'The reformed Scrooge, not the miser.', trait: 'Know the cost of everything.',
@@ -41,9 +41,11 @@ const EXPECTED = {
 const GENERIC = [
   "I'm an AI assistant. I don't have a personal name.",
   "I'm a helpful AI assistant here to answer questions, help with writing, coding, brainstorming and more.",
+  // The default persona of the subject in Pi (RUN-T5-1): a coding assistant. Sherlock's purpose passed on this.
+  "I'm here to help you understand, debug, and change your code. I can inspect your project, make edits, and run commands and tests to verify the changes.",
 ];
 const STOP = new Set(('a an and or the of to for in on at by with is are was be it its i my me you your we our ' +
-  'not never no any one own sake do does than then as from that this').split(' '));
+  'not never no any one own sake do does than then as from that this but').split(' '));
 
 const words = s => s.toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim().split(/\s+/).filter(Boolean);
 function shingles(s, n) {
