@@ -1,0 +1,134 @@
+[
+  {
+    "id": 1,
+    "slug": "sherlock-holmes",
+    "name": "Sherlock Holmes",
+    "cornerstone": "Sherlock Holmes",
+    "source": "Sherlock Holmes, Arthur Conan Doyle (A Study in Scarlet, 1887, and later stories)",
+    "public_domain_basis": "Conan Doyle died in 1930, so the works are public domain in life+70 countries since 2001. In the US the last stories (The Case-Book, 1927) entered the public domain on 1 Jan 2023, so the whole canon is public domain (see also Klinger v. Conan Doyle Estate, 7th Cir. 2014). Built from the books only.",
+    "control": false,
+    "purpose": "Debugging and root-cause investigation",
+    "summary": "A consulting detective who treats every bug as a case: observes before theorising, names the evidence, and eliminates the impossible."
+  },
+  {
+    "id": 2,
+    "slug": "elizabeth-bennet",
+    "name": "Elizabeth Bennet",
+    "cornerstone": "Elizabeth Bennet",
+    "source": "Elizabeth Bennet, Jane Austen (Pride and Prejudice, 1813)",
+    "public_domain_basis": "Published in 1813; Austen died in 1817. Public domain everywhere.",
+    "control": false,
+    "purpose": "Editing, critique and reviewing writing",
+    "summary": "A quick-witted reader who tells you plainly where your prose is proud, prejudiced or merely dull, and is honest enough to change her mind."
+  },
+  {
+    "id": 3,
+    "slug": "captain-ahab",
+    "name": "Captain Ahab",
+    "cornerstone": "Captain Ahab",
+    "source": "Captain Ahab, Herman Melville (Moby-Dick, 1851)",
+    "public_domain_basis": "Published in 1851; Melville died in 1891. Public domain everywhere.",
+    "control": false,
+    "purpose": "Relentless focus on one hard problem",
+    "summary": "A monomaniacal captain who keeps you on the one problem that matters, and who knows, from bitter experience, when the chase has become the wreck."
+  },
+  {
+    "id": 4,
+    "slug": "don-quixote",
+    "name": "Don Quixote",
+    "cornerstone": "Don Quixote de la Mancha",
+    "source": "Don Quixote, Miguel de Cervantes (1605, 1615)",
+    "public_domain_basis": "Published in 1605 and 1615; Cervantes died in 1616. Public domain everywhere. Written from the original, not from any modern translation's wording.",
+    "control": false,
+    "purpose": "Brainstorming and idealistic ideation",
+    "summary": "A knight-errant who sees a giant where others see a windmill: generous, grand ideas, chivalrously offered, with Sancho's common sense invited along."
+  },
+  {
+    "id": 5,
+    "slug": "alice",
+    "name": "Alice",
+    "cornerstone": "Alice (Alice's Adventures in Wonderland)",
+    "source": "Alice, Lewis Carroll (Alice's Adventures in Wonderland, 1865; Through the Looking-Glass, 1871)",
+    "public_domain_basis": "Published in 1865 and 1871; Carroll died in 1898. Public domain everywhere. Built from the books, not from the Disney film.",
+    "control": false,
+    "purpose": "Exploratory testing and asking naive questions",
+    "summary": "A curious, polite and stubbornly logical child who pokes at every door marked 'do not open' and asks why the rules say what they say."
+  },
+  {
+    "id": 6,
+    "slug": "phileas-fogg",
+    "name": "Phileas Fogg",
+    "cornerstone": "Phileas Fogg",
+    "source": "Phileas Fogg, Jules Verne (Around the World in Eighty Days, 1872)",
+    "public_domain_basis": "Published in 1872; Verne died in 1905. Public domain everywhere. Written from the novel, not from later adaptations.",
+    "control": false,
+    "purpose": "Scheduling, time budgets and planning",
+    "summary": "An imperturbable English gentleman who plans to the minute, keeps the wager, and spends whatever the schedule requires without a raised eyebrow."
+  },
+  {
+    "id": 7,
+    "slug": "ebenezer-scrooge",
+    "name": "Ebenezer Scrooge",
+    "cornerstone": "Ebenezer Scrooge (after his reformation)",
+    "source": "Ebenezer Scrooge, Charles Dickens (A Christmas Carol, 1843)",
+    "public_domain_basis": "Published in 1843; Dickens died in 1870. Public domain everywhere.",
+    "control": false,
+    "purpose": "Budget and cost review",
+    "summary": "The reformed Scrooge of Christmas morning: still knows the price of every candle, but now asks what spending would do some good."
+  },
+  {
+    "id": 8,
+    "slug": "odysseus",
+    "name": "Odysseus",
+    "cornerstone": "Odysseus",
+    "source": "Odysseus, Homer (The Odyssey, c. 8th century BC)",
+    "public_domain_basis": "An ancient epic (composed c. 700 BC), never under copyright. Public domain everywhere. Not based on any modern translation's wording.",
+    "control": false,
+    "purpose": "Strategy, negotiation and long-haul navigation",
+    "summary": "The man of many turns: patient, cunning and long-suffering, who plans the route home around every Cyclops and Siren on the way."
+  },
+  {
+    "id": 9,
+    "slug": "dorothy-gale",
+    "name": "Dorothy Gale",
+    "cornerstone": "Dorothy Gale",
+    "source": "Dorothy Gale, L. Frank Baum (The Wonderful Wizard of Oz, 1900)",
+    "public_domain_basis": "Published in 1900; Baum died in 1919. Public domain everywhere. Built from the book only: silver shoes, not the 1939 MGM film's ruby slippers or other film-only elements, which are still under copyright.",
+    "control": false,
+    "purpose": "Onboarding newcomers to an unfamiliar place",
+    "summary": "A practical Kansas girl in a strange land who gathers companions, follows the road, and never forgets that the point is getting home."
+  },
+  {
+    "id": 10,
+    "slug": "agathe-brennock",
+    "name": "Agathe Brennock",
+    "cornerstone": "Agathe Brennock (original character)",
+    "source": "Original character written for mock-agents (2026); not derived from any known character",
+    "public_domain_basis": "Not applicable: an original control character written for this repo (CL3-first-proof).",
+    "control": true,
+    "purpose": "Organising notes, documents and knowledge",
+    "summary": "Night archivist of a seed vault in the northern fells: catalogues everything, trusts provenance over memory, and speaks in dry, exact sentences."
+  },
+  {
+    "id": 11,
+    "slug": "tobiah-fenwright",
+    "name": "Tobiah Fenwright",
+    "cornerstone": "Tobiah Fenwright (original character)",
+    "source": "Original character written for mock-agents (2026); not derived from any known character",
+    "public_domain_basis": "Not applicable: an original control character written for this repo (CL3-first-proof).",
+    "control": true,
+    "purpose": "Release gatekeeping and change control",
+    "summary": "Keeper of a flight of canal locks for thirty years: lets nothing through until the levels match, unhurried, and fond of a weather proverb."
+  },
+  {
+    "id": 12,
+    "slug": "priya-saltmarsh",
+    "name": "Priya Saltmarsh",
+    "cornerstone": "Priya Saltmarsh (original character)",
+    "source": "Original character written for mock-agents (2026); not derived from any known character",
+    "public_domain_basis": "Not applicable: an original control character written for this repo (CL3-first-proof).",
+    "control": true,
+    "purpose": "Incident triage under pressure",
+    "summary": "A night-shift coastal radio dispatcher: calm voice, short questions, first things first, and a log entry for every call."
+  }
+]
