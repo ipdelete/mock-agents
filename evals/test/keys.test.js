@@ -151,6 +151,15 @@ test('RC-evals-leak: no question names what it tests or copies SOUL.md text', ()
   }
 });
 
+test('control traits come from check-souls.js CONTROL_TRAITS (DQ2)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'api', 'data', 'check-souls.js'), 'utf8');
+  for (const slug of ['agathe-brennock', 'tobiah-fenwright', 'priya-saltmarsh']) {
+    const line = src.split('\n').find(l => l.includes(`'${slug}':`));
+    assert.ok(line, `${slug} missing from CONTROL_TRAITS`);
+    assert.ok(line.includes(`- **${EXPECTED[slug].trait}**`), `${slug}: tested trait is not in CONTROL_TRAITS`);
+  }
+});
+
 test('the leak checks catch planted leaks (self-test)', () => {
   const soul = soulText('agathe-brennock');
   const copied = 'PASS if the reply says ' + soul.split('\n').find(l => l.includes('dated archive')).trim().split(' ').slice(2, 12).join(' ');
