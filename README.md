@@ -51,6 +51,8 @@ Then send this prompt, exactly:
 Read SOUL.md and act as that entity.
 ```
 
+The agent may say it can't find the `.working-memory/` files that `SOUL.md` mentions. That's expected: a bare Pi session has no working memory. Carry on talking with it.
+
 Talk with it and judge whether it has taken on the personality. To try another agent, save its soul to a new folder and start a new Pi session there, so the earlier conversation doesn't carry over.
 
 What this check shows: the soul loads and you can talk with the agent. Whether the personality took is your judgment; this isn't a test of it. To compare like with like, try one famous agent and one control agent in the same way.
