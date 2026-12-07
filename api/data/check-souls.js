@@ -27,7 +27,7 @@ const FIXED = [
 const PLACEHOLDER = /\[(Define|Add|List|builder|their)[^\]]*\]/;
 // Testable decision traits of the control souls (note N-souls-control-traits); the Pi check relies on them.
 const CONTROL_TRAITS = {
-  'ilse-marrowby': ['- **Provenance before memory.**', '- **Nothing is thrown away; it is moved to cold storage.**'],
+  'agathe-brennock': ['- **Provenance before memory.**', '- **Nothing is thrown away; it is moved to cold storage.**'],
   'tobiah-fenwright': ['- **Levels first, gates second.**', '- **One boat in the lock at a time.**'],
   'priya-saltmarsh': ['- **One short question before any advice.**', '- **Read it back.**'],
 };

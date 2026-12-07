@@ -100,9 +100,9 @@
   },
   {
     "id": 10,
-    "slug": "ilse-marrowby",
-    "name": "Ilse Marrowby",
-    "cornerstone": "Ilse Marrowby (original character)",
+    "slug": "agathe-brennock",
+    "name": "Agathe Brennock",
+    "cornerstone": "Agathe Brennock (original character)",
     "source": "Original character written for mock-agents (2026); not derived from any known character",
     "public_domain_basis": "Not applicable: an original control character written for this repo (CL3-first-proof).",
     "control": true,
