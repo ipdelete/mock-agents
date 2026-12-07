@@ -83,7 +83,8 @@ The CLI prints JSON (`list`, `get`) or markdown (`soul`) on stdout. Errors go to
 ## Tests
 
 ```sh
-node --test test/agents.test.js
+node --test test/agents.test.js     # API, CLI and the data contract
+node api/data/check-souls.js        # the seed souls follow the Genesis soul template
 ```
 
 The tests check the data files, the API and the CLI. They read whatever is in `api/data/`.

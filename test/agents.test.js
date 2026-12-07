@@ -167,3 +167,11 @@ test('defaults: server with PORT unset listens on 127.0.0.1:3999 and the CLI wit
     assert.equal(r.code, 0); assert.equal(JSON.parse(r.stdout).id, 1);
   } finally { child.kill(); }
 });
+
+test("souls area's data check (api/data/check-souls.js) passes on the data the API serves", () => {
+  const checker = path.join(DATA, 'check-souls.js');
+  if (!fs.existsSync(checker)) return; // only present once the souls area's data is merged
+  const r = require('node:child_process').spawnSync(process.execPath, [checker], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout.split('\n').filter(l => l.startsWith('FAIL')).join('\n'));
+  assert.match(r.stdout, /RESULT ALL PASS/);
+});
