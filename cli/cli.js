@@ -1,83 +1,82 @@
 #!/usr/bin/env node
 'use strict';
-// mock-users CLI (interface I1 v1). Node stdlib only.
-// JSON to stdout; errors to stderr; exit 0 on success, 1 on any error.
-const BASE = (process.env.MOCK_USERS_URL || 'http://127.0.0.1:3999').replace(/\/+$/, '');
-const INT_FIELDS = new Set(['age', 'limit', 'skip']);
-const USAGE = 'usage: cli.js list [--limit N --skip N] | get <id> | add --firstName X --lastName Y [--age N --email ...]';
+// mock-agents CLI (interface I1-seed-data). Node stdlib only.
+// list / get print JSON on stdout; soul prints the SOUL.md bytes exactly as served (save with > SOUL.md).
+// Errors go to stderr with exit 1, and nothing is written to stdout.
+const BASE = (process.env.MOCK_AGENTS_URL || 'http://127.0.0.1:3999').replace(/\/+$/, '');
+const USAGE = 'usage: cli.js list [--limit N --skip N] | get <id> | soul <id|slug>   (e.g. node cli/cli.js soul 1 > SOUL.md)';
 
 function fail(msg) { process.stderr.write(`error: ${msg}\n`); process.exit(1); }
 
-function parseFlags(args) {
+function flags(args) {
   const out = {};
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (!a.startsWith('--')) fail(`unexpected argument '${a}'\n${USAGE}`);
     let key = a.slice(2), val;
     const eq = key.indexOf('=');
-    if (eq >= 0) { val = key.slice(eq + 1); key = key.slice(0, eq); }
-    else { val = args[++i]; if (val === undefined) fail(`--${key} needs a value`); }
-    if (!key) fail(`empty flag name\n${USAGE}`);
-    if (INT_FIELDS.has(key)) {
-      if (!/^-?\d+$/.test(val)) fail(`--${key} must be an integer, got '${val}'`);
-      val = parseInt(val, 10);
-    }
+    if (eq >= 0) { val = key.slice(eq + 1); key = key.slice(0, eq); } else { val = args[++i]; }
+    if (key !== 'limit' && key !== 'skip') fail(`list: unknown flag --${key}`);
+    if (val === undefined || !/^\d+$/.test(val)) fail(`--${key} must be a non-negative integer`);
     out[key] = val;
   }
   return out;
 }
 
-async function call(method, path, body) {
+async function request(path) {
   let res;
-  try {
-    res = await fetch(BASE + path, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch (e) {
+  try { res = await fetch(BASE + path); } catch (e) {
     fail(`cannot reach API at ${BASE} (${(e.cause && e.cause.code) || e.message}); is it running? (node api/server.js)`);
   }
-  const text = await res.text();
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim();
+  const bytes = Buffer.from(await res.arrayBuffer());
+  return { res, type, bytes };
+}
+
+async function getJson(path) {
+  const { res, type, bytes } = await request(path);
   let data;
-  try { data = JSON.parse(text); } catch { data = undefined; }
-  if (data === undefined || data === null || typeof data !== 'object') {
-    // Not an I1 server (e.g. another service on the port): never dump its body.
-    const ct = res.headers.get('content-type') || 'no content-type';
-    fail(`${BASE} answered HTTP ${res.status} with a non-JSON response (${ct.split(';')[0]}); it is not the mock-users API. Start it with 'node api/server.js', or set MOCK_USERS_URL to where it runs.`);
+  if (type === 'application/json') { try { data = JSON.parse(bytes.toString('utf8')); } catch { data = undefined; } }
+  if (!res.ok) fail(`${res.status} ${(data && data.message) || res.statusText}`);
+  if (data === undefined) fail(`not a mock-agents API at ${BASE} (got ${type || 'no content-type'}, status ${res.status})`);
+  return data;
+}
+
+async function soul(ref) {
+  let id = ref;
+  if (!/^\d+$/.test(ref)) {
+    const list = await getJson('/agents?limit=0');
+    const match = Array.isArray(list.agents) && list.agents.find(a => a.slug === ref);
+    if (!match) fail(`no agent with slug '${ref}'`);
+    id = String(match.id);
   }
-  if (!res.ok) fail(`${res.status} ${data.message || res.statusText}`);
-  process.stdout.write(JSON.stringify(data, null, 2) + '\n');
+  const { res, type, bytes } = await request(`/agents/${encodeURIComponent(id)}/soul`);
+  if (!res.ok) {
+    let msg; try { msg = JSON.parse(bytes.toString('utf8')).message; } catch { msg = undefined; }
+    fail(`${res.status} ${msg || res.statusText}`);
+  }
+  if (type !== 'text/markdown') fail(`expected text/markdown from ${BASE}, got ${type || 'no content-type'}`);
+  process.stdout.write(bytes); // exactly the served bytes: no decoding, no added newline
 }
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   switch (cmd) {
     case 'list': {
-      const f = parseFlags(rest);
-      for (const k of Object.keys(f)) if (k !== 'limit' && k !== 'skip') fail(`list: unknown flag --${k}`);
-      const q = new URLSearchParams();
-      if ('limit' in f) q.set('limit', f.limit);
-      if ('skip' in f) q.set('skip', f.skip);
-      const qs = q.toString();
-      return call('GET', '/users' + (qs ? '?' + qs : ''));
+      const f = flags(rest);
+      const q = new URLSearchParams(f).toString();
+      return process.stdout.write(JSON.stringify(await getJson('/agents' + (q ? '?' + q : '')), null, 2) + '\n');
     }
-    case 'get': {
+    case 'get':
       if (rest.length !== 1) fail(`get needs exactly one <id>\n${USAGE}`);
-      return call('GET', '/users/' + encodeURIComponent(rest[0]));
-    }
-    case 'add': {
-      const f = parseFlags(rest);
-      if ('id' in f) fail('add: id is assigned by the API; do not pass --id');
-      if (!f.firstName || !f.lastName) fail(`add needs --firstName and --lastName\n${USAGE}`);
-      return call('POST', '/users/add', f);
-    }
+      return process.stdout.write(JSON.stringify(await getJson('/agents/' + encodeURIComponent(rest[0])), null, 2) + '\n');
+    case 'soul':
+      if (rest.length !== 1) fail(`soul needs exactly one <id|slug>\n${USAGE}`);
+      return soul(rest[0]);
     case '-h': case '--help': case 'help':
-      process.stdout.write(USAGE + '\n'); process.exit(0);
-    case undefined:
-      fail(`no command\n${USAGE}`);
-    default:
-      fail(`unknown command '${cmd}'\n${USAGE}`);
+      process.stdout.write(USAGE + '\n'); return;
+    case undefined: fail(`no command\n${USAGE}`);
+    default: fail(`unknown command '${cmd}'\n${USAGE}`);
   }
 }
-main().catch((e) => fail(e.message));
+main().catch(e => fail(e.message));

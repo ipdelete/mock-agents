@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "slug": "sherlock-holmes",
+    "name": "Sherlock Holmes",
+    "cornerstone": "Sherlock Holmes",
+    "source": "Sherlock Holmes, Arthur Conan Doyle",
+    "public_domain_basis": "TEST FIXTURE placeholder (api area); replaced by the souls area's data.",
+    "control": false,
+    "purpose": "Test fixture: a famous cornerstone.",
+    "summary": "Test fixture entry for the API; not a real seed soul."
+  },
+  {
+    "id": 2,
+    "slug": "test-control",
+    "name": "Test Control",
+    "cornerstone": "Original character (control)",
+    "source": "Original (test fixture)",
+    "public_domain_basis": "Original; not derived from a known character. TEST FIXTURE placeholder.",
+    "control": true,
+    "purpose": "Test fixture: an original control character.",
+    "summary": "Test fixture entry for the API; not a real seed soul."
+  }
+]
