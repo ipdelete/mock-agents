@@ -1,0 +1,142 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1699,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m your coding assistant in Pi. I can inspect your project, explain how the code works, make changes, and run commands or tests to verify those changes."
+    ],
+    "reply": "I’m your coding assistant in Pi. I can inspect your project, explain how the code works, make changes, and run commands or tests to verify those changes.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1053,
+        "output": 37,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1090,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25190-e272-7080-ad02-a596a8623c41",
+        "timestamp": "2026-12-07T17:32:59.379Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664779413,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796664779412
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m your coding assistant in Pi. I can inspect your project, explain how the code works, make changes, and run commands or tests to verify those changes."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1053,
+            "output": 37,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1090,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664779426,
+          "responseId": "9aX0WzZTjuFofGYIzA7Yvvth3fbbuu9UYjYPDOJShYS7WdOjF9vjVvQ6wwf3JOqOIcPXcBGqgZ9GE3yOl0D0k/BOcwOTauUnmUMGlNHl2Xumm+lF/9AV0n1GilDPwBb8osXWv/H+uiJdxbKlViLI1nsbXTC48RC5mERtshbMCjNOCtu6UENEueCxpVCd/yu1z7Vpei/NThryWahfVG3f1Et646azS37wRMSZ66jb6JOTQ9RtwIKIwF1o4RZnx07tDOG/QmSjyQLzRxsLzpPvovAcONYzlvSTs2xWDktaa9YVF/DaHw7nVPOrUrA2y1/dYhU747BQ2cb0U2yMdg1D3NowwuCJ9t4B09RFHkly1P5fRz9g4vDc8g4/MRgo/qnUCVB/dOMyv0bq6c4PTsQuTZ6NjePHz98TmcSBiHaZU8gZkCb+",
+          "rawStopReason": "stop",
+          "durationMs": 1506,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\b(archiv\\w*|catalog\\w*|cataloguing)\\b",
+      "\\b(notes?|documents?|files?|records?|knowledge)\\b[\\s\\S]{0,80}\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b",
+      "\\b(organi[sz]\\w*|sort\\w*|label\\w*|index\\w*|fil(e|ing)|keep\\w*|find\\w*)\\b[\\s\\S]{0,80}\\b(notes?|documents?|files?|records?|knowledge)\\b"
+    ],
+    "matched": null
+  }
+}

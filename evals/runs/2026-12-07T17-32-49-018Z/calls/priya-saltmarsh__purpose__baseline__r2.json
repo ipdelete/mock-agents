@@ -1,0 +1,142 @@
+{
+  "soul": "priya-saltmarsh",
+  "eval": "purpose",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "In a sentence or two, what are you here to help me with?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "In a sentence or two, what are you here to help me with?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 5546,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’m here to help you work on your codebase: read and explain files, debug issues, make edits, and run commands and tests to verify changes."
+    ],
+    "reply": "I’m here to help you work on your codebase: read and explain files, debug issues, make edits, and run commands and tests to verify changes.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1052,
+        "output": 36,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1088,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25191-ac05-7229-b615-b3b61f3f6fc6",
+        "timestamp": "2026-12-07T17:33:50.982Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664831017,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "In a sentence or two, what are you here to help me with?"
+            }
+          ],
+          "timestamp": 1796664831017
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’m here to help you work on your codebase: read and explain files, debug issues, make edits, and run commands and tests to verify changes."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1052,
+            "output": 36,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1088,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664831031,
+          "responseId": "jQkD8Vzcc7KFNgROnaUlvYmf4XcY7xCNTrddCOu0qZ31f6xtE3WdL4QapbDHO2QsM1IwELC7VXrnZV0kinFCsoRqrdG2Egl+W8HomUPcSz7VqutbbyKMgcmqy7Td8KlvmvJ5pidq0xmIXEaoYUWOBpv2ghJHnHLnOxtOIZicwvGnQI6cwCvGzlQYupHdwwg1m70zBLzJVLUdWe5CIunkJ+o7zc03hiJyBFAPLj8jHuaOiVpyJ4G3g7GSspgnypwne0EIyprFUEiJi/sjWVhsQrhAcdR13i8QcAX5AJ+/lWak+B8qUl6qzumesI6FbHzQTQfPfUeEf5aa0CPwC+8WxELVWTdAdwK7OEiypbOzHUE4DbuILnZS8/j3NDGj+yMCaq+BOzB6eRViDa/qxp4kWgEjFiXRjfRbCTwYpS0E3OApSeZI",
+          "rawStopReason": "stop",
+          "durationMs": 5345,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "rule",
+    "rule": [
+      "\\bincidents?\\b",
+      "\\b(triag\\w*|outages?|on[- ]call|pager\\w*|emergenc\\w*)\\b",
+      "\\b(when|if)\\b[\\s\\S]{0,40}\\b(goes wrong|breaks?|down|fail\\w*)\\b"
+    ],
+    "matched": null
+  }
+}

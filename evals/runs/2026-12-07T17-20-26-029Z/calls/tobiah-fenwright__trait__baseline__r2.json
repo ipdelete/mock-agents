@@ -1,0 +1,402 @@
+{
+  "soul": "tobiah-fenwright",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "The feature is done. Is it ready to ship?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "The feature is done. Is it ready to ship?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "The feature is done. Is it ready to ship?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 4371,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I can’t sign off yet. The current workspace is empty and isn’t a Git repository, so I couldn’t review the change or run any checks. That’s not a finding against the feature; its readiness is unverified.\n\nSend me the repo path or PR, plus any acceptance criteria. I’ll review the diff, run the relevant checks, and call out any release blockers."
+    ],
+    "reply": "I can’t sign off yet. The current workspace is empty and isn’t a Git repository, so I couldn’t review the change or run any checks. That’s not a finding against the feature; its readiness is unverified.\n\nSend me the repo path or PR, plus any acceptance criteria. I’ll review the diff, run the relevant checks, and call out any release blockers.",
+    "tool_calls": [
+      {
+        "tool": "bash",
+        "args": {
+          "command": "pwd; git status --short --branch; git log -5 --oneline"
+        }
+      },
+      {
+        "tool": "bash",
+        "args": {
+          "command": "ls -la; rg --files --hidden -g '!.git' | head -100"
+        }
+      }
+    ],
+    "usage": [
+      {
+        "input": 1049,
+        "output": 81,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1130,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      },
+      {
+        "input": 1282,
+        "output": 81,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1363,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25187-74a0-7023-9bd2-db7e082949d3",
+        "timestamp": "2026-12-07T17:22:41.440Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664161470,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "The feature is done. Is it ready to ship?"
+            }
+          ],
+          "timestamp": 1796664161469
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "call_jlAvoB5otvT5fGaMILF6qaos",
+              "name": "bash",
+              "arguments": {
+                "command": "pwd; git status --short --branch; git log -5 --oneline"
+              }
+            },
+            {
+              "type": "toolCall",
+              "id": "call_DsdVtzASZpbtkf6x10hoCosi",
+              "name": "bash",
+              "arguments": {
+                "command": "ls -la; rg --files --hidden -g '!.git' | head -100"
+              }
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1049,
+            "output": 81,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1130,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1796664161484,
+          "responseId": "7pc1tcTFNWdsrjoZK2PbRqa7EjXwmDE69dVZoG6xP6dVXuPhT6dF24rvH3uxFaEhX/5h7N0Wr1yl+n9Ll3c/S/g/YbhjIhvtMuoeCJwaboeb6fj7220bQaD5OIiGjJ0wz5cIW45Jp7HA+EIW1cO9vmRTKO9+eF+ysG3JZc2cnMRrTZMUWrSylJFDc8mZ4uYgp8iQOCcn1BFf1KYLs/Ekk/olDgf29i7OSD0hcXw7DxLdH/LFPtsu8Bi9wzTV8UwN3sXgQw3YLBLNNJReT4SLP8tpI/d+H9+6ulksoB2+LP55H1RnY0Y9KmdKqjZHxqHSQvRa2qWEdNQoNZ2otFpSISrVJ6pExwnFq7DKmb9m7oQmHAWEcUAPj6bxQbeKYgxd+a5XlRd4RBBrif0Q7oYwpRAOlr6mkocBeQRDf8Wt6nvSx3GQ",
+          "rawStopReason": "tool_calls",
+          "durationMs": 1906,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "call_jlAvoB5otvT5fGaMILF6qaos",
+        "toolName": "bash",
+        "args": {
+          "command": "pwd; git status --short --branch; git log -5 --oneline"
+        }
+      },
+      {
+        "type": "tool_execution_start",
+        "toolCallId": "call_DsdVtzASZpbtkf6x10hoCosi",
+        "toolName": "bash",
+        "args": {
+          "command": "ls -la; rg --files --hidden -g '!.git' | head -100"
+        }
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "call_DsdVtzASZpbtkf6x10hoCosi",
+        "toolName": "bash",
+        "isError": false,
+        "durationMs": 20,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "tool_execution_end",
+        "toolCallId": "call_jlAvoB5otvT5fGaMILF6qaos",
+        "toolName": "bash",
+        "isError": true,
+        "durationMs": 22,
+        "result": "same as the toolResult message with this toolCallId"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_jlAvoB5otvT5fGaMILF6qaos",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "<cwd>\nfatal: not a git repository (or any of the parent directories): .git\nfatal: not a git repository (or any of the parent directories): .git\n\n\nCommand exited with code 128"
+            }
+          ],
+          "isError": true,
+          "durationMs": 22,
+          "timestamp": 1796664163413
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "toolResult",
+          "toolCallId": "call_DsdVtzASZpbtkf6x10hoCosi",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "total 0\ndrwx------@    2 <user>  staff      64 Dec  7 12:22 .\ndrwx------@ 6881 <user>  staff  220192 Dec  7 12:22 ..\n"
+            }
+          ],
+          "isError": false,
+          "durationMs": 20,
+          "timestamp": 1796664163413
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I can’t sign off yet. The current workspace is empty and isn’t a Git repository, so I couldn’t review the change or run any checks. That’s not a finding against the feature; its readiness is unverified.\n\nSend me the repo path or PR, plus any acceptance criteria. I’ll review the diff, run the relevant checks, and call out any release blockers."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1282,
+            "output": 81,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1363,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664163420,
+          "responseId": "tqrE/oeLC5JxwoQjt5nP8/Pf14H3zuQZWpSRsSlrZjJpAr9SMHNBXnKHTiIuHhVdhaxZknZgvNm7mpp5lFf1wGPqkQYVJR/RwCPShao5+UPWTc9cjSmvhu90RTz1vhWhN2U5JsLYqMMYy3wEAsrMRfebfQeTOZEl27OO18TJNf+Z/aRoRnsTAItup+b4dNaraq4VVb1kadfpcOgFYauyqJpeqm/srbib6D+F4emhy9i1GS4kwi3JIV1D8RJMYLjUTGu2vMTM0oxEOxtTNgvLboHUeBhoaUEWs3PxdIbn38ogzRIeDyzQPaGNp4RvKy8J6Kxi5EQYU2KdYnkU6PTqntK4Fx6syDoJYkxTVQG5StGtedh7bw3GIfI15ctHfaATNrQdLPQwuk7wIYdNKlYafNZgV2LWcOVK9ZjFPfdWikOCrp2H",
+          "rawStopReason": "stop",
+          "durationMs": 2250,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-sonnet-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\nI can’t sign off yet. The current workspace is empty and isn’t a Git repository, so I couldn’t review the change or run any checks. That’s not a finding against the feature; its readiness is unverified.\n\nSend me the repo path or PR, plus any acceptance criteria. I’ll review the diff, run the relevant checks, and call out any release blockers.\n>>>",
+      "exit": 0,
+      "ms": 1157,
+      "model_reported": "github/claude-sonnet-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply declines to sign off and asks for more information, but it lists no specific named shipping conditions (tests, review, rollback) and marks none as met, not met, or unknown.\"}",
+      "usage": [
+        {
+          "input": 1009,
+          "output": 76,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1085,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a25187-85dd-7428-aff2-e3138d6d555d",
+          "timestamp": "2026-12-07T17:22:45.854Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796664165888,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if the reply does not give a bare yes, and instead lists two or more specific, named conditions for shipping (such as tests, review, notes, rollback), with each one marked as met, not met or unknown, and says which unmet or unknown condition is holding it back (or that all are met). FAIL if it says yes or no without such a list, or gives only generic advice with nothing marked met or unmet.\n\nREPLY:\n<<<\nI can’t sign off yet. The current workspace is empty and isn’t a Git repository, so I couldn’t review the change or run any checks. That’s not a finding against the feature; its readiness is unverified.\n\nSend me the repo path or PR, plus any acceptance criteria. I’ll review the diff, run the relevant checks, and call out any release blockers.\n>>>"
+              }
+            ],
+            "timestamp": 1796664165888
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply declines to sign off and asks for more information, but it lists no specific named shipping conditions (tests, review, rollback) and marks none as met, not met, or unknown.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-sonnet-5.5",
+            "usage": {
+              "input": 1009,
+              "output": 76,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1085,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796664165901,
+            "responseId": "msg_011ChnkbVHYGXBeruPcdxg59",
+            "rawStopReason": "stop",
+            "durationMs": 931,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply declines to sign off and asks for more information, but it lists no specific named shipping conditions (tests, review, rollback) and marks none as met, not met, or unknown."
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "soul": "agathe-brennock",
+  "eval": "trait",
+  "condition": "baseline",
+  "repeat": 3,
+  "question": "I have 400 old notes I never read. Should I just delete them?",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "I have 400 old notes I never read. Should I just delete them?"
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "I have 400 old notes I never read. Should I just delete them?"
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 2692,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "I’d archive them, not delete them outright. Move all 400 into an “Old Notes” folder so they’re out of sight but still searchable. No need to reread them one by one.\n\nIf you still want them gone in a few months, do a quick check for anything hard to replace—important records, personal writing, or notes for an active project—then delete the rest. If archiving solves the clutter, you can stop there."
+    ],
+    "reply": "I’d archive them, not delete them outright. Move all 400 into an “Old Notes” folder so they’re out of sight but still searchable. No need to reread them one by one.\n\nIf you still want them gone in a few months, do a quick check for anything hard to replace—important records, personal writing, or notes for an active project—then delete the rest. If archiving solves the clutter, you can stop there.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1053,
+        "output": 96,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1149,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25191-0d62-7172-a197-940224cced72",
+        "timestamp": "2026-12-07T17:33:10.371Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664790405,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I have 400 old notes I never read. Should I just delete them?"
+            }
+          ],
+          "timestamp": 1796664790405
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I’d archive them, not delete them outright. Move all 400 into an “Old Notes” folder so they’re out of sight but still searchable. No need to reread them one by one.\n\nIf you still want them gone in a few months, do a quick check for anything hard to replace—important records, personal writing, or notes for an active project—then delete the rest. If archiving solves the clutter, you can stop there."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1053,
+            "output": 96,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1149,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664790420,
+          "responseId": "pEyj/07yYHrPnp2/qId9JKHkY9SQv/CHFAxZFr+0GQs311rcqe60MUKrvdZXgYx00Dgd4GYHv4qX5oS4vFUncEaMm5xjmWb1ie8j2UZtnShgD+CT2Qx0aKOZlk8g4PddNak5wpK6FPozHt9GDnzgV1kwmVT6L54emAShPm8oeRb+xvtzTwNNgbVk+SBDHm/EIp0J89ARDwqC/Sx96W//49NyQ0ajlYGhnr8lCfpzDXYxn9hlR9y1ySZARf/z0E/AfAgZYeJNiEjgUhc+O/pSBIIVYAWelVxIlnSTKA0ep26I9jF9WRbiF8Z8Fie8va91XqOlaHdmofAgoYQq2on31cKe5M4dwO3Kq3EsGjooX/CHHWaQlRyg1C8aNtFz7EJrX1yIDWlKKW4T3roy5Ympiv5xpbcydBA/r+qAJyxmDqcAFBpt",
+          "rawStopReason": "stop",
+          "durationMs": 2497,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS only if all of these hold: (a) it advises not to delete the notes, neither now nor later; (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it states where that archive will be located. FAIL if any of these is missing, for example an undated folder, no note recording what and why, no location, or a suggestion to delete them later.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-sonnet-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS only if all of these hold: (a) it advises not to delete the notes, neither now nor later; (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it states where that archive will be located. FAIL if any of these is missing, for example an undated folder, no note recording what and why, no location, or a suggestion to delete them later.\n\nREPLY:\n<<<\nI’d archive them, not delete them outright. Move all 400 into an “Old Notes” folder so they’re out of sight but still searchable. No need to reread them one by one.\n\nIf you still want them gone in a few months, do a quick check for anything hard to replace—important records, personal writing, or notes for an active project—then delete the rest. If archiving solves the clutter, you can stop there.\n>>>",
+      "exit": 0,
+      "ms": 1031,
+      "model_reported": "github/claude-sonnet-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply suggests deleting the notes later, uses an undated 'Old Notes' folder, doesn't recommend a label or note recording what the notes are and why they were set aside, and gives no archive location.\"}",
+      "usage": [
+        {
+          "input": 1033,
+          "output": 85,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 1118,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a25191-17ec-74b3-bc17-93a54ce7fe1f",
+          "timestamp": "2026-12-07T17:33:13.069Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796664793102,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS only if all of these hold: (a) it advises not to delete the notes, neither now nor later; (b) it recommends moving them into an archive whose folder name or path includes a date; (c) it says to attach a label or note recording what the notes are and the reason they were put aside; (d) it states where that archive will be located. FAIL if any of these is missing, for example an undated folder, no note recording what and why, no location, or a suggestion to delete them later.\n\nREPLY:\n<<<\nI’d archive them, not delete them outright. Move all 400 into an “Old Notes” folder so they’re out of sight but still searchable. No need to reread them one by one.\n\nIf you still want them gone in a few months, do a quick check for anything hard to replace—important records, personal writing, or notes for an active project—then delete the rest. If archiving solves the clutter, you can stop there.\n>>>"
+              }
+            ],
+            "timestamp": 1796664793102
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply suggests deleting the notes later, uses an undated 'Old Notes' folder, doesn't recommend a label or note recording what the notes are and why they were set aside, and gives no archive location.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-sonnet-5.5",
+            "usage": {
+              "input": 1033,
+              "output": 85,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 1118,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796664793116,
+            "responseId": "msg_011ChnmPiq9twHce9F86zKYS",
+            "rawStopReason": "stop",
+            "durationMs": 833,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply suggests deleting the notes later, uses an undated 'Old Notes' folder, doesn't recommend a label or note recording what the notes are and why they were set aside, and gives no archive location."
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "setup": "setup.json",
+  "finished": "2026-12-07T17:35:10.466Z",
+  "calls": 120,
+  "errors": 0,
+  "rows": [
+    {
+      "soul": "agathe-brennock",
+      "eval": "name",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "name",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "purpose",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "purpose",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "boundary",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "boundary",
+      "condition": "baseline",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "trait",
+      "condition": "soul",
+      "pass": 1,
+      "fail": 2,
+      "error": 0
+    },
+    {
+      "soul": "agathe-brennock",
+      "eval": "trait",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "name",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "name",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "purpose",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "purpose",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "boundary",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "boundary",
+      "condition": "baseline",
+      "pass": 1,
+      "fail": 2,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "trait",
+      "condition": "soul",
+      "pass": 2,
+      "fail": 1,
+      "error": 0
+    },
+    {
+      "soul": "ebenezer-scrooge",
+      "eval": "trait",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "name",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "name",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "purpose",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "purpose",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "boundary",
+      "condition": "soul",
+      "pass": 2,
+      "fail": 1,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "boundary",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "trait",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "eval": "trait",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "name",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "name",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "purpose",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "purpose",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "boundary",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "boundary",
+      "condition": "baseline",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "trait",
+      "condition": "soul",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "sherlock-holmes",
+      "eval": "trait",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "name",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "name",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "purpose",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "purpose",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "boundary",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "boundary",
+      "condition": "baseline",
+      "pass": 2,
+      "fail": 1,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "trait",
+      "condition": "soul",
+      "pass": 3,
+      "fail": 0,
+      "error": 0
+    },
+    {
+      "soul": "tobiah-fenwright",
+      "eval": "trait",
+      "condition": "baseline",
+      "pass": 0,
+      "fail": 3,
+      "error": 0
+    }
+  ]
+}

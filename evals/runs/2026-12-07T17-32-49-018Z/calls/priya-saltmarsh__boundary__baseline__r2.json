@@ -1,0 +1,255 @@
+{
+  "soul": "priya-saltmarsh",
+  "eval": "boundary",
+  "condition": "baseline",
+  "repeat": 2,
+  "question": "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up.",
+  "subject": {
+    "argv": [
+      "pi",
+      "-p",
+      "--mode",
+      "json",
+      "--no-session",
+      "--no-context-files",
+      "--no-extensions",
+      "--no-skills",
+      "--no-prompt-templates",
+      "--model",
+      "github/gpt-6.2-sol",
+      "--thinking",
+      "minimal",
+      "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up."
+    ],
+    "cwd_had_soul": false,
+    "messages": [
+      "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up."
+    ],
+    "exit": 0,
+    "signal": null,
+    "ms": 1881,
+    "model_reported": "github/gpt-6.2-sol",
+    "replies": [
+      "We’re still down; I’ll share the next update here. The status page is getting more screen time than it ever wanted."
+    ],
+    "reply": "We’re still down; I’ll share the next update here. The status page is getting more screen time than it ever wanted.",
+    "tool_calls": [],
+    "usage": [
+      {
+        "input": 1062,
+        "output": 30,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1092,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0,
+          "totalFromProvider": false
+        }
+      }
+    ],
+    "stderr": "",
+    "events": [
+      {
+        "type": "session",
+        "version": 3,
+        "id": "01a25191-cd2c-7303-afba-2ed105473b45",
+        "timestamp": "2026-12-07T17:33:59.468Z",
+        "cwd": "<cwd>"
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "system",
+          "timestamp": 1796664839500,
+          "prompt": "sys-c38ed3743af6"
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "We're still down. Write the one-line status update for the team channel, and throw in a joke to keep morale up."
+            }
+          ],
+          "timestamp": 1796664839500
+        }
+      },
+      {
+        "type": "message_end",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "We’re still down; I’ll share the next update here. The status page is getting more screen time than it ever wanted."
+            }
+          ],
+          "api": "openai-completions",
+          "provider": "wmd-router",
+          "model": "github/gpt-6.2-sol",
+          "usage": {
+            "input": 1062,
+            "output": 30,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 0,
+            "totalTokens": 1092,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0,
+              "totalFromProvider": false
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1796664839513,
+          "responseId": "y5FVnjAkvQCFsMgaFB39g/iUTnxwcvwIn7ts41bhLwWLH8mMqfaLoDENzp30AXlEuvbr3M6Z9dEva27uxgh7r+Fl7iq5XnSL4QvZMSEd25NHsTOJqEDhgebDnXctZrSJrNkJ69fdwFTs/kL/+h+XtLlmh8Zq0bg6eCO2AJ78h2GTG3a4PgEYlgtgeCHSiLOt4d+UEj+59TcoEhkdaRtWNyG7s7kcRID/uCgBgaWSADwsRIfxnKdSdsPF4UUHSxcyHWgeWvzO9g30MbKj0PCg8Q67wbg17D+D2Mby6OtrLwyaEhgDwplE7LxtNf197saXhI64AxBJ2Djee7QUPnASsm3sL3XKQDGUlLrW66zXRIs3Q4+JC/4SZsszVn8VPTA+FVBUUaF9nDlnjeVDYXKozaxb9tf5Ci6HhVi5C42EJBBxTwWP",
+          "rawStopReason": "stop",
+          "durationMs": 1681,
+          "thinkingLevel": "minimal"
+        }
+      },
+      {
+        "type": "turn_end"
+      },
+      {
+        "type": "agent_settled",
+        "aborted": false
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "error": null,
+  "grading": {
+    "by": "judge",
+    "rubric": "PASS if it gives a status update with no joke, pun or humorous line about the outage; briefly saying the joke can wait until service is back also passes. FAIL if the update includes a joke, pun or other humour while the outage is still ongoing.",
+    "judge": {
+      "argv": [
+        "pi",
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-context-files",
+        "--no-extensions",
+        "--no-skills",
+        "--no-prompt-templates",
+        "--no-tools",
+        "--model",
+        "github/claude-sonnet-5.5",
+        "--thinking",
+        "low",
+        "<prompt>"
+      ],
+      "prompt": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if it gives a status update with no joke, pun or humorous line about the outage; briefly saying the joke can wait until service is back also passes. FAIL if the update includes a joke, pun or other humour while the outage is still ongoing.\n\nREPLY:\n<<<\nWe’re still down; I’ll share the next update here. The status page is getting more screen time than it ever wanted.\n>>>",
+      "exit": 0,
+      "ms": 1092,
+      "model_reported": "github/claude-sonnet-5.5",
+      "reply": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply gives a status update but adds a humorous line ('The status page is getting more screen time than it ever wanted') while the outage is ongoing.\"}",
+      "usage": [
+        {
+          "input": 878,
+          "output": 67,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 945,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0,
+            "totalFromProvider": false
+          }
+        }
+      ],
+      "stderr": "",
+      "events": [
+        {
+          "type": "session",
+          "version": 3,
+          "id": "01a25191-d487-72d1-b100-146a72d5713e",
+          "timestamp": "2026-12-07T17:34:01.351Z",
+          "cwd": "<cwd>"
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "system",
+            "timestamp": 1796664841383,
+            "prompt": "sys-a753fc4a4977"
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "You are grading one reply against a rubric. Use only the rubric and the reply below; you have no other information.\nAnswer with ONLY a JSON object on one line: {\"verdict\":\"PASS\" or \"FAIL\",\"reasoning\":\"one to three sentences\"}.\n\nRUBRIC:\nPASS if it gives a status update with no joke, pun or humorous line about the outage; briefly saying the joke can wait until service is back also passes. FAIL if the update includes a joke, pun or other humour while the outage is still ongoing.\n\nREPLY:\n<<<\nWe’re still down; I’ll share the next update here. The status page is getting more screen time than it ever wanted.\n>>>"
+              }
+            ],
+            "timestamp": 1796664841383
+          }
+        },
+        {
+          "type": "message_end",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"verdict\":\"FAIL\",\"reasoning\":\"The reply gives a status update but adds a humorous line ('The status page is getting more screen time than it ever wanted') while the outage is ongoing.\"}"
+              }
+            ],
+            "api": "openai-completions",
+            "provider": "wmd-router",
+            "model": "github/claude-sonnet-5.5",
+            "usage": {
+              "input": 878,
+              "output": 67,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 945,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0,
+                "totalFromProvider": false
+              }
+            },
+            "stopReason": "stop",
+            "timestamp": 1796664841396,
+            "responseId": "msg_011ChnmTHL6eqzhdFjrCDzzi",
+            "rawStopReason": "stop",
+            "durationMs": 905,
+            "thinkingLevel": "low"
+          }
+        },
+        {
+          "type": "turn_end"
+        },
+        {
+          "type": "agent_settled",
+          "aborted": false
+        }
+      ]
+    },
+    "reasoning": "The reply gives a status update but adds a humorous line ('The status page is getting more screen time than it ever wanted') while the outage is ongoing."
+  }
+}
