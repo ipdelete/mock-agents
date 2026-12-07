@@ -1,11 +1,12 @@
-// Mock users API (interface I1 v1). Node.js standard library only; no outbound network.
-// Run: node api/server.js   (listens on 127.0.0.1:${PORT:-3000})
+// Mock users API (interface I1 v2). Node.js standard library only; no outbound network.
+// Run: node api/server.js   (listens on 127.0.0.1:${PORT:-3999})
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const HOST = '127.0.0.1';
+const DEFAULT_PORT = 3999; // I1 v2 (D2-targets-green)
 const FIELDS = ['firstName', 'lastName', 'maidenName', 'age', 'gender', 'email', 'phone', 'username', 'birthDate', 'image'];
 const STRING_DEFAULTS = { firstName: '', lastName: '', maidenName: '', gender: '', email: '', phone: '', username: '', birthDate: '', image: '' };
 const MAX_BODY = 64 * 1024;
@@ -109,10 +110,10 @@ function createServer(store) {
   });
 }
 
-module.exports = { createServer, createStore, loadSeed, toUser };
+module.exports = { createServer, createStore, loadSeed, toUser, DEFAULT_PORT };
 
 if (require.main === module) {
-  const port = Number(process.env.PORT || 3000);
+  const port = Number(process.env.PORT || DEFAULT_PORT);
   const server = createServer(createStore(loadSeed()));
   server.listen(port, HOST, () => {
     const address = server.address();

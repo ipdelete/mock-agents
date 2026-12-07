@@ -1,10 +1,11 @@
-// Tests for interface I1 v1 (api side). Node stdlib only: node --test api/server.test.js
+// Tests for interface I1 v2 (api side). Node stdlib only: node --test api/server.test.js
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createServer, createStore, loadSeed } = require('./server.js');
+const { spawn } = require('node:child_process');
+const { createServer, createStore, loadSeed, DEFAULT_PORT } = require('./server.js');
 
 const KEYS = ['id', 'firstName', 'lastName', 'maidenName', 'age', 'gender', 'email', 'phone', 'username', 'birthDate', 'image'];
 
@@ -103,4 +104,23 @@ test('L-api: stdlib only, no outbound network modules, loopback bind', () => {
   assert.ok(!/node:(https|net|dgram|dns|tls)'|fetch\(|http\.request|http\.get/.test(src));
   assert.match(src, /const HOST = '127\.0\.0\.1'/);
   assert.ok(!fs.existsSync(path.join(__dirname, 'package.json')));
+});
+
+test('I1 v2: default port is 3999 when PORT is unset', async (t) => {
+  assert.equal(DEFAULT_PORT, 3999);
+  const free = await new Promise(resolve => {
+    const probe = require('node:net').createServer().once('error', () => resolve(false)).listen(3999, '127.0.0.1', () => probe.close(() => resolve(true)));
+  });
+  if (!free) { t.skip('port 3999 in use on this machine; constant checked only'); return; }
+  const env = { ...process.env }; delete env.PORT;
+  const child = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env, stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    const line = await new Promise((resolve, reject) => {
+      child.stdout.once('data', d => resolve(String(d).trim()));
+      child.once('exit', code => reject(new Error(`server exited ${code}`)));
+    });
+    assert.equal(line, 'mock-users API listening on http://127.0.0.1:3999');
+    const r = await fetch('http://127.0.0.1:3999/users/1');
+    assert.equal(r.status, 200);
+  } finally { child.kill(); }
 });
