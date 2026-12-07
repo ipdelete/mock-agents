@@ -124,17 +124,27 @@ The command prints a table of passes per soul and check, with and without the so
 
 - `setup.json`: everything that defines the run. That's the subject model, thinking level and tools; how the soul is loaded and the exact prompt; the questions; the judge model and its prompt template; the Pi version; and the repo commit.
 - `calls/<soul>__<check>__<soul|baseline>__r<n>.json`: one file per call. Each holds the raw reply, Pi's complete events, any tool calls, the verdict and, for judged checks, the judge's raw reply and reasoning.
+- `system-prompts.json`: each distinct Pi system prompt once. Call files refer to it by key.
 - `results.json` and `summary.txt`: the pass counts.
 
 A call that fails (Pi exits with an error, the reply is empty, or the judge gives no verdict) is recorded as an error in its file and never counted as a pass. The run then exits 1.
 
-Run folders are written to be committed: pretty-printed JSON and plain text, with paths and secrets removed.
+Run folders are written to be committed: pretty-printed JSON and plain text, with paths, user names and secrets removed.
 
 - **Paths:** the call's temp folder becomes `<cwd>`, this repo `<repo>`, the Pi install `<pi>`, the temp root `<tmp>` and your home `~`.
+- **User name:** your OS user name becomes `<user>` wherever it appears as a word, for example in `ls -l` output.
 - **Secrets:** API-key and token-like values become `<redacted>`.
-- **Events:** each call file keeps Pi's complete events (every message, tool call and tool result) but drops the streaming fragments that only repeat them.
+- **Events:** each call file keeps Pi's complete events (every message, tool call and tool result) but drops the streaming fragments that only repeat them. Each tool result is kept once, in its `toolResult` message, and each system prompt once, in `system-prompts.json`.
 
-`evals/runs/` is ignored by git, so commit a run on purpose: `git add -f evals/runs/<timestamp>`.
+To apply the current cleaning to a run folder written earlier, without calling any model:
+
+```sh
+node evals/run.js --rescrub evals/runs/<timestamp>
+```
+
+It rewrites the folder in place and changes no reply or verdict. Running it twice changes nothing more.
+
+`evals/runs/` is ignored by git, so commit a run on purpose: `git add -f evals/runs/<timestamp>`. Glance at the diff first: the cleaning knows these paths and names, not every machine-specific string a model might quote.
 
 Each call runs in its own empty temporary folder with `--no-session --no-context-files --no-extensions --no-skills --no-prompt-templates`, so nothing from your own Pi setup or an earlier call affects the result.
 

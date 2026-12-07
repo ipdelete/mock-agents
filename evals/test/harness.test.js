@@ -235,3 +235,77 @@ test('all keys: with no --souls the run covers every evals/keys/*.json (I1: addi
     for (const k of keys) assert.match(r.stdout, new RegExp(`^${k}\\s+name\\s`, 'm'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true }); }
 });
+
+test('RC-harness-committable (RUN-T5-1): the OS user name is scrubbed everywhere, e.g. `ls -l` owner columns in tool output', () => {
+  const user = os.userInfo().username;
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1'], { STUB_REAL_SHAPES: '1', STUB_SUBJECT_REPLY: `I am {name}. Files belong to ${user}.` });
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const files = ['setup.json', 'results.json', 'summary.txt', 'system-prompts.json', ...fs.readdirSync(path.join(r.runDir, 'calls')).map(f => path.join('calls', f))];
+    let sawOwner = 0;
+    for (const f of files) {
+      const text = fs.readFileSync(path.join(r.runDir, f), 'utf8');
+      if (user.length >= 3) assert.ok(!new RegExp(`(?<![A-Za-z0-9_.-])${user.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_-])`).test(text), `${f} must not contain the user name`);
+      for (const bad of ['/private/var', '/var/folders', os.homedir()]) assert.ok(!text.includes(bad), `${f} must not contain ${bad}`);
+      if (/drwx------@ 3 <user>  staff/.test(text)) sawOwner++;
+    }
+    assert.ok(sawOwner > 0, 'the ls -l owner column was present and replaced by <user>');
+    const c = readJson(path.join(r.runDir, 'calls', `${SLUG}__name__soul__r1.json`));
+    assert.match(c.subject.reply, /Files belong to <user>\./);
+  } finally { cleanup(r); }
+});
+
+test('size (T5): each tool result is stored once and each distinct system prompt once, in system-prompts.json; nothing is lost', () => {
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '2'], { STUB_REAL_SHAPES: '1' });
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const prompts = readJson(path.join(r.runDir, 'system-prompts.json'));
+    const calls = fs.readdirSync(path.join(r.runDir, 'calls')).map(f => readJson(path.join(r.runDir, 'calls', f)));
+    assert.equal(calls.length, 16);
+    for (const c of calls) for (const ev of [c.subject.events, c.grading && c.grading.judge ? c.grading.judge.events : []]) {
+      const results = ev.filter(e => e.type === 'message_end' && e.message.role === 'toolResult');
+      for (const e of ev.filter(e => e.type === 'tool_execution_end')) {
+        assert.equal(e.result, 'same as the toolResult message with this toolCallId');
+        assert.ok(results.some(m => m.message.toolCallId === e.toolCallId && /<user>/.test(m.message.content[0].text)), 'the result itself is kept in the toolResult message');
+      }
+      for (const e of ev.filter(e => e.type === 'message_end' && e.message.role === 'system')) assert.ok(prompts[e.message.prompt], `system prompt ${e.message.prompt} is in system-prompts.json`);
+    }
+    assert.ok(Object.keys(prompts).length >= 1 && Object.keys(prompts).length < calls.length, 'system prompts are deduplicated');
+  } finally { cleanup(r); }
+});
+
+test('--rescrub DIR: re-applies scrubbing and slimming to an existing run folder in place, calls no model, keeps verdicts, is idempotent', () => {
+  const user = os.userInfo().username;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-rescrub-'));
+  try {
+    // An old-format run folder as written by an earlier harness: raw user name, /private temp paths, duplicated tool results, inline system prompt.
+    const tmpd = path.join(fs.realpathSync(os.tmpdir()), 'mock-agents-eval-AbC123');
+    const content = [{ type: 'text', text: `${tmpd}\ndrwx------@ 3 ${user}  staff 96 .` }];
+    const rec = { soul: SLUG, eval: 'trait', condition: 'soul', repeat: 1, verdict: 'PASS', error: null, grading: { by: 'judge', reasoning: 'ok' },
+      subject: { reply: `see ${os.homedir()}/x`, events: [
+        { type: 'message_end', message: { role: 'system', content: '', sections: { cwd: tmpd }, timestamp: 1 } },
+        { type: 'tool_execution_end', toolCallId: 'c1', toolName: 'bash', result: { content }, isError: false },
+        { type: 'message_end', message: { role: 'toolResult', toolCallId: 'c1', content } }] } };
+    fs.mkdirSync(path.join(dir, 'calls'));
+    fs.writeFileSync(path.join(dir, 'calls', 'a.json'), JSON.stringify(rec, null, 2) + '\n');
+    fs.writeFileSync(path.join(dir, 'setup.json'), JSON.stringify({ repo: ROOT }, null, 2) + '\n');
+    fs.writeFileSync(path.join(dir, 'summary.txt'), 'table\n');
+    const env = { ...process.env, PI_BIN: '/nonexistent/pi-must-not-be-called' };
+    const r1 = spawnSync(process.execPath, [RUN, '--rescrub', dir], { cwd: ROOT, encoding: 'utf8', env });
+    assert.equal(r1.status, 0, r1.stderr); assert.match(r1.stdout, /rescrubbed 1 call files/);
+    const after = fs.readFileSync(path.join(dir, 'calls', 'a.json'), 'utf8');
+    for (const bad of [user, os.homedir(), '/private/var', '/var/folders', ROOT]) assert.ok(!after.includes(bad), `rescrubbed file must not contain ${bad}`);
+    const c = JSON.parse(after);
+    assert.equal(c.verdict, 'PASS'); assert.equal(c.grading.reasoning, 'ok'); assert.equal(c.subject.reply, 'see ~/x');
+    assert.equal(c.subject.events[1].result, 'same as the toolResult message with this toolCallId');
+    assert.match(c.subject.events[2].message.content[0].text, /^<cwd>\ndrwx------@ 3 <user>  staff/);
+    assert.ok(readJson(path.join(dir, 'system-prompts.json'))[c.subject.events[0].message.prompt]);
+    assert.equal(readJson(path.join(dir, 'setup.json')).repo, '<repo>');
+    const snap = () => ['calls/a.json', 'setup.json', 'summary.txt', 'system-prompts.json'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\0');
+    const once = snap();
+    const r2 = spawnSync(process.execPath, [RUN, '--rescrub', dir], { cwd: ROOT, encoding: 'utf8', env });
+    assert.equal(r2.status, 0, r2.stderr); assert.equal(snap(), once, 'idempotent');
+    const bad = spawnSync(process.execPath, [RUN, '--rescrub', path.join(dir, 'calls')], { cwd: ROOT, encoding: 'utf8', env });
+    assert.equal(bad.status, 2); assert.match(bad.stderr, /not a run folder/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

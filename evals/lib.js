@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
@@ -15,6 +16,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const THINKING = new Set(['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
 
 const piBin = () => process.env.PI_BIN || 'pi';
+const safeUser = () => { try { return os.userInfo().username; } catch { return process.env.USER || process.env.USERNAME || ''; } };
 
 // ---------- I1-answer-key ----------
 function loadKeys({ root = ROOT, souls } = {}) {
@@ -73,6 +75,12 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], v;
     if (a === '-h' || a === '--help') return { help: true };
+    if (a === '--rescrub' || a.startsWith('--rescrub=')) {
+      const dir = a.includes('=') ? a.slice(a.indexOf('=') + 1) : argv[i + 1];
+      if (!dir) throw new Error('--rescrub needs a run folder');
+      if (argv.length > (a.includes('=') ? 1 : 2)) throw new Error('--rescrub takes only a run folder');
+      return { rescrub: dir };
+    }
     const eq = a.indexOf('=');
     if (eq > 0) { v = a.slice(eq + 1); a = a.slice(0, eq); }
     const key = names[a];
@@ -171,7 +179,7 @@ function checkSetup(setup) {
 // ---------- calling pi ----------
 // Run folders get committed (T5): keep them diff-friendly and free of machine paths and secrets.
 // Absolute paths are replaced by stable placeholders; secret-like values are redacted.
-function makeScrubber({ root = ROOT, extraDirs = [] } = {}) {
+function makeScrubber({ root = ROOT, extraDirs = [], user = safeUser() } = {}) {
   const home = os.homedir();
   const tmp = os.tmpdir();
   const piDir = (() => {
@@ -195,12 +203,88 @@ function makeScrubber({ root = ROOT, extraDirs = [] } = {}) {
   for (const [from, to] of pairs) { all.push([from, to]); if (from.startsWith('/private/')) all.push([from.slice('/private'.length), to]); else if (from.startsWith('/var/')) all.push(['/private' + from, to]); }
   all.sort((a, b) => b[0].length - a[0].length);
   const SECRET = /\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|xox[abp]-[A-Za-z0-9-]{10,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,})/g;
+  // The OS user name also appears outside paths (e.g. `ls -l` owner columns). Replace it as a whole word,
+  // but only if it is long enough not to hit ordinary words.
+  const users = [...new Set([user, home && path.basename(home)].filter(u => u && u.length >= 3 && !/^(root|user|users|home|admin|runner)$/i.test(u)))];
+  const userRe = users.length ? new RegExp(`(?<![A-Za-z0-9_.-])(?:${users.map(escapeRe).join('|')})(?![A-Za-z0-9_-])`, 'g') : null;
   return (text) => {
     let s = String(text);
     for (const [from, to] of all) if (from && from.length > 1) s = s.split(from).join(to);
+    // A per-call temp dir from any run (this machine or the one that wrote the run) becomes <cwd>,
+    // and a leftover macOS /private prefix is dropped.
+    s = s.replace(/(?:\/private)?(?:<tmp>|\/(?:private\/)?var\/folders\/[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+\/T|\/tmp)\/mock-agents-(?:eval|judge)-[A-Za-z0-9]{6}/g, '<cwd>');
+    s = s.replace(/\/private(<cwd>|<tmp>)/g, '$1');
+    if (userRe) s = s.replace(userRe, '<user>');
     s = s.replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]{8,}/gi, '$1<redacted>').replace(SECRET, '<redacted>');
     return s;
   };
+}
+const escapeRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Size (T5 commits a run): pi repeats each tool result in tool_execution_end and in the toolResult message,
+// and sends the same system prompt with every call. Keep each once: tool_execution_end keeps its id, name,
+// isError and duration and points at the toolResult message; system prompts go to system-prompts.json in the
+// run folder, keyed by a hash, and the call refers to that key. Idempotent, so it also serves --rescrub.
+function slimEvents(events, prompts) {
+  if (!Array.isArray(events)) return events;
+  const results = new Map(events.filter(e => e && e.type === 'message_end' && e.message && e.message.role === 'toolResult').map(e => [e.message.toolCallId, JSON.stringify(e.message.content)]));
+  return events.map(e => {
+    if (!e || typeof e !== 'object') return e;
+    if (e.type === 'tool_execution_end' && e.result && e.result.content !== undefined && results.get(e.toolCallId) === JSON.stringify(e.result.content)) {
+      const { result, ...rest } = e;
+      return { ...rest, result: 'same as the toolResult message with this toolCallId' };
+    }
+    if (e.type === 'message_end' && e.message && e.message.role === 'system' && !e.message.prompt) {
+      const { timestamp, ...body } = e.message;
+      const id = 'sys-' + crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
+      prompts[id] = body;
+      return { ...e, message: { role: 'system', timestamp, prompt: id } };
+    }
+    return e;
+  });
+}
+function slimRecord(rec, prompts) {
+  if (rec && rec.subject && rec.subject.events) rec.subject.events = slimEvents(rec.subject.events, prompts);
+  if (rec && rec.grading && rec.grading.judge && rec.grading.judge.events) rec.grading.judge.events = slimEvents(rec.grading.judge.events, prompts);
+  return rec;
+}
+function writePrompts(runDir, prompts, scrub) {
+  const file = path.join(runDir, 'system-prompts.json');
+  let all = {};
+  try { all = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+  Object.assign(all, prompts);
+  const sorted = Object.fromEntries(Object.keys(all).sort().map(k => [k, all[k]]));
+  if (Object.keys(sorted).length) fs.writeFileSync(file, scrub(JSON.stringify(sorted, null, 2)) + '\n');
+}
+
+// Re-scrub (and slim) an existing run folder in place, without calling any model: node evals/run.js --rescrub DIR
+function rescrub(dir, { root = ROOT } = {}) {
+  const runDir = path.resolve(dir);
+  if (!fs.existsSync(path.join(runDir, 'calls'))) throw Object.assign(new Error(`${dir} is not a run folder (no calls/)`), { code: 2 });
+  const scrub = makeScrubber({ root });
+  const bytes = f => fs.statSync(f).size;
+  let before = 0, after = 0, files = 0;
+  const prompts = {};
+  for (const f of fs.readdirSync(path.join(runDir, 'calls')).filter(f => f.endsWith('.json')).sort()) {
+    const file = path.join(runDir, 'calls', f);
+    before += bytes(file);
+    const rec = slimRecord(JSON.parse(scrub(fs.readFileSync(file, 'utf8'))), prompts); // scrub before hashing prompts
+    fs.writeFileSync(file, scrub(JSON.stringify(rec, null, 2)) + '\n');
+    after += bytes(file); files++;
+  }
+  for (const f of ['setup.json', 'results.json', 'summary.txt', 'system-prompts.json']) {
+    const file = path.join(runDir, f);
+    if (!fs.existsSync(file) || f === 'system-prompts.json') continue;
+    before += bytes(file);
+    const text = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, f.endsWith('.json') ? scrub(JSON.stringify(JSON.parse(text), null, 2)) + '\n' : scrub(text));
+    after += bytes(file);
+  }
+  const pf = path.join(runDir, 'system-prompts.json');
+  if (fs.existsSync(pf)) before += bytes(pf);
+  writePrompts(runDir, prompts, scrub);
+  if (fs.existsSync(pf)) after += bytes(pf);
+  return { runDir, files, before, after };
 }
 
 // Keep the complete events (whole messages, tool calls and results, session) and drop pi's streaming deltas
@@ -257,7 +341,7 @@ function parseVerdict(text) {
 }
 
 // ---------- one call ----------
-async function runCase({ key, evalName, condition, repeat, opts, runDir, root, scrub }) {
+async function runCase({ key, evalName, condition, repeat, opts, runDir, root, scrub, prompts = {} }) {
   const ev = key.evals[evalName];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-agents-eval-'));
   scrub = scrub || makeScrubber({ root });
@@ -294,7 +378,8 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root, s
     fs.rmSync(tmp, { recursive: true, force: true });
     const file = path.join(runDir, 'calls', `${key.slug}__${evalName}__${condition}__r${repeat}.json`);
     // Each call's temp dirs become <cwd>; then repo, pi install, temp root and home are made relative.
-    fs.writeFileSync(file, scrubFor(rec, scrub, tmp) + '\n');
+    // Scrub first so per-call temp paths are <cwd> before system prompts are hashed and shared.
+    fs.writeFileSync(file, scrub(JSON.stringify(slimRecord(JSON.parse(scrubFor(rec, scrub, tmp)), prompts), null, 2)) + '\n');
   }
 }
 
@@ -354,7 +439,9 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   for (const key of keys) for (const evalName of EVALS) for (const condition of ['soul', 'baseline']) for (let rep = 1; rep <= opts.repeats; rep++) jobs.push({ key, evalName, condition, repeat: rep });
   log(`running ${jobs.length} calls (${keys.length} soul(s) x ${EVALS.length} evals x 2 conditions x ${opts.repeats} repeats) -> ${path.relative(process.cwd(), runDir) || runDir}`);
   let done = 0;
-  const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, root, scrub }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
+  const prompts = {};
+  const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, root, scrub, prompts }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
+  writePrompts(runDir, prompts, scrub);
   const rows = summarise(records);
   const errors = records.filter(r => r.error).length;
   const results = { setup: 'setup.json', finished: now().toISOString(), calls: records.length, errors, rows };
@@ -366,4 +453,4 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   return { runDir, records, rows, errors };
 }
 
-module.exports = { run, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };
+module.exports = { run, rescrub, slimEvents, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };
