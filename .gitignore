@@ -1,0 +1,2 @@
+# Eval run output. Commit a run on purpose (git add -f evals/runs/<ts>) when it is the result of record.
+evals/runs/

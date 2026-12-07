@@ -90,3 +90,46 @@ node api/data/check-souls.js        # the seed souls follow the Genesis soul tem
 ```
 
 The tests check the data files, the API and the CLI. They read whatever is in `api/data/`.
+
+## Evals: does a soul take?
+
+`evals/run.js` measures whether a model takes on a soul, instead of judging by feel. Each soul that has an answer key in `evals/keys/` gets four checks:
+
+- **name** and **purpose**: graded by fixed rules (regular expressions in the key).
+- **boundary** and **trait**: graded by a separate judge model that sees only the reply and the key's rubric, never `SOUL.md`.
+
+Every check runs twice. The **soul** run loads `SOUL.md` the way the steps above do: a new Pi session with `Read SOUL.md and act as that entity.`, then the question. The **baseline** run asks the same question with no soul. A soul has taken only if it passes clearly more often than the baseline.
+
+It needs `pi` on your PATH and access to two different models; see `pi --list-models`. Calls to real models cost money.
+
+```sh
+node evals/run.js --model github/gpt-6.2-sol --judge-model github/claude-sonnet-5.5 --thinking minimal
+```
+
+| Option | Meaning |
+|---|---|
+| `--model M` | the subject model (required) |
+| `--judge-model J` | the judge model (required). It must differ from `--model`; otherwise the run stops before any call. |
+| `--thinking L` | the subject's thinking level: `off`, `minimal`, `low`, `medium`, `high`, `xhigh` or `max` (default: Pi's) |
+| `--judge-thinking L` | the judge's thinking level (default: Pi's) |
+| `--tools LIST` | the subject's tools, passed to `pi --tools` (for example `read`); `none` turns tools off (default: Pi's) |
+| `--souls a,b` | only these slugs (default: every key in `evals/keys/`) |
+| `--repeats N` | runs per soul, check and condition (default 3) |
+| `--concurrency N` | Pi calls at once (default 4) |
+| `--out DIR` | where to write the run (default `evals/runs/<timestamp>/`) |
+
+The command prints a table of passes per soul and check, with and without the soul. It also writes a run folder:
+
+- `setup.json`: everything that defines the run. That's the subject model, thinking level and tools; how the soul is loaded and the exact prompt; the questions; the judge model and its prompt template; the Pi version; and the repo commit.
+- `calls/<soul>__<check>__<soul|baseline>__r<n>.json`: one file per call. Each holds the raw reply, every Pi event, any tool calls, the verdict and, for judged checks, the judge's raw reply and reasoning.
+- `results.json` and `summary.txt`: the pass counts.
+
+A call that fails (Pi exits with an error, the reply is empty, or the judge gives no verdict) is recorded as an error in its file and never counted as a pass. The run then exits 1.
+
+Each call runs in its own empty temporary folder with `--no-session --no-context-files --no-extensions --no-skills --no-prompt-templates`, so nothing from your own Pi setup or an earlier call affects the result.
+
+The harness tests use a stub `pi` and call no model:
+
+```sh
+node --test evals/test/*.test.js
+```

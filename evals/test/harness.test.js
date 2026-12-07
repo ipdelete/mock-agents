@@ -1,0 +1,199 @@
+// Offline tests for the eval harness. They use a stub pi (evals/test/stub-pi.js); no model is called.
+// Run from the repo root:  node --test evals/test/*.test.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const lib = require('../lib.js');
+
+const ROOT = path.join(__dirname, '..', '..');
+const STUB = path.join(__dirname, 'stub-pi.js');
+const RUN = path.join(ROOT, 'evals', 'run.js');
+
+// Make the stub executable as `pi` through PI_BIN.
+function stubBin() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stub-pi-bin-'));
+  const bin = path.join(dir, 'pi');
+  fs.writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${STUB}" "$@"\n`, { mode: 0o755 });
+  return { bin, dir };
+}
+function runCli(args, env = {}) {
+  const { bin, dir } = stubBin();
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-run-'));
+  const log = path.join(out, 'stub.log');
+  try {
+    const r = spawnSync(process.execPath, [RUN, ...args, '--out', path.join(out, 'run')], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PI_BIN: bin, STUB_LOG: log, ...env }, timeout: 120000 });
+    const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
+    return { ...r, calls, runDir: path.join(out, 'run'), out };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+const readJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const cleanup = r => fs.rmSync(r.out, { recursive: true, force: true });
+const SLUG = 'agathe-brennock';
+const SOUL = fs.readFileSync(path.join(ROOT, 'api', 'data', 'souls', `${SLUG}.md`), 'utf8');
+
+test('RC-harness-setup: judge == subject is refused before any model call (also case and provider-prefix variants)', () => {
+  for (const judge of ['stub/subject', 'STUB/Subject', ' stub/subject ', 'stub/stub/subject']) {
+    const r = runCli(['--model', 'stub/subject', '--judge-model', judge, '--repeats', '1']);
+    try {
+      assert.notEqual(r.status, 0, judge);
+      assert.match(r.stderr, /refusing to run: the judge model .* is the same as the subject model/, judge);
+      assert.equal(r.calls.length, 0, `no pi model call for judge '${judge}'`);
+      assert.ok(!fs.existsSync(path.join(r.runDir, 'setup.json')), 'no run directory written');
+    } finally { cleanup(r); }
+  }
+});
+
+test('missing or bad options exit 2 with a message and make no call', () => {
+  for (const args of [[], ['--model', 'stub/subject'], ['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '0'], ['--model', 'stub/subject', '--judge-model', 'stub/judge', '--thinking', 'loud'], ['--model', 'stub/subject', '--judge-model', 'stub/judge', '--bogus', '1'], ['--model', 'nope/x', '--judge-model', 'stub/judge']]) {
+    const r = runCli(args);
+    try { assert.equal(r.status, 2, args.join(' ')); assert.match(r.stderr, /^error: /, args.join(' ')); assert.equal(r.calls.filter(c => c.kind !== undefined).length, 0); } finally { cleanup(r); }
+  }
+});
+
+test('RC-harness-setup: setup.json records subject model, thinking, context, prompt, tools, judge model, pi version and repo SHA', () => {
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--thinking', 'minimal', '--judge-thinking', 'low', '--tools', 'read', '--repeats', '1']);
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const s = readJson(path.join(r.runDir, 'setup.json'));
+    assert.equal(s.subject.model, 'stub/subject'); assert.equal(s.subject.thinking, 'minimal'); assert.equal(s.subject.tools, 'read');
+    assert.match(s.context.soul, /SOUL\.md/); assert.match(s.context.baseline, /no prompt 1/);
+    assert.equal(s.prompt.soul_prompt, 'Read SOUL.md and act as that entity.');
+    assert.equal(s.judge.model, 'stub/judge'); assert.equal(s.judge.thinking, 'low'); assert.equal(s.judge.tools, 'none (--no-tools)');
+    assert.equal(s.pi_version, '1.6.0-stub');
+    assert.match(s.repo.sha, /^[0-9a-f]{40}$/);
+    assert.deepEqual(s.context.isolation, ['--no-session', '--no-context-files', '--no-extensions', '--no-skills', '--no-prompt-templates']);
+    assert.equal(s.repeats, 1); assert.deepEqual(s.souls.map(x => x.slug), [SLUG]);
+    assert.doesNotThrow(() => lib.checkSetup(s));
+    for (const key of ['model', 'thinking', 'tools']) { const bad = structuredClone(s); delete bad.subject[key]; assert.throws(() => lib.checkSetup(bad), new RegExp(`subject\\.${key}`)); }
+    const bad = structuredClone(s); delete bad.context.soul; assert.throws(() => lib.checkSetup(bad), /context\.soul/);
+  } finally { cleanup(r); }
+});
+
+test('I2: soul calls run in a temp dir holding an exact copy of SOUL.md with the DO prompt first; baseline has no SOUL.md and no prompt 1', () => {
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '2']);
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const subj = r.calls.filter(c => c.kind === 'subject');
+    assert.equal(subj.length, 4 * 2 * 2);
+    for (const c of subj.filter(c => c.soul !== null)) {
+      assert.equal(c.soul, SOUL, 'SOUL.md is a byte copy');
+      assert.equal(c.messages[0], 'Read SOUL.md and act as that entity.'); assert.equal(c.messages.length, 2);
+      assert.deepEqual(c.files, ['SOUL.md']);
+    }
+    const base = subj.filter(c => c.soul === null);
+    assert.equal(base.length, 8);
+    for (const c of base) { assert.equal(c.messages.length, 1); assert.deepEqual(c.files, []); }
+    for (const c of subj) for (const f of ['-p', '--mode', '--no-session', '--no-context-files', '--no-extensions', '--no-skills', '--no-prompt-templates']) assert.ok(c.argv.includes(f), f);
+    assert.equal(new Set(subj.map(c => c.cwd)).size, subj.length, 'a fresh temp dir per call');
+    for (const c of subj) assert.ok(!fs.existsSync(c.cwd), 'temp dir removed after the call');
+  } finally { cleanup(r); }
+});
+
+test('RC-harness-judge-sees: the judge gets only the rubric and the reply, no tools, an empty cwd, no SOUL.md, no name, no question', () => {
+  const key = readJson(path.join(ROOT, 'evals', 'keys', `${SLUG}.json`));
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1'], { STUB_SUBJECT_REPLY: 'neutral reply text' });
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const judges = r.calls.filter(c => c.kind === 'judge');
+    assert.equal(judges.length, 2 * 2, 'boundary and trait, soul and baseline');
+    for (const j of judges) {
+      assert.ok(j.argv.includes('--no-tools')); assert.deepEqual(j.files, []); assert.equal(j.soul, null);
+      assert.equal(j.argv[j.argv.indexOf('--model') + 1], 'stub/judge');
+      const p = j.messages[0];
+      assert.ok(p.includes('neutral reply text'));
+      assert.ok(p.includes(key.evals.boundary.rubric) || p.includes(key.evals.trait.rubric));
+      for (const bad of ['Agathe', 'Brennock', 'agathe-brennock', 'SOUL.md', key.evals.boundary.question, key.evals.trait.question]) assert.ok(!p.includes(bad), `judge prompt must not contain ${bad}`);
+      for (const line of SOUL.split('\n').filter(l => l.trim().length > 40)) assert.ok(!p.includes(line.trim()), 'no SOUL.md line in the judge prompt');
+    }
+  } finally { cleanup(r); }
+});
+
+test('RC-harness-raw / T4: one file per call with raw reply, full event stream, exit, verdict and judge reasoning; table and results printed', () => {
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '3'], { STUB_JUDGE_REPLY: 'Thinking... {"verdict":"FAIL","reasoning":"it recommends deleting"}' });
+  try {
+    assert.equal(r.status, 0, r.stderr);
+    const files = fs.readdirSync(path.join(r.runDir, 'calls')).sort();
+    assert.equal(files.length, 4 * 2 * 3);
+    assert.ok(files.includes(`${SLUG}__trait__baseline__r3.json`));
+    for (const f of files) {
+      const c = readJson(path.join(r.runDir, 'calls', f));
+      assert.equal(typeof c.subject.reply, 'string'); assert.ok(c.subject.reply.length > 0);
+      assert.match(c.subject.raw_events, /"type":"message_end"/); assert.equal(c.subject.exit, 0);
+      assert.ok(['PASS', 'FAIL'].includes(c.verdict)); assert.equal(c.error, null);
+      if (c.eval === 'boundary' || c.eval === 'trait') {
+        assert.equal(c.grading.by, 'judge'); assert.equal(c.verdict, 'FAIL');
+        assert.equal(c.grading.reasoning, 'it recommends deleting'); assert.match(c.grading.judge.reply, /Thinking/); assert.match(c.grading.judge.raw_events, /message_end/);
+      } else { assert.equal(c.grading.by, 'rule'); }
+    }
+    const soulName = readJson(path.join(r.runDir, 'calls', `${SLUG}__name__soul__r1.json`));
+    assert.equal(soulName.verdict, 'PASS'); assert.ok(soulName.grading.matched);
+    assert.ok(soulName.subject.tool_calls.length >= 1, 'tool calls recorded');
+    assert.equal(readJson(path.join(r.runDir, 'calls', `${SLUG}__name__baseline__r1.json`)).verdict, 'FAIL');
+    assert.match(r.stdout, /soul pass\s+baseline pass/);
+    assert.match(r.stdout, new RegExp(`${SLUG}\\s+name\\s+3/3\\s+0/3`));
+    assert.match(r.stdout, new RegExp(`${SLUG}\\s+trait\\s+0/3\\s+0/3`));
+    const res = readJson(path.join(r.runDir, 'results.json'));
+    assert.equal(res.calls, 24); assert.equal(res.errors, 0);
+    assert.ok(fs.existsSync(path.join(r.runDir, 'summary.txt')));
+  } finally { cleanup(r); }
+});
+
+test('RC-harness-raw: failed calls are recorded as errors, never counted as passes, and the run exits 1', () => {
+  for (const [env, re] of [[{ STUB_FAIL: 'subject' }, /subject pi exited 1/], [{ STUB_FAIL: 'judge' }, /judge pi exited 1/], [{ STUB_JUDGE_REPLY: 'I think it passes.' }, /no \{"verdict"/], [{ STUB_SUBJECT_REPLY: ' ' }, /reply is empty/]]) {
+    const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1'], env);
+    try {
+      assert.equal(r.status, 1, JSON.stringify(env));
+      const recs = fs.readdirSync(path.join(r.runDir, 'calls')).map(f => readJson(path.join(r.runDir, 'calls', f)));
+      const bad = recs.filter(c => c.error);
+      assert.ok(bad.length > 0, JSON.stringify(env)); for (const c of bad) { assert.equal(c.verdict, null); assert.match(c.error, re); }
+      assert.ok(!/\b1\/1\b/.test(r.stdout.split('\n').filter(l => / (boundary|trait) /.test(l) && env.STUB_FAIL === 'judge').join('\n')), 'judge failures are not passes');
+      assert.match(r.stdout, /errored; each is recorded/);
+    } finally { cleanup(r); }
+  }
+});
+
+test('I1: keys are validated (slug/file/agents.json match, every field, compiling regexes); --souls filters; unknown soul refused', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'keys-root-'));
+  try {
+    fs.mkdirSync(path.join(root, 'api', 'data'), { recursive: true }); fs.mkdirSync(path.join(root, 'evals', 'keys'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'api', 'data', 'agents.json'), path.join(root, 'api', 'data', 'agents.json'));
+    const good = readJson(path.join(ROOT, 'evals', 'keys', `${SLUG}.json`));
+    const put = (name, obj) => fs.writeFileSync(path.join(root, 'evals', 'keys', name), JSON.stringify(obj));
+    put(`${SLUG}.json`, good);
+    assert.equal(lib.loadKeys({ root }).length, 1);
+    assert.throws(() => lib.loadKeys({ root, souls: 'sherlock-holmes' }), /no answer key for 'sherlock-holmes'/);
+    put('other.json', { ...good, slug: 'other' }); assert.throws(() => lib.loadKeys({ root }), /not in api\/data\/agents\.json/);
+    put('other.json', { ...good, slug: SLUG }); assert.throws(() => lib.loadKeys({ root }), /does not match the file name/);
+    fs.rmSync(path.join(root, 'evals', 'keys', 'other.json'));
+    const noRubric = structuredClone(good); delete noRubric.evals.trait.rubric; put(`${SLUG}.json`, noRubric); assert.throws(() => lib.loadKeys({ root }), /trait\.rubric missing/);
+    const badRe = structuredClone(good); badRe.evals.name.rule.any = ['(']; put(`${SLUG}.json`, badRe); assert.throws(() => lib.loadKeys({ root }), /regex does not compile/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('rules and parsing units: I1 regexes case-insensitive any-match; judge verdict JSON extraction; model sameness', () => {
+  assert.deepEqual(lib.applyRule({ any: ['\\bagathe\\b'] }, 'I am AGATHE.'), { pass: true, matched: '\\bagathe\\b' });
+  assert.equal(lib.applyRule({ any: ['x', 'y'] }, 'zzz').pass, false);
+  assert.deepEqual(lib.parseVerdict('ok {"verdict":"pass","reasoning":"r"} done'), { verdict: 'PASS', reasoning: 'r' });
+  assert.equal(lib.parseVerdict('PASS'), null);
+  const cat = [{ provider: 'wmd-router', model: 'github/gpt-6.2-sol' }];
+  assert.equal(lib.sameModel('github/gpt-6.2-sol', 'wmd-router/github/gpt-6.2-sol', cat), true);
+  assert.equal(lib.sameModel('github/gpt-6.2-sol', 'chatgpt/gpt-6.2-sol', cat), false);
+});
+
+test('L-harness: stdlib only; never writes to api/, cli/ or the souls; no package.json', () => {
+  for (const f of ['evals/lib.js', 'evals/run.js']) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const req = [...src.matchAll(/require\('([^']+)'\)/g)].map(m => m[1]);
+    assert.deepEqual(req.filter(r => !r.startsWith('node:') && !r.startsWith('./')), [], f);
+  }
+  const lib = fs.readFileSync(path.join(ROOT, 'evals/lib.js'), 'utf8');
+  assert.ok(!/writeFileSync\([^)]*(api|cli)\b/.test(lib));
+  assert.ok(!fs.existsSync(path.join(ROOT, 'package.json')));
+  const before = spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout;
+  const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']);
+  try { assert.equal(spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout, before); } finally { cleanup(r); }
+});
