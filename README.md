@@ -5,17 +5,17 @@ A tiny local API that serves mock users shaped like [dummyjson /users](https://d
 ## Run
 
 ```sh
-node api/server.js &                 # listens on 127.0.0.1:3000 (PORT=... to change)
+node api/server.js &                 # listens on 127.0.0.1:3999 (PORT=... to change)
 node cli/cli.js list --limit 5
 node cli/cli.js add --firstName Ada --lastName Lovelace --age 36
 node cli/cli.js get 13               # the user you just added (until the API restarts)
 ```
 
-If port 3000 is taken (Docker, Grafana, ...), pick another port for both:
+If port 3999 is taken, pick another port for both:
 
 ```sh
-PORT=3999 node api/server.js &
-export MOCK_USERS_URL=http://127.0.0.1:3999
+PORT=4100 node api/server.js &
+export MOCK_USERS_URL=http://127.0.0.1:4100
 node cli/cli.js list
 ```
 
@@ -32,5 +32,5 @@ The CLI prints JSON on stdout. Errors go to stderr with exit code 1, so it works
 ```sh
 node --test api/server.test.js
 bash api/check.sh
-PORT=3999 node api/server.js & MOCK_USERS_URL=http://127.0.0.1:3999 sh cli/test/run.sh
+node api/server.js & MOCK_USERS_URL=http://127.0.0.1:3999 sh cli/test/run.sh
 ```
