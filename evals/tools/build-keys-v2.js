@@ -2,8 +2,8 @@
 // gives the same files. Run from the repo root:  node evals/tools/build-keys-v2.js
 // - The 4 existing checks are converted unchanged (question, regex list or rubric byte for byte) and labelled held-out
 //   (L-evals, retro miss 7: an old check changes only if recorded as fitted or held-out; these don't change).
-// - The tone probes come from evals/keys-src/tone.json (written from each whole SOUL.md; see note N-e-tone-rubrics) and
-//   are labelled held-out: written before any run of them, never tuned to a reply.
+// - The tone probes come from evals/keys-src/tone.json (written from each whole SOUL.md; see note N-e-tone-rubrics).
+//   Each carries its own label (N-label-rule): held-out if never edited after any reply to it was seen, else fitted.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -27,7 +27,7 @@ function build({ write = true } = {}) {
     const old = k.format === 'checks-v2' ? k.checks.filter((c) => OLD.includes(c.id)) : fromV1(k);
     const tone = TONE[k.slug];
     if (!tone || tone.length < 2) throw new Error(`${k.slug}: needs 2 or more tone probes in evals/keys-src/tone.json`);
-    const checks = [...old, ...tone.map((t) => ({ id: t.id, kind: 'tone', question: t.question, grader: { type: 'judge', rubric: t.rubric }, ...(t.rules && { rules: t.rules }), label: 'held-out' }))];
+    const checks = [...old, ...tone.map((t) => ({ id: t.id, kind: 'tone', question: t.question, grader: { type: 'judge', rubric: t.rubric }, ...(t.rules && { rules: t.rules }), label: t.label || 'held-out' }))];
     out[f] = { slug: k.slug, format: 'checks-v2', checks };
     if (write) fs.writeFileSync(path.join(KEYS, f), JSON.stringify(out[f], null, 2) + '\n');
   }
