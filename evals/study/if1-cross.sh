@@ -19,7 +19,7 @@ for e in e1 e2; do
   b=3x/mock-agents-regress/evals-opt-$e
   ref=$(git -C "$ROOT" rev-parse -q --verify "refs/heads/$b" 2>/dev/null || git -C "$ROOT" rev-parse -q --verify "refs/remotes/origin/$b" 2>/dev/null || true)
   if [ -n "$ref" ]; then
-    d="$OUT/evals-$e"; rm -rf "$d"; mkdir -p "$d"; git -C "$ROOT" archive "$ref" evals/study/$e | tar -x -C "$d"
+    d="$OUT/evals-$e"; rm -rf "$d"; mkdir -p "$d"; git -C "$ROOT" archive "$ref" evals/study | tar -x -C "$d"
     for rows in rows rows-err; do
       res=$(cd "$d" && IF1_RESULTS="$( [ $rows = rows ] && echo "$1" || echo "$2")" node --test "evals/study/$e/limits.test.js" 2>&1 | grep -E '^# (pass|fail)' | tr '\n' ' ')
       echo "evals $e @ $(git -C "$ROOT" rev-parse --short "$ref") over our $rows: $res"
