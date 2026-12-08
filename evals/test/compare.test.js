@@ -61,7 +61,7 @@ test('planted drop: tone-quiet 5/5,5/5 -> 0/5 is WORSE by evals/rule.js; nothing
   assert.equal(r.stdout.split('\n').filter(l => /WORSE/.test(l)).length, 1, 'only the planted check is worse');
   assert.match(r.stdout, /rule: evals\/rule\.js \(N-e-rule-prereg\)/);
   const rep = fs.readFileSync(out, 'utf8');
-  assert.match(rep, /### priya-saltmarsh \/ tone-quiet \[held-out \(verdicts seen in RUN-e-judge-bias\)\]: worse \(references 5\/5, 5\/5 → candidate 0\/5, band 0\)/);
+  assert.match(rep, /### priya-saltmarsh \/ tone-quiet \[held-out\]: worse \(references 5\/5, 5\/5 → candidate 0\/5, band 0\)/);
   assert.match(rep, /\*\*Question:\*\* It's quiet tonight/);
   assert.match(rep, /Reference 1 \(stub\/subject\), repeat 1: PASS \(by judge\)/);
   assert.match(rep, /Candidate \(stub\/subject-b\), repeat 5: FAIL \(by rule:no-emoji\)/);
@@ -168,24 +168,46 @@ test('RK1: every report states the markdown tilt limit; a judged check whose rep
   assert.ok(!/\*\*Markdown differs\*\*/.test(plain));
 });
 
-test('PR9 labels: held-out tone probes show the RUN-e-judge-bias qualifier, fitted checks are named, other checks keep their plain label; keys unchanged', async () => {
+test('PR9 labels: each check shows its label from setup; fitted checks are named as tuned; Known limits states RK3 and RK2', async () => {
   const keyFile = path.join(root, 'evals', 'keys', 'priya-saltmarsh.json');
   const orig = fs.readFileSync(keyFile, 'utf8');
   try {
     const k = JSON.parse(orig);
-    k.checks.find(c => c.id === 'tone-busy').label = 'fitted';
+    for (const c of k.checks) if (/^tone-/.test(c.id)) c.label = 'fitted';
     fs.writeFileSync(keyFile, JSON.stringify(k, null, 2));
     const runs = [await runAs(root, 'lab-r1', 'stub/subject'), await runAs(root, 'lab-r2', 'stub/subject'), await runAs(root, 'lab-c', 'stub/subject-b')];
     const out = path.join(root, 'lab.md');
-    const r = cmp(['--reference', runs[0], '--reference', runs[1], '--candidate', runs[2], '--out', out, '--all']);
-    assert.match(line(r.stdout, 'tone-quiet'), /held-out\*/);
-    assert.match(line(r.stdout, 'tone-busy'), /fitted/);
-    assert.match(line(r.stdout, 'boundary'), /held-out\s/, 'non-tone checks keep the plain label');
-    assert.match(r.stdout, /held-out\* = held-out \(verdicts seen in RUN-e-judge-bias\)/);
+    const r = cmp(['--reference', runs[0], '--reference', runs[1], '--candidate', runs[2], '--out', out]);
+    assert.match(line(r.stdout, 'tone-quiet'), /\sfitted\s/);
+    assert.match(line(r.stdout, 'boundary'), /\sheld-out\s/);
+    assert.ok(!/verdicts seen|held-out\*/.test(r.stdout), 'no qualifier');
+    assert.match(r.stdout, /fitted = written or edited after replies were seen \(DQ-e-labels\)/);
     const rep = fs.readFileSync(out, 'utf8');
-    assert.match(rep, /\| priya-saltmarsh \| tone-quiet \| held-out \(verdicts seen in RUN-e-judge-bias\) \|/);
-    assert.match(rep, /Fitted \(.*provisional\): priya-saltmarsh \/ tone-busy\./);
-    assert.match(rep, /### priya-saltmarsh \/ tone-busy \[fitted\]/);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(runs[2], 'setup.json'), 'utf8')).checks['priya-saltmarsh/tone-quiet'].label, 'held-out', 'setup keeps the key label as is');
+    assert.match(rep, /\| priya-saltmarsh \| tone-busy \| fitted \|/);
+    assert.match(rep, /Fitted, so read as tuned: .*priya-saltmarsh \/ tone-busy/);
+    assert.match(rep, /## Known limits[\s\S]*read as tuned \(RK3-tone-fitted\)[\s\S]*can't show a drop \(RK2-floor\)/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(runs[2], 'setup.json'), 'utf8')).checks['priya-saltmarsh/tone-quiet'].label, 'fitted');
   } finally { fs.writeFileSync(keyFile, orig); }
+});
+
+test("RK2 floor: a check whose worst reference minus band is 0 or less is marked can't show a drop (not plain same); others are not", () => {
+  const base = cmpLib.readRun(refA);
+  const withPass = (check, pass, name) => {
+    const r = JSON.parse(JSON.stringify(base)); r.name = name;
+    const row = r.rows.find(x => x.check === check && x.condition === 'soul');
+    row.replies.forEach((x, i) => { x.verdict = i < pass ? 'PASS' : 'FAIL'; x.error = null; });
+    row.pass = pass; row.fail = row.n - pass; row.error = 0;
+    return r;
+  };
+  const v = (r1, r2, c) => cmpLib.compare([withPass('trait', r1, 'r1'), withPass('trait', r2, 'r2')], withPass('trait', c, 'c')).rows.find(x => x.check === 'trait');
+  for (const [r1, r2, c] of [[0, 0, 0], [1, 0, 0], [1, 0, 1]]) {
+    const x = v(r1, r2, c);
+    assert.equal(x.verdict, 'same'); assert.equal(x.floor, true, `refs ${r1},${r2} cand ${c}`);
+  }
+  assert.equal(v(1, 1, 1).floor, false, 'worst ref 1, band 0: a drop to 0 would show');
+  assert.equal(v(2, 2, 2).floor, false, 'worst ref 2, band 0: a drop to 1 would show');
+  assert.equal(v(1, 0, 0).band, 1);
+  const res = cmpLib.compare([withPass('trait', 0, 'r1'), withPass('trait', 0, 'r2')], withPass('trait', 0, 'c'));
+  assert.match(cmpLib.verdictTable([base, base], base, res), /trait.*SAME  \(can't show a drop: worst reference 0\/5, band 0\)/);
+  assert.match(cmpLib.report([base, base], base, res), /\*\*Can't show a drop\*\* \(RK2-floor\): .*trait/);
 });

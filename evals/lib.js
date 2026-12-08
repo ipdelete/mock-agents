@@ -502,14 +502,8 @@ function buildIf1(setup, records, keys) {
   };
 }
 
-// Summary table. With labelled (checks-v2) keys it adds a label column; held-out tone probes carry the display qualifier
-// from evals/label-qualifiers.json (N-label-rule-2); keys and setup keep the plain label.
-function labelText(ev, id) {
-  if (!ev || !ev.label) return null;
-  let q = null;
-  try { q = JSON.parse(fs.readFileSync(path.join(__dirname, 'label-qualifiers.json'), 'utf8')).label_display[ev.label]; } catch { /* no qualifiers file: plain labels */ }
-  return q && (!q.kinds || q.kinds.some(k => String(ev.kind || id).startsWith(k))) ? q.text : ev.label;
-}
+// Summary table. With labelled (checks-v2) keys it adds the key's label column (fitted/held-out).
+function labelText(ev) { return ev && ev.label ? ev.label : null; }
 function table(rows, souls) {
   const labelled = souls.some(k => k.checkIds.some(e => k.evals[e].label));
   const w = Math.max(8, ...souls.flatMap(k => k.checkIds.map(e => e.length)));
@@ -520,7 +514,7 @@ function table(rows, souls) {
   for (const k of souls) for (const e of k.checkIds) { const s = k.slug;
     const a = rows.find(r => r.soul === s && r.eval === e && r.condition === 'soul');
     const b = rows.find(r => r.soul === s && r.eval === e && r.condition === 'baseline');
-    lines.push(labelled ? `${s.padEnd(19)}  ${e.padEnd(w)}  ${fmt(a).padEnd(12)}  ${fmt(b).padEnd(13)}  ${labelText(k.evals[e], e) ?? '-'}` : `${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b)}`);
+    lines.push(labelled ? `${s.padEnd(19)}  ${e.padEnd(w)}  ${fmt(a).padEnd(12)}  ${fmt(b).padEnd(13)}  ${labelText(k.evals[e]) ?? '-'}` : `${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b)}`);
   }
   return lines.join('\n');
 }
