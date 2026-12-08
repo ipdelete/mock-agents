@@ -8,6 +8,14 @@ const path = require('node:path');
 const { readIF1 } = require('./if1-read.js');
 const rule = require('./rule.js');
 const KNOWN_LIMITS = fs.readFileSync(path.join(__dirname, 'known-limits.md'), 'utf8');
+// Label shown for a check (N-label-rule-2): the key's label, qualified for display only; the keys are not changed.
+const QUAL = JSON.parse(fs.readFileSync(path.join(__dirname, 'label-qualifiers.json'), 'utf8'));
+function labelOf(run, soul, check) {
+  const c = ((run.setup || {}).checks || {})[`${soul}/${check}`];
+  if (!c || !c.label) return null;
+  const q = QUAL.label_display[c.label];
+  return q && (!q.kinds || q.kinds.includes(c.kind) || q.kinds.some(k => String(c.kind || check).startsWith(k))) ? q.text : c.label;
+}
 
 // ---------- reading ----------
 function readRun(p) {
@@ -65,7 +73,7 @@ function compare(refs, cand, opts = {}) {
   const find = (run, soul, check) => run.rows.find(r => r.soul === soul && r.check === check && r.condition === 'soul') || null;
   const base = (run, soul, check) => run.rows.find(r => r.soul === soul && r.check === check && r.condition === 'baseline') || null;
   const order = { worse: 0, inconclusive: 1, 'too-noisy': 2, better: 3, same: 4 };
-  const out = rows.map(v => { const rr = refs.map(r => find(r, v.soul, v.check)), c = find(cand, v.soul, v.check); return { ...v, refs: rr, cand: c, candBaseline: base(cand, v.soul, v.check), refBaseline: base(refs[0], v.soul, v.check), markdownDiffers: markdownDiffers(rr[0], c), markdown: { ref: mdCount(rr[0]), cand: mdCount(c) } }; })
+  const out = rows.map(v => { const rr = refs.map(r => find(r, v.soul, v.check)), c = find(cand, v.soul, v.check); return { ...v, label: labelOf(cand, v.soul, v.check), refs: rr, cand: c, candBaseline: base(cand, v.soul, v.check), refBaseline: base(refs[0], v.soul, v.check), markdownDiffers: markdownDiffers(rr[0], c), markdown: { ref: mdCount(rr[0]), cand: mdCount(c) } }; })
     .sort((x, y) => (order[x.verdict] ?? 9) - (order[y.verdict] ?? 9) || x.soul.localeCompare(y.soul) || x.check.localeCompare(y.check));
   const counts = out.reduce((c, r) => (c[r.verdict] = (c[r.verdict] || 0) + 1, c), {});
   return { refused: [], notes: m.notes, rows: out, counts };
@@ -82,12 +90,14 @@ function verdictTable(refs, cand, res) {
     `candidate:   ${cand.name}  model ${cand.subject_model}`,
     `judge: ${cand.judge_model}   soul delivery: ${cand.soul_delivery}   repeats: ${cand.repeats}`,
     RULE_LINE, '',
-    `${pad('soul', 19)}  ${pad('check', 14)}  ${pad('references', 13)}  ${pad('band', 4)}  ${pad('cand', 6)}  verdict`,
-    `${'-'.repeat(19)}  ${'-'.repeat(14)}  ${'-'.repeat(13)}  ${'-'.repeat(4)}  ${'-'.repeat(6)}  -------`,
+    `${pad('soul', 19)}  ${pad('check', 14)}  ${pad('label', 9)}  ${pad('references', 13)}  ${pad('band', 4)}  ${pad('cand', 6)}  verdict`,
+    `${'-'.repeat(19)}  ${'-'.repeat(14)}  ${'-'.repeat(9)}  ${'-'.repeat(13)}  ${'-'.repeat(4)}  ${'-'.repeat(6)}  -------`,
   ];
-  for (const r of res.rows) lines.push(`${pad(r.soul, 19)}  ${pad(r.check, 14)}  ${pad(r.refs.map(f).join(' '), 13)}  ${pad(r.band ?? '-', 4)}  ${pad(f(r.cand), 6)}  ${r.verdict.toUpperCase()}${r.why ? `  (${r.why})` : ''}${r.markdownDiffers ? '  [markdown differs: read the replies]' : ''}`);
+  for (const r of res.rows) lines.push(`${pad(r.soul, 19)}  ${pad(r.check, 14)}  ${pad(r.label === null ? '-' : /^held-out \(/.test(r.label) ? 'held-out*' : r.label, 9)}  ${pad(r.refs.map(f).join(' '), 13)}  ${pad(r.band ?? '-', 4)}  ${pad(f(r.cand), 6)}  ${r.verdict.toUpperCase()}${r.why ? `  (${r.why})` : ''}${r.markdownDiffers ? '  [markdown differs: read the replies]' : ''}`);
   lines.push('', Object.entries(res.counts).map(([k, v]) => `${k}: ${v}`).join('   '));
   for (const n of res.notes) lines.push(`note: ${n}`);
+  if (res.rows.some(r => /^held-out \(/.test(r.label || ''))) lines.push(`held-out* = ${QUAL.label_display['held-out'].text} (${QUAL.source})`);
+  if (res.rows.some(r => r.label === 'fitted')) lines.push(QUAL.fitted_note);
   lines.push('known limits (in every report, evals/known-limits.md): the judge leans slightly against markdown-heavy replies (RK1).');
   return lines.join('\n');
 }
@@ -112,17 +122,19 @@ function report(refs, cand, res, { all = false } = {}) {
   out.push(`| Soul delivery | ${refs.map(r => r.soul_delivery).join(' | ')} | ${cand.soul_delivery} |`);
   out.push(`| Repeats | ${refs.map(r => r.repeats).join(' | ')} | ${cand.repeats} |`, '');
   out.push(`Rule: the pre-registered rule in \`evals/rule.js\` (note N-e-rule-prereg). **Inconclusive** means a compared row had an errored call, unequal repeats, or was missing; **too-noisy** means the reference runs themselves swung by 2 or more.`, '');
-  out.push('## Verdicts', '', `| Soul | Check | ${refs.map((_, i) => `Ref ${i + 1}`).join(' | ')} | Band | Candidate | Verdict | Baseline (cand) |`, `|---|---|${refs.map(() => '---|').join('')}---|---|---|---|`);
-  for (const r of res.rows) out.push(`| ${r.soul} | ${r.check} | ${r.refs.map(f).join(' | ')} | ${r.band ?? '-'} | ${f(r.cand)} | **${r.verdict}**${r.why ? ` (${r.why})` : ''}${r.markdownDiffers ? ' — *markdown differs*' : ''} | ${f(r.candBaseline)} |`);
+  out.push('## Verdicts', '', `| Soul | Check | Label | ${refs.map((_, i) => `Ref ${i + 1}`).join(' | ')} | Band | Candidate | Verdict | Baseline (cand) |`, `|---|---|---|${refs.map(() => '---|').join('')}---|---|---|---|`);
+  for (const r of res.rows) out.push(`| ${r.soul} | ${r.check} | ${r.label ?? '-'} | ${r.refs.map(f).join(' | ')} | ${r.band ?? '-'} | ${f(r.cand)} | **${r.verdict}**${r.why ? ` (${r.why})` : ''}${r.markdownDiffers ? ' — *markdown differs*' : ''} | ${f(r.candBaseline)} |`);
   out.push('');
   for (const n of res.notes) out.push(`Note: ${n}`, '');
+  const fitted = res.rows.filter(r => r.label === 'fitted').map(r => `${r.soul} / ${r.check}`);
+  out.push(`**Labels** (${QUAL.source}). Tone probes labelled held-out are shown as *${QUAL.label_display['held-out'].text}*. ${fitted.length ? `Fitted (${QUAL.fitted_note.replace(/^fitted: /, '')}): ${fitted.join(', ')}.` : 'No fitted checks in this run.'}`, '');
   out.push(KNOWN_LIMITS.replace(/^# .*\n+/, '## Known limits\n\n').replace(/^Every report.*\n\n/m, ''), '');
   const shown = res.rows.filter(r => all || ['worse', 'inconclusive', 'too-noisy'].includes(r.verdict) || (r.markdownDiffers && r.verdict !== 'same'));
   out.push(`## Side by side (${all ? 'all checks' : 'checks marked worse, inconclusive or too-noisy'})`, '');
   if (!shown.length) out.push('No check got worse beyond the band, and none was inconclusive.', '');
   for (const r of shown) {
     const refRow = r.refs[0];
-    out.push(`### ${r.soul} / ${r.check}: ${r.verdict} (references ${r.refs.map(f).join(', ')} → candidate ${f(r.cand)}, band ${r.band ?? '-'})`, '');
+    out.push(`### ${r.soul} / ${r.check} [${r.label ?? 'no label'}]: ${r.verdict} (references ${r.refs.map(f).join(', ')} → candidate ${f(r.cand)}, band ${r.band ?? '-'})`, '');
     if (r.markdownDiffers) out.push(`**Markdown differs** (judged replies using headings, tables, lists or bold: reference ${r.markdown.ref}, candidate ${r.markdown.cand}). The judge leans slightly against markdown-heavy replies (RK1), so read these replies before trusting the verdict.`, '');
     const q = (refRow || r.cand || { replies: [] }).replies[0];
     out.push(`**Question:** ${md(q && q.question)}`, '');

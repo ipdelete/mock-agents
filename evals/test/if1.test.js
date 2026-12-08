@@ -127,3 +127,14 @@ test('--soul-delivery accepts only cwd-file or system-prompt', () => {
   assert.throws(() => lib.parseArgs(['--model', 'a', '--judge-model', 'b', '--soul-delivery', 'stdin']), /cwd-file/);
   assert.equal(lib.parseArgs(['--model', 'a', '--judge-model', 'b']).soulDelivery, 'cwd-file');
 });
+
+test('PR9: summary.txt shows each check label; held-out tone probes carry the RUN-e-judge-bias qualifier; setup and if1 keep the plain label', async () => {
+  const root = fixtureRoot(['priya-saltmarsh']);
+  try {
+    const r = await runIn(root);
+    const sum = fs.readFileSync(path.join(r.out, 'summary.txt'), 'utf8');
+    assert.match(sum, /tone-quiet\s+\S+\s+\S+\s+held-out \(verdicts seen in RUN-e-judge-bias\)/);
+    assert.match(sum, /boundary\s+\S+\s+\S+\s+held-out$/m);
+    assert.equal(r.if1.setup.checks['priya-saltmarsh/tone-quiet'].label, 'held-out');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

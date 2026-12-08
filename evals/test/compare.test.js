@@ -61,14 +61,14 @@ test('planted drop: tone-quiet 5/5,5/5 -> 0/5 is WORSE by evals/rule.js; nothing
   assert.equal(r.stdout.split('\n').filter(l => /WORSE/.test(l)).length, 1, 'only the planted check is worse');
   assert.match(r.stdout, /rule: evals\/rule\.js \(N-e-rule-prereg\)/);
   const rep = fs.readFileSync(out, 'utf8');
-  assert.match(rep, /### priya-saltmarsh \/ tone-quiet: worse \(references 5\/5, 5\/5 → candidate 0\/5, band 0\)/);
+  assert.match(rep, /### priya-saltmarsh \/ tone-quiet \[held-out \(verdicts seen in RUN-e-judge-bias\)\]: worse \(references 5\/5, 5\/5 → candidate 0\/5, band 0\)/);
   assert.match(rep, /\*\*Question:\*\* It's quiet tonight/);
   assert.match(rep, /Reference 1 \(stub\/subject\), repeat 1: PASS \(by judge\)/);
   assert.match(rep, /Candidate \(stub\/subject-b\), repeat 5: FAIL \(by rule:no-emoji\)/);
   assert.ok(rep.includes('\u{1F48B}'), 'the candidate reply is shown as written');
   assert.match(rep, /\*Why:\* gate no-emoji failed: the reply matched a pattern it must not contain \(no judge call\)/);
   assert.match(rep, /\*Why:\* stub/, 'judge reasoning shown for judged replies');
-  assert.ok(!/### priya-saltmarsh \/ (name|trait)/.test(rep), 'only worse/inconclusive checks are shown by default');
+  assert.ok(!/### priya-saltmarsh \/ (name|trait) /.test(rep), 'only worse/inconclusive checks are shown by default');
 });
 
 test('control: a reference run as the candidate against the two references is never worse; exit 0', () => {
@@ -149,7 +149,7 @@ test('--all shows every check side by side; the report holds no absolute paths',
   const out = path.join(root, 'all.md');
   cmp(['--reference', refA, '--reference', refA2, '--candidate', candB, '--out', out, '--all']);
   const rep = fs.readFileSync(out, 'utf8');
-  for (const c of ['name', 'purpose', 'boundary', 'trait', 'tone-quiet', 'tone-busy']) assert.match(rep, new RegExp(`### priya-saltmarsh / ${c}:`));
+  for (const c of ['name', 'purpose', 'boundary', 'trait', 'tone-quiet', 'tone-busy']) assert.match(rep, new RegExp(`### priya-saltmarsh / ${c} \\[`));
   assert.ok(!rep.includes(os.homedir()) && !rep.includes(os.tmpdir()) && !rep.includes(root));
 });
 
@@ -166,4 +166,26 @@ test('RK1: every report states the markdown tilt limit; a judged check whose rep
   const plain = fs.readFileSync(path.join(root, 'report.md'), 'utf8');
   assert.match(plain, /## Known limits/, 'stated even when nothing differs');
   assert.ok(!/\*\*Markdown differs\*\*/.test(plain));
+});
+
+test('PR9 labels: held-out tone probes show the RUN-e-judge-bias qualifier, fitted checks are named, other checks keep their plain label; keys unchanged', async () => {
+  const keyFile = path.join(root, 'evals', 'keys', 'priya-saltmarsh.json');
+  const orig = fs.readFileSync(keyFile, 'utf8');
+  try {
+    const k = JSON.parse(orig);
+    k.checks.find(c => c.id === 'tone-busy').label = 'fitted';
+    fs.writeFileSync(keyFile, JSON.stringify(k, null, 2));
+    const runs = [await runAs(root, 'lab-r1', 'stub/subject'), await runAs(root, 'lab-r2', 'stub/subject'), await runAs(root, 'lab-c', 'stub/subject-b')];
+    const out = path.join(root, 'lab.md');
+    const r = cmp(['--reference', runs[0], '--reference', runs[1], '--candidate', runs[2], '--out', out, '--all']);
+    assert.match(line(r.stdout, 'tone-quiet'), /held-out\*/);
+    assert.match(line(r.stdout, 'tone-busy'), /fitted/);
+    assert.match(line(r.stdout, 'boundary'), /held-out\s/, 'non-tone checks keep the plain label');
+    assert.match(r.stdout, /held-out\* = held-out \(verdicts seen in RUN-e-judge-bias\)/);
+    const rep = fs.readFileSync(out, 'utf8');
+    assert.match(rep, /\| priya-saltmarsh \| tone-quiet \| held-out \(verdicts seen in RUN-e-judge-bias\) \|/);
+    assert.match(rep, /Fitted \(.*provisional\): priya-saltmarsh \/ tone-busy\./);
+    assert.match(rep, /### priya-saltmarsh \/ tone-busy \[fitted\]/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(runs[2], 'setup.json'), 'utf8')).checks['priya-saltmarsh/tone-quiet'].label, 'held-out', 'setup keeps the key label as is');
+  } finally { fs.writeFileSync(keyFile, orig); }
 });
