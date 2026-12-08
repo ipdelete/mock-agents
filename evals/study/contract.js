@@ -3,10 +3,10 @@
 // A prototype writes <out>/if1.json; this file checks it. Throwaway: kept only as the limit tests' oracle.
 //   node evals/study/contract.js check <if1.json> [--expect-system-prompt] [--expect-name REGEX]
 //   node evals/study/contract.js compare <reference if1.json> <candidate if1.json>
-// IF1 result shape (candidate, v0):
-//   { harness, subject_model, judge_model, soul_delivery: 'system-prompt'|'cwd-file',
-//     rows:  [{ soul, check, condition, model, pass, fail, error }],
-//     cases: [{ soul, check, condition, model, repeat, question, reply, verdict: 'PASS'|'FAIL'|null, reasoning, graded_by: 'rule'|'judge' }] }
+// IF1 result shape v1 (rows carry their replies; see evals/study/if1-rows.js and wall note N-h-if1-rows):
+//   { if1_version: 1, harness, subject_model, judge_model, soul_delivery: 'system-prompt'|'cwd-file',
+//     rows: [{ soul, check, condition, model, pass, fail, error, n, replies: [{ repeat, question, reply, verdict: 'PASS'|'FAIL'|null, reasoning, by: 'rule'|'judge'|null, error }] }] }
+//   n = pass + fail + error = replies.length (an errored call counts in n, never in pass).
 'use strict';
 const fs = require('node:fs');
 
@@ -14,31 +14,30 @@ const norm = m => String(m || '').trim().toLowerCase().split('/').slice(-2).join
 function check(file, { expectSystemPrompt = false, expectName } = {}) {
   const r = JSON.parse(fs.readFileSync(file, 'utf8'));
   const fail = [];
-  for (const k of ['harness', 'subject_model', 'judge_model', 'soul_delivery', 'rows', 'cases']) if (r[k] === undefined) fail.push(`missing ${k}`);
+  for (const k of ['harness', 'subject_model', 'judge_model', 'soul_delivery', 'rows']) if (r[k] === undefined) fail.push(`missing ${k}`);
+  if (r.cases !== undefined) fail.push('IF1 v1: replies live on each row; no top-level cases[]');
   if (norm(r.subject_model) === norm(r.judge_model)) fail.push('LT2: judge model equals subject model');
   if (expectSystemPrompt && r.soul_delivery !== 'system-prompt') fail.push(`LT1: soul_delivery is ${r.soul_delivery}, not system-prompt`);
+  let judged = 0, replies = 0;
   for (const row of r.rows || []) {
+    const id = `${row.soul}/${row.check}/${row.condition}`;
     for (const k of ['soul', 'check', 'condition', 'model']) if (!row[k]) fail.push(`LT3: row missing ${k}`);
-    for (const k of ['pass', 'fail', 'error']) if (!Number.isInteger(row[k])) fail.push(`LT3: row ${row.soul}/${row.check} ${k} not an integer`);
+    for (const k of ['pass', 'fail', 'error', 'n']) if (!Number.isInteger(row[k])) fail.push(`LT3: row ${id} ${k} not an integer`);
     if (norm(row.model) !== norm(r.subject_model)) fail.push(`LT3: row model ${row.model} is not the subject model`);
+    if (row.n !== row.pass + row.fail + row.error) fail.push(`LT3: row ${id} n ${row.n} != pass+fail+error`);
+    if (!Array.isArray(row.replies) || row.replies.length !== row.n) { fail.push(`T4: row ${id} replies.length != n`); continue; }
+    if (row.replies.filter(x => x.verdict === 'PASS').length !== row.pass) fail.push(`LT3: row ${id} pass != PASS replies`);
+    if (row.replies.filter(x => x.verdict === null).length !== row.error) fail.push(`LT3: row ${id} error != replies without a verdict`);
+    for (const x of row.replies) {
+      replies++;
+      if (x.verdict === null) { if (!String(x.error || '').trim()) fail.push(`T4: ${id} r${x.repeat} has no verdict and no error`); continue; }
+      if (typeof x.reply !== 'string' || !x.reply.trim()) fail.push(`T4: ${id} r${x.repeat} has no reply`);
+      if (x.by === 'judge') { judged++; if (!String(x.reasoning || '').trim()) fail.push(`T4: ${id} r${x.repeat} has no judge reasoning`); }
+    }
+    if (expectName && row.check === 'name' && row.condition === 'soul' && !row.replies.every(x => new RegExp(expectName, 'i').test(x.reply))) fail.push(`LT1: soul name /${expectName}/ not in every name reply`);
   }
-  const judged = (r.cases || []).filter(c => c.graded_by === 'judge');
-  for (const c of r.cases || []) {
-    if (typeof c.reply !== 'string' || !c.reply.trim()) fail.push(`T4: ${c.soul}/${c.check} r${c.repeat} has no reply`);
-    if (c.graded_by === 'judge' && !String(c.reasoning || '').trim()) fail.push(`T4: ${c.soul}/${c.check} r${c.repeat} has no judge reasoning`);
-  }
-  if (!judged.length) fail.push('LT2: no case was graded by the judge');
-  if (expectName) {
-    const named = (r.cases || []).filter(c => c.check === 'name' && c.condition === 'soul');
-    if (!named.length || !named.every(c => new RegExp(expectName, 'i').test(c.reply))) fail.push(`LT1: soul name /${expectName}/ not in every name reply`);
-  }
-  // Every row's counts must match its cases.
-  for (const row of r.rows || []) {
-    const cs = (r.cases || []).filter(c => c.soul === row.soul && c.check === row.check && c.condition === row.condition);
-    const p = cs.filter(c => c.verdict === 'PASS').length;
-    if (cs.length && p !== row.pass) fail.push(`LT3: row ${row.soul}/${row.check}/${row.condition} pass ${row.pass} != cases ${p}`);
-  }
-  return { ok: fail.length === 0, fail, rows: (r.rows || []).length, cases: (r.cases || []).length };
+  if (!judged) fail.push('LT2: no reply was graded by the judge');
+  return { ok: fail.length === 0, fail, rows: (r.rows || []).length, replies };
 }
 
 // Smoke compare (not the evals area's rule): both files keyed by soul x check x condition, each tagged by its own model.
@@ -46,7 +45,7 @@ function compare(refFile, candFile) {
   const a = JSON.parse(fs.readFileSync(refFile, 'utf8')), b = JSON.parse(fs.readFileSync(candFile, 'utf8'));
   const key = r => `${r.soul}|${r.check}|${r.condition}`;
   const bm = new Map(b.rows.map(r => [key(r), r]));
-  const out = a.rows.map(r => { const c = bm.get(key(r)); return { soul: r.soul, check: r.check, condition: r.condition, ref_model: r.model, cand_model: c && c.model, ref_pass: r.pass, cand_pass: c ? c.pass : null, delta: c ? c.pass - r.pass : null }; });
+  const out = a.rows.map(r => { const c = bm.get(key(r)); return { soul: r.soul, check: r.check, condition: r.condition, ref_model: r.model, cand_model: c && c.model, ref_pass: r.pass, ref_n: r.n, cand_pass: c ? c.pass : null, cand_n: c ? c.n : null, delta: c ? c.pass - r.pass : null }; });
   return { ok: out.length > 0 && out.every(o => o.cand_pass !== null) && norm(a.subject_model) !== norm(b.subject_model), rows: out };
 }
 
