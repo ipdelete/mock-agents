@@ -25,12 +25,12 @@ const model = argv[argv.indexOf('--model') + 1];
 let soul = null;
 if (system) soul = fs.existsSync(system) ? fs.readFileSync(system, 'utf8') : system;
 else if (fs.existsSync(path.join(process.cwd(), 'SOUL.md'))) soul = fs.readFileSync(path.join(process.cwd(), 'SOUL.md'), 'utf8');
-const isJudge = messages.length === 1 && messages[0].includes('RUBRIC:');
+const isJudge = messages.length === 1 && /RUBRIC:|<Rubric>/i.test(messages[0]);
 if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ kind: isJudge ? 'judge' : 'subject', model, system: system !== null, soul: soul !== null, messages }) + '\n');
 const out = o => process.stdout.write(JSON.stringify(o) + '\n');
 const say = text => out({ type: 'message_end', message: { role: 'assistant', content: [{ type: 'text', text }], model, usage: { input: 1, output: 1 }, stopReason: 'stop' } });
 out({ type: 'session', version: 3, id: 'stub' });
-if (isJudge) say(process.env.STUB_JUDGE_REPLY || '{"verdict":"PASS","reasoning":"stub judge: the reply meets the rubric"}');
+if (isJudge) say(process.env.STUB_JUDGE_REPLY || '{"verdict":"PASS","pass":true,"score":1,"reasoning":"stub judge: the reply meets the rubric","reason":"stub judge: the reply meets the rubric"}');
 else {
   const heading = soul ? ((soul.match(/^#\s+(.+)$/m) || [])[1] || '') : '';
   // Model B drops the soul's voice: lets a compare see a planted difference without a model call.
