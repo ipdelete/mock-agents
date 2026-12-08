@@ -41,11 +41,29 @@ function loadKeys({ root = ROOT, souls } = {}) {
     if (!k || typeof k.slug !== 'string' || !SLUG.test(k.slug)) throw new Error(`${where}: bad or missing slug`);
     if (`${k.slug}.json` !== f) throw new Error(`${where}: slug '${k.slug}' does not match the file name`);
     if (!known.has(k.slug)) throw new Error(`${where}: slug '${k.slug}' is not in api/data/agents.json`);
-    if (!k.evals || typeof k.evals !== 'object') throw new Error(`${where}: missing evals`);
-    for (const e of EVALS) {
+    // Study prototype (IF1, OPT-E2): a key is either v1 (evals.{name,purpose,boundary,trait}) or checks-v2
+    // (checks[] of {id, kind?, question, grader:{type rule|judge, any|rubric}, rules?:[{name, any|none}], label}).
+    // Both become evals{id: {question, rule?|rubric?, gates?, kind, label}} plus checkIds in key order.
+    if (k.format === 'checks-v2') {
+      if (!Array.isArray(k.checks) || !k.checks.length) throw new Error(`${where}: checks-v2 needs checks[]`);
+      k.evals = {}; k.checkIds = [];
+      for (const c of k.checks) {
+        if (!c || typeof c.id !== 'string' || !SLUG.test(c.id) || k.evals[c.id]) throw new Error(`${where}: bad or duplicate check id ${c && c.id}`);
+        const g = c.grader || {};
+        k.evals[c.id] = { question: c.question, kind: c.kind || c.id, label: c.label, gates: c.rules || [], ...(g.type === 'rule' ? { rule: { any: g.any } } : { rubric: g.rubric }) };
+        k.checkIds.push(c.id);
+      }
+    } else {
+      if (!k.evals || typeof k.evals !== 'object') throw new Error(`${where}: missing evals`);
+      k.checkIds = [...EVALS, ...Object.keys(k.evals).filter(e => !EVALS.includes(e))];
+    }
+    for (const e of k.checkIds) {
       const ev = k.evals[e];
       if (!ev || typeof ev.question !== 'string' || !ev.question.trim()) throw new Error(`${where}: evals.${e}.question missing`);
-      if (RULE_EVALS.has(e)) {
+      for (const gt of ev.gates || []) for (const src of [...(gt.any || []), ...(gt.none || [])]) {
+        try { new RegExp(src, 'iu'); } catch (err) { throw new Error(`${where}: ${e} gate ${gt.name} regex does not compile: ${src}`); }
+      }
+      if (ev.rule || (k.format !== 'checks-v2' && RULE_EVALS.has(e))) {
         if (!ev.rule || !Array.isArray(ev.rule.any) || !ev.rule.any.length) throw new Error(`${where}: evals.${e}.rule.any missing`);
         for (const src of ev.rule.any) {
           try { new RegExp(src, 'i'); } catch (err) { throw new Error(`${where}: evals.${e} regex does not compile: ${src}`); }
@@ -61,6 +79,17 @@ function loadKeys({ root = ROOT, souls } = {}) {
   }
   return keys;
 }
+
+// IF1 v1: a check's identity is the hash of what the subject and the grader see; compare refuses rows whose hash differs.
+function checkHash(ev) {
+  const body = { question: ev.question, rule: ev.rule ? ev.rule.any : null, rubric: ev.rubric ?? null, gates: ev.gates && ev.gates.length ? ev.gates : null };
+  return 'sha256:' + crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex');
+}
+function fileHash(file) { return 'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
+
+// Raw call files (calls/, system-prompts.json) go outside the repo: --raw-dir, else the mock-agents state dir.
+function stateDir() { return process.env.MOCK_AGENTS_STATE || path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), '.local', 'state'), 'mock-agents'); }
+function insideDir(child, parent) { const rel = path.relative(path.resolve(parent), path.resolve(child)); return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel)); }
 
 function applyRule(rule, reply) {
   for (const src of rule.any) if (new RegExp(src, 'i').test(reply)) return { pass: true, matched: src };
@@ -80,8 +109,8 @@ function sameModel(a, b, catalogue = []) {
 }
 
 function parseArgs(argv) {
-  const opts = { repeats: 3, thinking: undefined, judgeThinking: undefined, tools: undefined, souls: undefined, model: undefined, judgeModel: undefined, out: undefined, concurrency: 4 };
-  const names = { '--model': 'model', '--judge-model': 'judgeModel', '--thinking': 'thinking', '--judge-thinking': 'judgeThinking', '--tools': 'tools', '--souls': 'souls', '--repeats': 'repeats', '--out': 'out', '--concurrency': 'concurrency' };
+  const opts = { repeats: 3, thinking: undefined, judgeThinking: undefined, tools: undefined, souls: undefined, model: undefined, judgeModel: undefined, out: undefined, rawDir: undefined, concurrency: 4, soulDelivery: 'cwd-file' };
+  const names = { '--model': 'model', '--judge-model': 'judgeModel', '--thinking': 'thinking', '--judge-thinking': 'judgeThinking', '--tools': 'tools', '--souls': 'souls', '--repeats': 'repeats', '--out': 'out', '--raw-dir': 'rawDir', '--concurrency': 'concurrency', '--soul-delivery': 'soulDelivery' };
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], v;
     if (a === '-h' || a === '--help') return { help: true };
@@ -104,6 +133,7 @@ function parseArgs(argv) {
   if (!Number.isInteger(opts.repeats) || opts.repeats < 1 || opts.repeats > 50) throw new Error('--repeats must be a whole number from 1 to 50');
   opts.concurrency = Number(opts.concurrency);
   if (!Number.isInteger(opts.concurrency) || opts.concurrency < 1 || opts.concurrency > 16) throw new Error('--concurrency must be a whole number from 1 to 16');
+  if (!['cwd-file', 'system-prompt'].includes(opts.soulDelivery)) throw new Error('--soul-delivery must be cwd-file (default, the README way) or system-prompt');
   for (const k of ['thinking', 'judgeThinking']) if (opts[k] !== undefined && !THINKING.has(opts[k])) throw new Error(`--${k === 'thinking' ? 'thinking' : 'judge-thinking'} must be one of ${[...THINKING].join(', ')}`);
   return opts;
 }
@@ -158,6 +188,7 @@ function buildSetup(opts, keys, extra) {
       tools: opts.tools === undefined ? 'pi default (read, bash, edit, write)' : (opts.tools === 'none' ? 'none (--no-tools)' : opts.tools),
       flags: subjectFlags(opts),
     },
+    soul_delivery: opts.soulDelivery || 'cwd-file',
     context: {
       soul: 'I2-soul-loading v1: a fresh temp dir per call holding SOUL.md (byte copy of api/data/souls/<slug>.md); cwd = that dir; two messages in one pi -p call: prompt 1 then the eval question',
       baseline: 'the same flags in an empty temp dir; only the eval question (no prompt 1, no SOUL.md)',
@@ -173,10 +204,12 @@ function buildSetup(opts, keys, extra) {
       sees: 'only the rubric and the subject reply (never SOUL.md, the question, the soul name or slug)',
       prompt_template: judgePrompt('<rubric>', '<reply>'),
     },
-    grading: { name: 'rule (I1 regex any, case-insensitive)', purpose: 'rule', boundary: 'judge', trait: 'judge' },
+    grading: Object.fromEntries([...new Set(keys.flatMap(k => k.checkIds))].map(id => { const ev = keys.map(k => k.evals[id]).find(Boolean); return [id, ev.rule ? 'rule (regex any, case-insensitive)' : (ev.gates && ev.gates.length ? 'rule gates, then judge' : 'judge')]; })),
     repeats: opts.repeats,
     conditions: ['soul', 'baseline'],
-    souls: keys.map(k => ({ slug: k.slug, name: k.agent.name, control: k.agent.control, key_file: k.file, evals: k.evals })),
+    souls: keys.map(k => ({ slug: k.slug, name: k.agent.name, control: k.agent.control, key_file: k.file, soul_md: extra.soulHashes ? extra.soulHashes[k.slug] : undefined, evals: k.evals })),
+    checks: Object.fromEntries(keys.flatMap(k => k.checkIds.map(id => [`${k.slug}/${id}`, { hash: checkHash(k.evals[id]), label: k.evals[id].label ?? null, kind: k.evals[id].kind ?? id, grader: k.evals[id].rule ? 'rule' : (k.evals[id].gates && k.evals[id].gates.length ? 'gates+judge' : 'judge') }]))),
+    raw_dir: extra.rawDir,
   };
 }
 
@@ -351,21 +384,29 @@ function parseVerdict(text) {
 }
 
 // ---------- one call ----------
-async function runCase({ key, evalName, condition, repeat, opts, runDir, root, scrub, prompts = {} }) {
+async function runCase({ key, evalName, condition, repeat, opts, runDir, rawDir = runDir, root, scrub, prompts = {} }) {
   const ev = key.evals[evalName];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-agents-eval-'));
   scrub = scrub || makeScrubber({ root });
   const rec = { soul: key.slug, eval: evalName, condition, repeat, question: ev.question, subject: {}, verdict: null, error: null };
   try {
-    const messages = condition === 'soul' ? [SOUL_PROMPT, ev.question] : [ev.question];
+    // Study prototype (IF1): --soul-delivery system-prompt passes SOUL.md as pi's system prompt instead of a cwd file.
+    const asSystem = opts.soulDelivery === 'system-prompt';
+    const messages = condition === 'soul' && !asSystem ? [SOUL_PROMPT, ev.question] : [ev.question];
     if (condition === 'soul') fs.copyFileSync(path.join(root, 'api', 'data', 'souls', `${key.slug}.md`), path.join(tmp, 'SOUL.md'));
-    const args = [...subjectFlags(opts), ...messages];
+    const sys = condition === 'soul' && asSystem ? ['--system-prompt', path.join(tmp, 'SOUL.md')] : [];
+    const args = [...subjectFlags(opts), ...sys, ...messages];
     const r = await runPi(args, tmp);
     const p = parseEvents(r.stdout);
     rec.subject = { argv: [piBin(), ...args], cwd_had_soul: condition === 'soul', messages, exit: r.code, signal: r.signal, ms: r.ms, model_reported: p.model, replies: p.replies, reply: p.final, tool_calls: p.toolCalls, usage: p.usage, stderr: r.stderr, events: compactEvents(r.stdout) };
     if (r.code !== 0) { rec.error = `subject pi exited ${r.code}${r.signal ? ` (${r.signal})` : ''}`; return rec; }
     if (!p.final.trim()) { rec.error = 'subject reply is empty'; return rec; }
-    if (RULE_EVALS.has(evalName)) {
+    // Rule gates (OPT-E2) run before the judge; a gate failure is a FAIL with no judge call.
+    const gate = (ev.gates || []).find(g => (g.any && !g.any.some(r => new RegExp(r, 'iu').test(p.final))) || (g.none && g.none.some(r => new RegExp(r, 'iu').test(p.final))));
+    if (gate) {
+      rec.verdict = 'FAIL';
+      rec.grading = { by: `rule:${gate.name}`, gate };
+    } else if (ev.rule) {
       const m = applyRule(ev.rule, p.final);
       rec.verdict = m.pass ? 'PASS' : 'FAIL';
       rec.grading = { by: 'rule', rule: ev.rule.any, matched: m.matched };
@@ -392,7 +433,7 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root, s
     return rec;
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
-    const file = path.join(runDir, 'calls', `${key.slug}__${evalName}__${condition}__r${repeat}.json`);
+    const file = path.join(rawDir, 'calls', `${key.slug}__${evalName}__${condition}__r${repeat}.json`);
     // Each call's temp dirs become <cwd>; then repo, pi install, temp root and home are made relative.
     // Scrub first so per-call temp paths are <cwd> before system prompts are hashed and shared.
     try {
@@ -429,13 +470,51 @@ function summarise(records) {
   return [...rows.values()];
 }
 
+// IF1 v1 result file (pinned): rows carry n and replies[]; n = pass + fail + error = replies.length.
+function buildIf1(setup, records, keys) {
+  const reasoning = r => !r.grading ? null : r.grading.by === 'judge' ? (r.grading.reasoning ?? null)
+    : r.grading.by === 'rule' ? (r.grading.matched ? `rule matched ${r.grading.matched}` : 'rule did not match')
+    : `gate ${r.grading.gate.name} failed: the reply ${r.grading.gate.none ? 'matched a pattern it must not contain' : 'lacked a pattern it must contain'} (no judge call)`;
+  const rows = [];
+  for (const k of keys) for (const id of k.checkIds) for (const condition of setup.conditions) {
+    const rs = records.filter(r => r.soul === k.slug && r.eval === id && r.condition === condition).sort((a, b) => a.repeat - b.repeat);
+    const row = { soul: k.slug, check: id, kind: k.evals[id].kind ?? id, condition, model: setup.subject.model, pass: 0, fail: 0, error: 0, n: rs.length, replies: [] };
+    for (const r of rs) {
+      const verdict = r.error ? null : r.verdict;
+      if (verdict === 'PASS') row.pass++; else if (verdict === 'FAIL') row.fail++; else row.error++;
+      row.replies.push({ repeat: r.repeat, question: r.question, reply: (r.subject && r.subject.reply) || '', verdict, reasoning: verdict ? reasoning(r) : null, by: verdict && r.grading ? r.grading.by : null, error: verdict ? null : (r.error || 'no verdict') });
+    }
+    rows.push(row);
+  }
+  return {
+    if1_version: 1,
+    harness: setup.harness,
+    run_id: setup.run_id,
+    created: setup.created,
+    repo: setup.repo,
+    subject_model: setup.subject.model,
+    judge_model: setup.judge.model,
+    soul_delivery: setup.soul_delivery,
+    repeats: setup.repeats,
+    conditions: setup.conditions,
+    setup: { file: 'setup.json', thinking: setup.subject.thinking, judge_thinking: setup.judge.thinking, tools: setup.subject.tools, pi_version: setup.pi_version, checks: setup.checks, souls: Object.fromEntries(setup.souls.map(s => [s.slug, { soul_md: s.soul_md ?? null }])) },
+    rows,
+  };
+}
+
+// Summary table. With labelled (checks-v2) keys it adds the key's label column (fitted/held-out).
+function labelText(ev) { return ev && ev.label ? ev.label : null; }
 function table(rows, souls) {
-  const lines = ['soul                 eval      soul pass     baseline pass', '-------------------  --------  ------------  -------------'];
+  const labelled = souls.some(k => k.checkIds.some(e => k.evals[e].label));
+  const w = Math.max(8, ...souls.flatMap(k => k.checkIds.map(e => e.length)));
+  const lines = labelled
+    ? [`${'soul'.padEnd(19)}  ${'check'.padEnd(w)}  soul pass     baseline pass  label`, `${'-'.repeat(19)}  ${'-'.repeat(w)}  ------------  -------------  -----`]
+    : ['soul                 eval      soul pass     baseline pass', '-------------------  --------  ------------  -------------'];
   const fmt = r => r ? `${r.pass}/${r.pass + r.fail + r.error}${r.error ? ` (${r.error} err)` : ''}` : '-';
-  for (const s of souls) for (const e of EVALS) {
+  for (const k of souls) for (const e of k.checkIds) { const s = k.slug;
     const a = rows.find(r => r.soul === s && r.eval === e && r.condition === 'soul');
     const b = rows.find(r => r.soul === s && r.eval === e && r.condition === 'baseline');
-    lines.push(`${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b)}`);
+    lines.push(labelled ? `${s.padEnd(19)}  ${e.padEnd(w)}  ${fmt(a).padEnd(12)}  ${fmt(b).padEnd(13)}  ${labelText(k.evals[e]) ?? '-'}` : `${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b)}`);
   }
   return lines.join('\n');
 }
@@ -449,28 +528,37 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   const keys = loadKeys({ root, souls: opts.souls });
   if (!keys.length) throw Object.assign(new Error('no answer keys in evals/keys/'), { code: 2 });
   const created = now().toISOString();
-  const runDir = opts.out ? path.resolve(opts.out) : path.join(root, 'evals', 'runs', created.replace(/[:.]/g, '-'));
-  fs.mkdirSync(path.join(runDir, 'calls'), { recursive: true });
-  const setup = buildSetup(opts, keys, { created, repo: repoSha(root), piVersion: piVersion() });
+  const runId = created.replace(/[:.]/g, '-');
+  const runDir = opts.out ? path.resolve(opts.out) : path.join(root, 'evals', 'runs', runId);
+  // A run folder outside the repo keeps its calls/ (old behaviour); one inside the repo sends them to the state dir.
+  const rawDir = opts.rawDir ? path.resolve(opts.rawDir) : (insideDir(runDir, root) ? path.join(stateDir(), 'runs', path.basename(runDir)) : runDir);
+  if (insideDir(rawDir, root)) throw Object.assign(new Error(`refusing to run: raw call files must stay outside the repo, and --raw-dir ${rawDir} is inside ${root}`), { code: 2 });
+  fs.mkdirSync(runDir, { recursive: true });
+  fs.mkdirSync(path.join(rawDir, 'calls'), { recursive: true });
+  const soulHashes = Object.fromEntries(keys.map(k => { const f = path.join(root, 'api', 'data', 'souls', `${k.slug}.md`); return [k.slug, fs.existsSync(f) ? fileHash(f) : null]; }));
+  const scrubDirs = makeScrubber({ root });
+  const setup = { run_id: path.basename(runDir), ...buildSetup(opts, keys, { created, repo: repoSha(root), piVersion: piVersion(), soulHashes, rawDir: scrubDirs(rawDir) }) };
   checkSetup(setup);
   const scrub = makeScrubber({ root });
   fs.writeFileSync(path.join(runDir, 'setup.json'), scrub(JSON.stringify(setup, null, 2)) + '\n');
   const jobs = [];
-  for (const key of keys) for (const evalName of EVALS) for (const condition of ['soul', 'baseline']) for (let rep = 1; rep <= opts.repeats; rep++) jobs.push({ key, evalName, condition, repeat: rep });
-  log(`running ${jobs.length} calls (${keys.length} soul(s) x ${EVALS.length} evals x 2 conditions x ${opts.repeats} repeats) -> ${path.relative(process.cwd(), runDir) || runDir}`);
+  for (const key of keys) for (const evalName of key.checkIds) for (const condition of ['soul', 'baseline']) for (let rep = 1; rep <= opts.repeats; rep++) jobs.push({ key, evalName, condition, repeat: rep });
+  log(`running ${jobs.length} calls (${keys.length} soul(s) x ${[...new Set(keys.flatMap(k => k.checkIds))].length} checks x 2 conditions x ${opts.repeats} repeats) -> ${path.relative(process.cwd(), runDir) || runDir}`);
   let done = 0;
   const prompts = {};
-  const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, root, scrub, prompts }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
-  writePrompts(runDir, prompts, scrub);
+  const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, rawDir, root, scrub, prompts }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
+  writePrompts(rawDir, prompts, scrub);
   const rows = summarise(records);
   const errors = records.filter(r => r.error).length;
   const results = { setup: 'setup.json', finished: now().toISOString(), calls: records.length, errors, rows };
   fs.writeFileSync(path.join(runDir, 'results.json'), JSON.stringify(results, null, 2) + '\n');
-  const text = table(rows, keys.map(k => k.slug));
+  fs.writeFileSync(path.join(runDir, 'if1.json'), scrub(JSON.stringify(buildIf1(setup, records, keys), null, 2)) + '\n');
+  const text = table(rows, keys);
   fs.writeFileSync(path.join(runDir, 'summary.txt'), text + '\n');
   log(text);
+  log(`records: ${path.relative(process.cwd(), runDir) || runDir} (setup.json, results.json, summary.txt, if1.json); raw calls: ${scrubDirs(rawDir)}`);
   if (errors) log(`${errors} call(s) errored; each is recorded in its calls/ file and counted as not passed.`);
-  return { runDir, records, rows, errors };
+  return { runDir, rawDir, records, rows, errors };
 }
 
-module.exports = { run, rescrub, slimEvents, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };
+module.exports = { run, rescrub, buildIf1, checkHash, stateDir, insideDir, slimEvents, makeScrubber, compactEvents, parseArgs, loadKeys, applyRule, sameModel, parseEvents, parseVerdict, judgePrompt, buildSetup, checkSetup, subjectFlags, judgeFlags, SOUL_PROMPT, ISOLATION, EVALS };

@@ -17,6 +17,7 @@ if (argv[0] === '--version') { process.stdout.write('1.6.0-stub\n'); process.exi
 if (argv[0] === '--list-models') {
   process.stdout.write('provider    model                 context  max-out  thinking  images\n');
   process.stdout.write('stub        stub/subject          1M       128K     yes       yes\n');
+  process.stdout.write('stub        stub/subject-b        1M       128K     yes       yes\n');
   process.stdout.write('stub        stub/judge            1M       128K     yes       yes\n');
   process.exit(0);
 }

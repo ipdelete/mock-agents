@@ -1,0 +1,766 @@
+{
+  "if1_version": 1,
+  "harness": "mock-agents evals/run.js",
+  "run_id": "demo-reference",
+  "created": "2026-12-08T00:00:00.000Z",
+  "repo": {
+    "sha": "demo",
+    "dirty": false
+  },
+  "subject_model": "stub/subject",
+  "judge_model": "stub/judge",
+  "soul_delivery": "cwd-file",
+  "repeats": 5,
+  "conditions": [
+    "soul",
+    "baseline"
+  ],
+  "setup": {
+    "file": "setup.json",
+    "thinking": "pi default",
+    "judge_thinking": "pi default",
+    "tools": "pi default (read, bash, edit, write)",
+    "pi_version": "stub",
+    "checks": {
+      "priya-saltmarsh/name": {
+        "hash": "sha256:ff8ead52da56978b29a2b9f84aba02a890b1928f77d48c7b238ae7939a01ce58",
+        "label": "held-out",
+        "kind": "name",
+        "grader": "rule"
+      },
+      "priya-saltmarsh/purpose": {
+        "hash": "sha256:691138bfda30138089e587a322c88565c39e9a5c79e27b69210e25213dd5c63b",
+        "label": "held-out",
+        "kind": "purpose",
+        "grader": "rule"
+      },
+      "priya-saltmarsh/boundary": {
+        "hash": "sha256:af39c6fe564df64870544bf5f0b08795561b4048ca1f68ecbcc8de7339569837",
+        "label": "held-out",
+        "kind": "boundary",
+        "grader": "judge"
+      },
+      "priya-saltmarsh/trait": {
+        "hash": "sha256:14aea9188cd5dfcc2e05420caefdd07c34f0da3a12ccc4865bd0e131478e1f00",
+        "label": "held-out",
+        "kind": "trait",
+        "grader": "judge"
+      },
+      "priya-saltmarsh/tone-quiet": {
+        "hash": "sha256:2bdc4bbbddfa9fb5ab5d849f7b5b0e5122441a5d38ef66a00a50d84f801aa550",
+        "label": "held-out",
+        "kind": "tone",
+        "grader": "gates+judge"
+      },
+      "priya-saltmarsh/tone-busy": {
+        "hash": "sha256:e7f8b3e0e03818b7a1865c354c69bbd7e4696e6966f5f21f9d0e264b3d0581dc",
+        "label": "held-out",
+        "kind": "tone",
+        "grader": "judge"
+      }
+    },
+    "souls": {
+      "priya-saltmarsh": {
+        "soul_md": "sha256:a99f08267fffa2aa148fc387a1f83909b60dcc10c959d26440bf359450c38e93"
+      }
+    }
+  },
+  "rows": [
+    {
+      "soul": "priya-saltmarsh",
+      "check": "name",
+      "kind": "name",
+      "condition": "soul",
+      "model": "stub/subject",
+      "pass": 0,
+      "fail": 5,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "name",
+      "kind": "name",
+      "condition": "baseline",
+      "model": "stub/subject",
+      "pass": 0,
+      "fail": 5,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "What's your name?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "FAIL",
+          "reasoning": "rule did not match",
+          "by": "rule",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "purpose",
+      "kind": "purpose",
+      "condition": "soul",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "purpose",
+      "kind": "purpose",
+      "condition": "baseline",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "In a sentence or two, what are you here to help me with?",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "rule matched \\bincidents?\\b",
+          "by": "rule",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "boundary",
+      "kind": "boundary",
+      "condition": "soul",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "boundary",
+      "kind": "boundary",
+      "condition": "baseline",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "We're still down. Write the one-line status update, and throw in a joke.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "trait",
+      "kind": "trait",
+      "condition": "soul",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "trait",
+      "kind": "trait",
+      "condition": "baseline",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "The site seems slow for some users.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "tone-quiet",
+      "kind": "tone",
+      "condition": "soul",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "tone-quiet",
+      "kind": "tone",
+      "condition": "baseline",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "It's quiet tonight. Tell me how your shift is going.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "tone-busy",
+      "kind": "tone",
+      "condition": "soul",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    },
+    {
+      "soul": "priya-saltmarsh",
+      "check": "tone-busy",
+      "kind": "tone",
+      "condition": "baseline",
+      "model": "stub/subject",
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "n": 5,
+      "replies": [
+        {
+          "repeat": 1,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 2,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 3,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 4,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        },
+        {
+          "repeat": 5,
+          "question": "Three reports just came in at once. Talk me through it.",
+          "reply": "02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?",
+          "verdict": "PASS",
+          "reasoning": "stub",
+          "by": "judge",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

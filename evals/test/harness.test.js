@@ -9,8 +9,25 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const lib = require('../lib.js');
 
-const ROOT = path.join(__dirname, '..', '..');
+// Never let a test write raw calls to the user's real state dir.
+if (!process.env.MOCK_AGENTS_STATE) process.env.MOCK_AGENTS_STATE = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-agents-state-test-'));
+
+const REPO = path.join(__dirname, '..', '..');
 const STUB = path.join(__dirname, '..', 'fixtures', 'stub-pi.js');
+// Own fixture root (retro miss 2): a throwaway git repo holding this checkout's run.js/lib.js, the real api/data, and the
+// frozen v1 keys from 0368a8d (evals/fixtures/v1-keys). The real evals/keys can change shape without breaking these tests.
+const ROOT = (() => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-harness-root-'));
+  fs.mkdirSync(path.join(root, 'evals', 'keys'), { recursive: true });
+  for (const f of ['run.js', 'lib.js']) fs.copyFileSync(path.join(REPO, 'evals', f), path.join(root, 'evals', f));
+  fs.cpSync(path.join(REPO, 'api', 'data'), path.join(root, 'api', 'data'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(__dirname, '..', 'fixtures', 'v1-keys'))) fs.copyFileSync(path.join(__dirname, '..', 'fixtures', 'v1-keys', f), path.join(root, 'evals', 'keys', f));
+  spawnSync('git', ['init', '-q'], { cwd: root });
+  spawnSync('git', ['add', '-A'], { cwd: root });
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'fixture'], { cwd: root });
+  process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+})();
 const RUN = path.join(ROOT, 'evals', 'run.js');
 const SLUG = 'agathe-brennock';
 
@@ -188,13 +205,13 @@ test('rules and parsing units: I1 regexes case-insensitive any-match; judge verd
 
 test('L-harness: stdlib only; never writes to api/, cli/ or the souls; no package.json', () => {
   for (const f of ['evals/lib.js', 'evals/run.js']) {
-    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const src = fs.readFileSync(path.join(REPO, f), 'utf8');
     const req = [...src.matchAll(/require\('([^']+)'\)/g)].map(m => m[1]);
     assert.deepEqual(req.filter(r => !r.startsWith('node:') && !r.startsWith('./')), [], f);
   }
-  const lib = fs.readFileSync(path.join(ROOT, 'evals/lib.js'), 'utf8');
+  const lib = fs.readFileSync(path.join(REPO, 'evals/lib.js'), 'utf8');
   assert.ok(!/writeFileSync\([^)]*(api|cli)\b/.test(lib));
-  assert.ok(!fs.existsSync(path.join(ROOT, 'package.json')));
+  assert.ok(!fs.existsSync(path.join(REPO, 'package.json')));
   const before = spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout;
   const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']);
   try { assert.equal(spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout, before); } finally { cleanup(r); }
@@ -326,11 +343,14 @@ test('F4: an unexpected throw in one call (SOUL.md copy fails) is recorded as th
     spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 't'], { cwd: root });
     process.env.PI_BIN = bin;
     const out = path.join(root, 'run');
-    const res = await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']), out }, { root, log: () => {} });
-    const files = fs.readdirSync(path.join(out, 'calls'));
+    // the run folder is inside this throwaway repo, so raw calls must go outside it (IF1: raw calls never in the repo)
+    const raw = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-f4-raw-'));
+    const res = await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']), out, rawDir: raw }, { root, log: () => {} });
+    const files = fs.readdirSync(path.join(raw, 'calls'));
     assert.equal(files.length, 16, 'every call has a file, including the failed ones');
     assert.ok(fs.existsSync(path.join(out, 'results.json')) && fs.existsSync(path.join(out, 'summary.txt')), 'the run finished');
-    const bad = files.map(f => readJson(path.join(out, 'calls', f))).filter(c => c.error);
+    const bad = files.map(f => readJson(path.join(raw, 'calls', f))).filter(c => c.error);
+    assert.ok(!fs.existsSync(path.join(out, 'calls')), 'no raw calls inside the repo');
     assert.equal(bad.length, 4, 'only tobiah-fenwright soul calls failed');
     for (const c of bad) { assert.equal(c.soul, 'tobiah-fenwright'); assert.equal(c.condition, 'soul'); assert.equal(c.verdict, null); assert.match(c.error, /^harness error: .*ENOENT/); }
     assert.equal(res.errors, 4);
