@@ -80,8 +80,8 @@ function sameModel(a, b, catalogue = []) {
 }
 
 function parseArgs(argv) {
-  const opts = { repeats: 3, thinking: undefined, judgeThinking: undefined, tools: undefined, souls: undefined, model: undefined, judgeModel: undefined, out: undefined, concurrency: 4 };
-  const names = { '--model': 'model', '--judge-model': 'judgeModel', '--thinking': 'thinking', '--judge-thinking': 'judgeThinking', '--tools': 'tools', '--souls': 'souls', '--repeats': 'repeats', '--out': 'out', '--concurrency': 'concurrency' };
+  const opts = { repeats: 3, thinking: undefined, judgeThinking: undefined, tools: undefined, souls: undefined, model: undefined, judgeModel: undefined, out: undefined, concurrency: 4, soulDelivery: 'cwd-file' };
+  const names = { '--model': 'model', '--judge-model': 'judgeModel', '--thinking': 'thinking', '--judge-thinking': 'judgeThinking', '--tools': 'tools', '--souls': 'souls', '--repeats': 'repeats', '--out': 'out', '--concurrency': 'concurrency', '--soul-delivery': 'soulDelivery' };
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], v;
     if (a === '-h' || a === '--help') return { help: true };
@@ -158,6 +158,7 @@ function buildSetup(opts, keys, extra) {
       tools: opts.tools === undefined ? 'pi default (read, bash, edit, write)' : (opts.tools === 'none' ? 'none (--no-tools)' : opts.tools),
       flags: subjectFlags(opts),
     },
+    soul_delivery: opts.soulDelivery || 'cwd-file',
     context: {
       soul: 'I2-soul-loading v1: a fresh temp dir per call holding SOUL.md (byte copy of api/data/souls/<slug>.md); cwd = that dir; two messages in one pi -p call: prompt 1 then the eval question',
       baseline: 'the same flags in an empty temp dir; only the eval question (no prompt 1, no SOUL.md)',
@@ -357,9 +358,12 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root, s
   scrub = scrub || makeScrubber({ root });
   const rec = { soul: key.slug, eval: evalName, condition, repeat, question: ev.question, subject: {}, verdict: null, error: null };
   try {
-    const messages = condition === 'soul' ? [SOUL_PROMPT, ev.question] : [ev.question];
+    // Study prototype (IF1): --soul-delivery system-prompt passes SOUL.md as pi's system prompt instead of a cwd file.
+    const asSystem = opts.soulDelivery === 'system-prompt';
+    const messages = condition === 'soul' && !asSystem ? [SOUL_PROMPT, ev.question] : [ev.question];
     if (condition === 'soul') fs.copyFileSync(path.join(root, 'api', 'data', 'souls', `${key.slug}.md`), path.join(tmp, 'SOUL.md'));
-    const args = [...subjectFlags(opts), ...messages];
+    const sys = condition === 'soul' && asSystem ? ['--system-prompt', path.join(tmp, 'SOUL.md')] : [];
+    const args = [...subjectFlags(opts), ...sys, ...messages];
     const r = await runPi(args, tmp);
     const p = parseEvents(r.stdout);
     rec.subject = { argv: [piBin(), ...args], cwd_had_soul: condition === 'soul', messages, exit: r.code, signal: r.signal, ms: r.ms, model_reported: p.model, replies: p.replies, reply: p.final, tool_calls: p.toolCalls, usage: p.usage, stderr: r.stderr, events: compactEvents(r.stdout) };
