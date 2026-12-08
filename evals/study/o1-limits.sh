@@ -32,6 +32,8 @@ if [ -n "$E2REF" ]; then
   SR="$OUT/v2root"; mkdir -p "$SR/evals/keys" "$SR/api/data"
   cp "$ROOT/evals/run.js" "$ROOT/evals/lib.js" "$SR/evals/"; cp -R "$ROOT/api/data/souls" "$SR/api/data/"; cp "$ROOT/api/data/agents.json" "$SR/api/data/"
   git -C "$ROOT" show "$E2REF:evals/study/e2/fixture-root/evals/keys/priya-saltmarsh.json" > "$SR/evals/keys/priya-saltmarsh.json"
+  # run.js records the repo SHA in setup.json and refuses without one: make the scratch root a throwaway repo
+  git -C "$SR" init -q && git -C "$SR" add -A && git -C "$SR" -c user.name=study -c user.email=study@localhost commit -qm fixture
   # the stub answers with an emoji for tone-quiet only, so the no-emoji gate must FAIL it with no judge call
   PI_BIN="$BIN/pi" STUB_LOG="$OUT/v2.log" STUB_SUBJECT_EMOJI_ON='quiet tonight' node "$SR/evals/run.js" --model stub/subject-a --judge-model stub/judge --repeats 1 --soul-delivery system-prompt --out "$OUT/v2" >/dev/null 2>&1 || true
   node evals/study/runjs-to-if1.js "$OUT/v2" >/dev/null
@@ -49,6 +51,9 @@ echo "== IF1 v1 rows: n counts errored calls; the evals area's tests read our fi
 PI_BIN="$BIN/pi" STUB_FAIL_JUDGE=1 node evals/run.js --model stub/subject-a --judge-model stub/judge --souls agathe-brennock --repeats 2 --soul-delivery system-prompt --out "$OUT/stub-err" >/dev/null 2>&1 || true
 node evals/study/runjs-to-if1.js "$OUT/stub-err" >/dev/null
 OUT="$OUT" sh "$ROOT/evals/study/if1-cross.sh" "$OUT/stub-a/if1.json" "$OUT/stub-err/if1.json"
+if [ -d "$OUT/evals-e2" ] && [ -f "$OUT/v2/if1.json" ]; then
+  echo "evals e2 over our checks-v2 run: $(cd "$OUT/evals-e2" && IF1_RESULTS="$OUT/v2/if1.json" node --test evals/study/e2/limits.test.js 2>&1 | grep -E '^# (pass|fail)' | tr '\n' ' ')"
+fi
 
 if [ "${REAL:-0}" = 1 ]; then
   echo "== REAL: 1 soul x 1 repeat on github/gpt-6.2-sol, judge github/claude-sonnet-5.5, soul as system prompt"
