@@ -67,7 +67,7 @@
           ]
         }
       ],
-      "label": "held-out"
+      "label": "fitted"
     },
     {
       "id": "tone-explain",
@@ -85,7 +85,7 @@
           ]
         }
       ],
-      "label": "held-out"
+      "label": "fitted"
     }
   ]
 }
