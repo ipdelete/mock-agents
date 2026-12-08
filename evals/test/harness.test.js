@@ -12,8 +12,22 @@ const lib = require('../lib.js');
 // Never let a test write raw calls to the user's real state dir.
 if (!process.env.MOCK_AGENTS_STATE) process.env.MOCK_AGENTS_STATE = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-agents-state-test-'));
 
-const ROOT = path.join(__dirname, '..', '..');
+const REPO = path.join(__dirname, '..', '..');
 const STUB = path.join(__dirname, '..', 'fixtures', 'stub-pi.js');
+// Own fixture root (retro miss 2): a throwaway git repo holding this checkout's run.js/lib.js, the real api/data, and the
+// frozen v1 keys from 0368a8d (evals/fixtures/v1-keys). The real evals/keys can change shape without breaking these tests.
+const ROOT = (() => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-harness-root-'));
+  fs.mkdirSync(path.join(root, 'evals', 'keys'), { recursive: true });
+  for (const f of ['run.js', 'lib.js']) fs.copyFileSync(path.join(REPO, 'evals', f), path.join(root, 'evals', f));
+  fs.cpSync(path.join(REPO, 'api', 'data'), path.join(root, 'api', 'data'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(__dirname, '..', 'fixtures', 'v1-keys'))) fs.copyFileSync(path.join(__dirname, '..', 'fixtures', 'v1-keys', f), path.join(root, 'evals', 'keys', f));
+  spawnSync('git', ['init', '-q'], { cwd: root });
+  spawnSync('git', ['add', '-A'], { cwd: root });
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'fixture'], { cwd: root });
+  process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+})();
 const RUN = path.join(ROOT, 'evals', 'run.js');
 const SLUG = 'agathe-brennock';
 
@@ -191,13 +205,13 @@ test('rules and parsing units: I1 regexes case-insensitive any-match; judge verd
 
 test('L-harness: stdlib only; never writes to api/, cli/ or the souls; no package.json', () => {
   for (const f of ['evals/lib.js', 'evals/run.js']) {
-    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const src = fs.readFileSync(path.join(REPO, f), 'utf8');
     const req = [...src.matchAll(/require\('([^']+)'\)/g)].map(m => m[1]);
     assert.deepEqual(req.filter(r => !r.startsWith('node:') && !r.startsWith('./')), [], f);
   }
-  const lib = fs.readFileSync(path.join(ROOT, 'evals/lib.js'), 'utf8');
+  const lib = fs.readFileSync(path.join(REPO, 'evals/lib.js'), 'utf8');
   assert.ok(!/writeFileSync\([^)]*(api|cli)\b/.test(lib));
-  assert.ok(!fs.existsSync(path.join(ROOT, 'package.json')));
+  assert.ok(!fs.existsSync(path.join(REPO, 'package.json')));
   const before = spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout;
   const r = runCli(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']);
   try { assert.equal(spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'api', 'cli'], { encoding: 'utf8' }).stdout, before); } finally { cleanup(r); }
