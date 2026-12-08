@@ -27,7 +27,7 @@ if PI_BIN="$BIN/pi" node evals/run.js --model stub/subject-a --judge-model stub/
 
 $C check "$OUT/stub-a/if1.json" >/dev/null
 echo "== checks as data (OPT-E2 checks-v2 key, 6 check ids incl. tone-quiet/tone-busy, a no-emoji gate) in a scratch root; real keys untouched"
-E2REF=$(git -C "$ROOT" rev-parse -q --verify refs/heads/3x/mock-agents-regress/evals-opt-e2 2>/dev/null || true)
+E2REF=$(git -C "$ROOT" rev-parse -q --verify refs/heads/3x/mock-agents-regress/evals-opt-e2 2>/dev/null || git -C "$ROOT" rev-parse -q --verify refs/remotes/origin/3x/mock-agents-regress/evals-opt-e2 2>/dev/null || true)
 if [ -n "$E2REF" ]; then
   SR="$OUT/v2root"; mkdir -p "$SR/evals/keys" "$SR/api/data"
   cp "$ROOT/evals/run.js" "$ROOT/evals/lib.js" "$SR/evals/"; cp -R "$ROOT/api/data/souls" "$SR/api/data/"; cp "$ROOT/api/data/agents.json" "$SR/api/data/"
