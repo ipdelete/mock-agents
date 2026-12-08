@@ -56,8 +56,11 @@ test('control: the real 0368a8d keys convert to E2 with the four old checks unch
 });
 
 test('result rows: per soul x check-id x condition x model, with replies and grader for the side-by-side report', () => {
-  const input = process.env.IF1_RESULTS ? JSON.parse(fs.readFileSync(process.env.IF1_RESULTS, 'utf8')) : rows([
+  const input = process.env.IF1_RESULTS ? require('../if1-read.js').readIF1(JSON.parse(fs.readFileSync(process.env.IF1_RESULTS, 'utf8'))) : rows([
     { soul: 'priya-saltmarsh', check: 'tone-quiet', kind: 'tone', condition: 'soul', model: 'A', repeat: 1, reply: 'Quiet. Copy.', verdict: 'PASS', by: 'judge' },
   ]);
-  for (const r of input) for (const k of ['soul', 'check', 'condition', 'model', 'pass', 'n', 'replies']) assert.ok(k in r, k);
+  for (const r of input) {
+    for (const k of ['soul', 'check', 'condition', 'model', 'pass', 'n', 'replies']) assert.ok(k in r, k);
+    assert.equal(r.replies.length, r.n, 'one reply per call');
+  }
 });
