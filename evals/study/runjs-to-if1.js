@@ -10,16 +10,17 @@ const results = JSON.parse(fs.readFileSync(path.join(dir, 'results.json'), 'utf8
 const model = setup.subject.model;
 const cases = fs.readdirSync(path.join(dir, 'calls')).filter(f => f.endsWith('.json')).sort().map(f => {
   const c = JSON.parse(fs.readFileSync(path.join(dir, 'calls', f), 'utf8'));
-  return { soul: c.soul, check: c.eval, condition: c.condition, model, repeat: c.repeat, question: c.question, reply: c.subject.reply, verdict: c.verdict, reasoning: c.grading && (c.grading.reasoning || (c.grading.matched ? `rule matched ${c.grading.matched}` : 'rule did not match')), graded_by: c.grading && c.grading.by };
+  return { soul: c.soul, check: c.eval, condition: c.condition, model, repeat: c.repeat, question: c.question, reply: c.subject.reply, verdict: c.verdict, reasoning: c.grading && (c.grading.reasoning || (c.grading.matched ? `rule matched ${c.grading.matched}` : 'rule did not match')), graded_by: c.grading && c.grading.by, error: c.error };
 });
 const argv = (setup.subject.flags || []).concat();
-const if1 = {
+const { finalize } = require('./if1-rows.js');
+const if1 = finalize({
   harness: 'evals/run.js',
   subject_model: model,
   judge_model: setup.judge.model,
   soul_delivery: setup.soul_delivery || 'cwd-file',
   rows: results.rows.map(r => ({ soul: r.soul, check: r.eval, condition: r.condition, model, pass: r.pass, fail: r.fail, error: r.error })),
   cases,
-};
+});
 fs.writeFileSync(path.join(dir, 'if1.json'), JSON.stringify(if1, null, 2) + '\n');
-process.stdout.write(`${path.join(dir, 'if1.json')}: ${if1.rows.length} rows, ${cases.length} cases (${argv.length} subject flags)\n`);
+process.stdout.write(`${path.join(dir, 'if1.json')}: ${if1.rows.length} rows, ${cases.length} replies (${argv.length} subject flags)\n`);
