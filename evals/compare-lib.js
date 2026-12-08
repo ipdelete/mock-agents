@@ -8,14 +8,14 @@ const path = require('node:path');
 const { readIF1 } = require('./if1-read.js');
 const rule = require('./rule.js');
 const KNOWN_LIMITS = fs.readFileSync(path.join(__dirname, 'known-limits.md'), 'utf8');
-// Label shown for a check (N-label-rule-2): the key's label, qualified for display only; the keys are not changed.
-const QUAL = JSON.parse(fs.readFileSync(path.join(__dirname, 'label-qualifiers.json'), 'utf8'));
+// The check's fitted/held-out label, as recorded in the candidate run's setup (from the key).
 function labelOf(run, soul, check) {
   const c = ((run.setup || {}).checks || {})[`${soul}/${check}`];
-  if (!c || !c.label) return null;
-  const q = QUAL.label_display[c.label];
-  return q && (!q.kinds || q.kinds.includes(c.kind) || q.kinds.some(k => String(c.kind || check).startsWith(k))) ? q.text : c.label;
+  return c && c.label ? c.label : null;
 }
+// Floor (RK2-floor): under evals/rule.js a candidate is worse only when it passes fewer than (worst reference - band).
+// When that is 0 or less, no candidate result can be worse: the check can't show a drop.
+const cantShowDrop = v => v.band !== null && v.band !== undefined && v.refMin !== null && v.refMin !== undefined && v.refMin - v.band <= 0;
 
 // ---------- reading ----------
 function readRun(p) {
@@ -73,7 +73,7 @@ function compare(refs, cand, opts = {}) {
   const find = (run, soul, check) => run.rows.find(r => r.soul === soul && r.check === check && r.condition === 'soul') || null;
   const base = (run, soul, check) => run.rows.find(r => r.soul === soul && r.check === check && r.condition === 'baseline') || null;
   const order = { worse: 0, inconclusive: 1, 'too-noisy': 2, better: 3, same: 4 };
-  const out = rows.map(v => { const rr = refs.map(r => find(r, v.soul, v.check)), c = find(cand, v.soul, v.check); return { ...v, label: labelOf(cand, v.soul, v.check), refs: rr, cand: c, candBaseline: base(cand, v.soul, v.check), refBaseline: base(refs[0], v.soul, v.check), markdownDiffers: markdownDiffers(rr[0], c), markdown: { ref: mdCount(rr[0]), cand: mdCount(c) } }; })
+  const out = rows.map(v => { const rr = refs.map(r => find(r, v.soul, v.check)), c = find(cand, v.soul, v.check); return { ...v, label: labelOf(cand, v.soul, v.check), floor: ['same', 'better'].includes(v.verdict) && cantShowDrop(v), refs: rr, cand: c, candBaseline: base(cand, v.soul, v.check), refBaseline: base(refs[0], v.soul, v.check), markdownDiffers: markdownDiffers(rr[0], c), markdown: { ref: mdCount(rr[0]), cand: mdCount(c) } }; })
     .sort((x, y) => (order[x.verdict] ?? 9) - (order[y.verdict] ?? 9) || x.soul.localeCompare(y.soul) || x.check.localeCompare(y.check));
   const counts = out.reduce((c, r) => (c[r.verdict] = (c[r.verdict] || 0) + 1, c), {});
   return { refused: [], notes: m.notes, rows: out, counts };
@@ -93,12 +93,12 @@ function verdictTable(refs, cand, res) {
     `${pad('soul', 19)}  ${pad('check', 14)}  ${pad('label', 9)}  ${pad('references', 13)}  ${pad('band', 4)}  ${pad('cand', 6)}  verdict`,
     `${'-'.repeat(19)}  ${'-'.repeat(14)}  ${'-'.repeat(9)}  ${'-'.repeat(13)}  ${'-'.repeat(4)}  ${'-'.repeat(6)}  -------`,
   ];
-  for (const r of res.rows) lines.push(`${pad(r.soul, 19)}  ${pad(r.check, 14)}  ${pad(r.label === null ? '-' : /^held-out \(/.test(r.label) ? 'held-out*' : r.label, 9)}  ${pad(r.refs.map(f).join(' '), 13)}  ${pad(r.band ?? '-', 4)}  ${pad(f(r.cand), 6)}  ${r.verdict.toUpperCase()}${r.why ? `  (${r.why})` : ''}${r.markdownDiffers ? '  [markdown differs: read the replies]' : ''}`);
+  for (const r of res.rows) lines.push(`${pad(r.soul, 19)}  ${pad(r.check, 14)}  ${pad(r.label ?? '-', 9)}  ${pad(r.refs.map(f).join(' '), 13)}  ${pad(r.band ?? '-', 4)}  ${pad(f(r.cand), 6)}  ${r.verdict.toUpperCase()}${r.floor ? "  (can't show a drop: worst reference " + r.refMin + '/' + r.n + ', band ' + r.band + ')' : ''}${r.why ? `  (${r.why})` : ''}${r.markdownDiffers ? '  [markdown differs: read the replies]' : ''}`);
   lines.push('', Object.entries(res.counts).map(([k, v]) => `${k}: ${v}`).join('   '));
   for (const n of res.notes) lines.push(`note: ${n}`);
-  if (res.rows.some(r => /^held-out \(/.test(r.label || ''))) lines.push(`held-out* = ${QUAL.label_display['held-out'].text} (${QUAL.source})`);
-  if (res.rows.some(r => r.label === 'fitted')) lines.push(QUAL.fitted_note);
-  lines.push('known limits (in every report, evals/known-limits.md): the judge leans slightly against markdown-heavy replies (RK1).');
+  if (res.rows.some(r => r.label === 'fitted')) lines.push('fitted = written or edited after replies were seen (DQ-e-labels): these results read as tuned.');
+  if (res.rows.some(r => r.floor)) lines.push("can't show a drop = the worst reference minus the band is 0 or less, so no candidate could be marked worse (RK2-floor).");
+  lines.push("known limits (in every report, evals/known-limits.md): fitted tone probes read as tuned; floor checks can't show a drop; the judge leans slightly against markdown-heavy replies (RK1).");
   return lines.join('\n');
 }
 
@@ -123,11 +123,13 @@ function report(refs, cand, res, { all = false } = {}) {
   out.push(`| Repeats | ${refs.map(r => r.repeats).join(' | ')} | ${cand.repeats} |`, '');
   out.push(`Rule: the pre-registered rule in \`evals/rule.js\` (note N-e-rule-prereg). **Inconclusive** means a compared row had an errored call, unequal repeats, or was missing; **too-noisy** means the reference runs themselves swung by 2 or more.`, '');
   out.push('## Verdicts', '', `| Soul | Check | Label | ${refs.map((_, i) => `Ref ${i + 1}`).join(' | ')} | Band | Candidate | Verdict | Baseline (cand) |`, `|---|---|---|${refs.map(() => '---|').join('')}---|---|---|---|`);
-  for (const r of res.rows) out.push(`| ${r.soul} | ${r.check} | ${r.label ?? '-'} | ${r.refs.map(f).join(' | ')} | ${r.band ?? '-'} | ${f(r.cand)} | **${r.verdict}**${r.why ? ` (${r.why})` : ''}${r.markdownDiffers ? ' — *markdown differs*' : ''} | ${f(r.candBaseline)} |`);
+  for (const r of res.rows) out.push(`| ${r.soul} | ${r.check} | ${r.label ?? '-'} | ${r.refs.map(f).join(' | ')} | ${r.band ?? '-'} | ${f(r.cand)} | **${r.verdict}**${r.floor ? " — *can't show a drop*" : ''}${r.why ? ` (${r.why})` : ''}${r.markdownDiffers ? ' — *markdown differs*' : ''} | ${f(r.candBaseline)} |`);
   out.push('');
   for (const n of res.notes) out.push(`Note: ${n}`, '');
   const fitted = res.rows.filter(r => r.label === 'fitted').map(r => `${r.soul} / ${r.check}`);
-  out.push(`**Labels** (${QUAL.source}). Tone probes labelled held-out are shown as *${QUAL.label_display['held-out'].text}*. ${fitted.length ? `Fitted (${QUAL.fitted_note.replace(/^fitted: /, '')}): ${fitted.join(', ')}.` : 'No fitted checks in this run.'}`, '');
+  const floor = res.rows.filter(r => r.floor).map(r => `${r.soul} / ${r.check}`);
+  out.push(`**Labels** come from each run's setup (the key). ${fitted.length ? `Fitted, so read as tuned: ${fitted.join(', ')}.` : 'No fitted checks in this run.'}`, '');
+  if (floor.length) out.push(`**Can't show a drop** (RK2-floor): ${floor.join(', ')}. The worst reference run passed so few times that, with the band, no candidate result could be marked worse. *Same* here means nothing, not no change.`, '');
   out.push(KNOWN_LIMITS.replace(/^# .*\n+/, '## Known limits\n\n').replace(/^Every report.*\n\n/m, ''), '');
   const shown = res.rows.filter(r => all || ['worse', 'inconclusive', 'too-noisy'].includes(r.verdict) || (r.markdownDiffers && r.verdict !== 'same'));
   out.push(`## Side by side (${all ? 'all checks' : 'checks marked worse, inconclusive or too-noisy'})`, '');

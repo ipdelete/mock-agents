@@ -1,8 +1,0 @@
-{
-  "source": "N-label-rule-2 (CE), quality's re-read N-q-label-rule-2; PR9-label-qualifier",
-  "why": "Judge verdicts on all 10 tone probes were seen in RUN-e-judge-bias before the paid run. The keys keep their plain labels; reports and run notes add this qualifier.",
-  "label_display": {
-    "held-out": { "kinds": ["tone"], "text": "held-out (verdicts seen in RUN-e-judge-bias)" }
-  },
-  "fitted_note": "fitted: edited after replies were seen (N-label-rule); numbers are provisional"
-}
