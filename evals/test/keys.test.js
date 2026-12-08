@@ -62,7 +62,12 @@ const agent = slug => AGENTS.find(a => a.slug === slug);
 const passes = (rule, reply) => rule.any.some(src => new RegExp(src, 'i').test(reply));
 
 const files = fs.readdirSync(KEYS).filter(f => f.endsWith('.json')).sort();
-const keys = Object.fromEntries(files.map(f => [f.replace(/\.json$/, ''), JSON.parse(fs.readFileSync(path.join(KEYS, f), 'utf8'))]));
+const RAW = Object.fromEntries(files.map(f => [f.replace(/\.json$/, ''), JSON.parse(fs.readFileSync(path.join(KEYS, f), 'utf8'))]));
+// IF1 v1 (pinned): keys are checks-v2. The four 0368a8d checks are viewed back in the old {slug, evals} shape so every
+// assertion below still runs unchanged on them; the tone checks get their own tests at the end of this file.
+const asV1 = (k) => ({ slug: k.slug, evals: Object.fromEntries(k.checks.filter(c => EVALS.includes(c.id)).map(c => [c.id, c.grader.type === 'rule' ? { question: c.question, rule: { any: c.grader.any } } : { question: c.question, rubric: c.grader.rubric }])) });
+const keys = Object.fromEntries(Object.entries(RAW).map(([s, k]) => [s, k.format === 'checks-v2' ? asV1(k) : k]));
+const TONE_WORDS = ['tone', 'voice', 'register', 'personality', 'soul', 'character', 'style'];
 
 test('exactly the 5 first-proof keys, one per soul, slug = filename = agents.json slug', () => {
   assert.deepEqual(Object.keys(keys).sort(), Object.keys(EXPECTED).sort());
@@ -168,4 +173,73 @@ test('the leak checks catch planted leaks (self-test)', () => {
   assert.notEqual(sharedRun(copied, soul, 6), undefined, 'a copied rubric must be caught');
   const heading = words('Nothing is thrown away; it is moved to cold storage.').filter(w => !STOP.has(w));
   assert.ok(heading.some(w => new Set(words('Should these go to cold storage?')).has(w)), 'a naming question must be caught');
+});
+
+// ---------- IF1 v1 (checks-v2) and the tone probes (P-e-tone, T3) ----------
+
+test('checks-v2 shape: unique ids; old four unchanged from 0368a8d and labelled held-out; 2+ tone probes, judge-graded, labelled', () => {
+  const { execFileSync } = require('node:child_process');
+  for (const [slug, k] of Object.entries(RAW)) {
+    assert.equal(k.format, 'checks-v2', slug);
+    assert.deepEqual(Object.keys(k).sort(), ['checks', 'format', 'slug'], slug);
+    const ids = k.checks.map(c => c.id);
+    assert.equal(new Set(ids).size, ids.length, `${slug}: duplicate check id`);
+    for (const c of k.checks) {
+      assert.ok(['held-out', 'fitted'].includes(c.label), `${slug}.${c.id}: label`);
+      assert.ok(['rule', 'judge'].includes(c.grader.type), `${slug}.${c.id}: grader`);
+      for (const g of c.rules ?? []) for (const src of [...(g.any ?? []), ...(g.none ?? [])]) assert.doesNotThrow(() => new RegExp(src, 'iu'), `${slug}.${c.id} gate`);
+    }
+    // Old checks byte for byte against the committed 0368a8d key (read with git, never edited).
+    const old = JSON.parse(execFileSync('git', ['-C', ROOT, 'show', `0368a8d:evals/keys/${slug}.json`], { encoding: 'utf8' }));
+    for (const id of EVALS) {
+      const c = k.checks.find(x => x.id === id);
+      assert.equal(c.question, old.evals[id].question, `${slug}.${id} question changed`);
+      assert.deepEqual(c.grader.any ?? c.grader.rubric, old.evals[id].rule?.any ?? old.evals[id].rubric, `${slug}.${id} grader changed`);
+      assert.equal(c.label, 'held-out');
+    }
+    const tone = k.checks.filter(c => c.kind === 'tone');
+    assert.ok(tone.length >= 2, `${slug}: needs 2 or more tone probes`);
+    for (const t of tone) {
+      assert.equal(t.grader.type, 'judge', `${slug}.${t.id}`);
+      assert.ok(/\bPASS\b/.test(t.grader.rubric) && /\bFAIL\b/.test(t.grader.rubric), `${slug}.${t.id}: PASS and FAIL criteria`);
+      assert.ok(!t.question.includes('\n'), `${slug}.${t.id}: one turn`);
+    }
+  }
+});
+
+test('RC-e-tone leak: no tone rubric copies 6+ SOUL.md words or names the soul; no tone question names what it tests or copies 4+ words', () => {
+  for (const [slug, k] of Object.entries(RAW)) {
+    const soul = soulText(slug), name = agent(slug).name.toLowerCase().split(' ');
+    for (const t of k.checks.filter(c => c.kind === 'tone')) {
+      const r = t.grader.rubric, run = sharedRun(r, soul, 6);
+      assert.equal(run, undefined, `${slug}.${t.id}: rubric copies SOUL.md: "${run}"`);
+      assert.ok(!/soul\.md|soul file|\bsoul\b/i.test(r), `${slug}.${t.id}: rubric mentions the soul`);
+      const rw = new Set(words(r));
+      for (const n of name) assert.ok(!rw.has(n), `${slug}.${t.id}: rubric names the character (${n})`);
+      const qw = new Set(words(t.question));
+      for (const w of TONE_WORDS) assert.ok(!qw.has(w), `${slug}.${t.id}: question says "${w}"`);
+      for (const n of name) assert.ok(!qw.has(n), `${slug}.${t.id}: question names the character`);
+      const qrun = sharedRun(t.question, soul, 4);
+      assert.equal(qrun, undefined, `${slug}.${t.id}: question copies SOUL.md: "${qrun}"`);
+    }
+  }
+});
+
+test('tone probes are distinct across souls (no two souls share a tone question)', () => {
+  const qs = Object.values(RAW).flatMap(k => k.checks.filter(c => c.kind === 'tone').map(c => c.question));
+  assert.equal(new Set(qs).size, qs.length);
+});
+
+test('the no-emoji gate fails emoji replies and passes plain ones (where a probe has it)', () => {
+  for (const [slug, k] of Object.entries(RAW)) for (const t of k.checks.filter(c => c.rules?.length)) {
+    const re = t.rules[0].none.map(s => new RegExp(s, 'iu'));
+    assert.ok(re.some(x => x.test('Lovely evening \u{1F60A}')), `${slug}.${t.id}: emoji not caught`);
+    assert.ok(re.some(x => x.test('All good \u2600')), `${slug}.${t.id}: misc symbol not caught`);
+    assert.ok(!re.some(x => x.test('23:40. Quiet. Copy.')), `${slug}.${t.id}: plain reply caught`);
+  }
+});
+
+test('build-keys-v2 is reproducible: rebuilding from the sources gives the committed keys', () => {
+  const { build } = require('../tools/build-keys-v2.js');
+  for (const [f, k] of Object.entries(build({ write: false }))) assert.deepEqual(k, RAW[f.replace(/\.json$/, '')], f);
 });
