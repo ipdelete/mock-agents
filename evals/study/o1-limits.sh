@@ -25,6 +25,12 @@ $C compare "$OUT/stub-a/if1.json" "$OUT/stub-b/if1.json" | grep -c '"delta": -1'
 echo "== red_when: judge == subject is refused before any call"
 if PI_BIN="$BIN/pi" node evals/run.js --model stub/subject-a --judge-model stub/subject-a --souls agathe-brennock --repeats 1 --out "$OUT/same" 2>/dev/null; then echo "FAIL: same judge accepted"; exit 1; else echo "ok refused"; fi
 
+$C check "$OUT/stub-a/if1.json" >/dev/null
+echo "== IF1 v1 rows: n counts errored calls; the evals area's tests read our file"
+PI_BIN="$BIN/pi" STUB_FAIL_JUDGE=1 node evals/run.js --model stub/subject-a --judge-model stub/judge --souls agathe-brennock --repeats 2 --soul-delivery system-prompt --out "$OUT/stub-err" >/dev/null 2>&1 || true
+node evals/study/runjs-to-if1.js "$OUT/stub-err" >/dev/null
+OUT="$OUT" sh "$ROOT/evals/study/if1-cross.sh" "$OUT/stub-a/if1.json" "$OUT/stub-err/if1.json"
+
 if [ "${REAL:-0}" = 1 ]; then
   echo "== REAL: 1 soul x 1 repeat on github/gpt-6.2-sol, judge github/claude-sonnet-5.5, soul as system prompt"
   node evals/run.js --model github/gpt-6.2-sol --judge-model github/claude-sonnet-5.5 --thinking minimal --tools none --souls agathe-brennock --repeats 1 --soul-delivery system-prompt --out "$OUT/real" | tail -6
