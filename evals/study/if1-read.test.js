@@ -32,7 +32,8 @@ test('refused, not guessed: n disagreeing with the counts, replies missing, wron
   assert.throws(() => readIF1(bad((r) => { r.n = 4; })), /n 4 but pass\+fail\+error = 3/);
   assert.throws(() => readIF1(bad((r) => { r.replies.pop(); })), /3 calls counted but 2 replies/);
   assert.throws(() => readIF1(bad((r) => { r.pass = 2; r.fail = 0; })), /pass 2 but 1 replies with verdict PASS/);
-  assert.throws(() => readIF1(bad((r) => { r.replies[2].verdict = 'FAIL'; r.fail = 2; r.error = 0; })), /pass|error/);
+  assert.throws(() => readIF1(bad((r) => { r.replies[0].verdict = null; })), /pass 1 but 0 replies with verdict PASS/);
+  assert.throws(() => readIF1(bad((r) => { r.replies[1].verdict = null; r.fail = 0; r.error = 2; r.n = 3; r.replies[1].verdict = 'FAIL'; })), /error 2 but 1 replies without a verdict/);
   assert.throws(() => readIF1({ rows: [{ ...ROW, pass: 1, fail: 0, error: 0 }] }), /1 calls counted but 0 replies/, 'rows-only, no replies and no cases[]');
   assert.throws(() => readIF1({}), /needs rows/);
 });
