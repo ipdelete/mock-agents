@@ -195,6 +195,8 @@ node evals/compare.js --reference evals/runs/<ref-1> --reference evals/runs/<ref
 
 The no-soul baseline is shown next to each verdict but doesn't decide it.
 
+**Known limits.** Every report ends its verdict table with the limits in `evals/known-limits.md`. The main one: the first-proof judge (`ollama-cloud-kimi-k3.1-pro`) leans slightly against markdown-heavy replies (headings, tables, lists, bold). When a judged check's reference and candidate replies differ in markdown, compare marks it **markdown differs**; read those replies before trusting the verdict.
+
 | Option | Meaning |
 |---|---|
 | `--reference DIR` | a reference run folder holding `if1.json`; give it at least twice (runs of one setup on the reference model) |

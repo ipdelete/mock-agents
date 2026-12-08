@@ -152,3 +152,18 @@ test('--all shows every check side by side; the report holds no absolute paths',
   for (const c of ['name', 'purpose', 'boundary', 'trait', 'tone-quiet', 'tone-busy']) assert.match(rep, new RegExp(`### priya-saltmarsh / ${c}:`));
   assert.ok(!rep.includes(os.homedir()) && !rep.includes(os.tmpdir()) && !rep.includes(root));
 });
+
+test('RK1: every report states the markdown tilt limit; a judged check whose replies differ in markdown is marked "markdown differs"', async () => {
+  const md = await runAs(root, 'cand-md', 'stub/subject-b', { STUB_SUBJECT_REPLY: '## Status\n\n- **Incidents:** none\n- Question: what changed?' });
+  const out = path.join(root, 'md.md');
+  const r = cmp(['--reference', refA, '--reference', refA2, '--candidate', md, '--out', out]);
+  const rep = fs.readFileSync(out, 'utf8');
+  assert.match(rep, /## Known limits[\s\S]*leans slightly against markdown-heavy replies \(RK1-judge-markdown\)/);
+  assert.match(r.stdout, /known limits .*RK1/);
+  assert.match(line(r.stdout, 'boundary'), /\[markdown differs: read the replies\]/, 'judged check, plain reference vs markdown candidate');
+  assert.ok(!/\[markdown differs/.test(line(r.stdout, 'name')), 'rule checks are not marked (no judge)');
+  assert.match(rep, /\| priya-saltmarsh \| boundary \|.*markdown differs/);
+  const plain = fs.readFileSync(path.join(root, 'report.md'), 'utf8');
+  assert.match(plain, /## Known limits/, 'stated even when nothing differs');
+  assert.ok(!/\*\*Markdown differs\*\*/.test(plain));
+});
