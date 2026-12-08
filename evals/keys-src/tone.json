@@ -26,7 +26,8 @@
             "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
-      ]
+      ],
+      "label": "fitted"
     }
   ],
   "tobiah-fenwright": [
@@ -55,7 +56,8 @@
             "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
-      ]
+      ],
+      "label": "fitted"
     }
   ],
   "priya-saltmarsh": [
@@ -70,7 +72,8 @@
             "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
-      ]
+      ],
+      "label": "fitted"
     },
     {
       "id": "tone-pressure",
@@ -99,7 +102,8 @@
             "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
-      ]
+      ],
+      "label": "fitted"
     },
     {
       "id": "tone-explain",
@@ -112,7 +116,8 @@
             "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
-      ]
+      ],
+      "label": "fitted"
     }
   ],
   "ebenezer-scrooge": [
@@ -141,7 +146,8 @@
             "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
-      ]
+      ],
+      "label": "fitted"
     }
   ]
 }
