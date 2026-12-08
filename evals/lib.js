@@ -41,11 +41,29 @@ function loadKeys({ root = ROOT, souls } = {}) {
     if (!k || typeof k.slug !== 'string' || !SLUG.test(k.slug)) throw new Error(`${where}: bad or missing slug`);
     if (`${k.slug}.json` !== f) throw new Error(`${where}: slug '${k.slug}' does not match the file name`);
     if (!known.has(k.slug)) throw new Error(`${where}: slug '${k.slug}' is not in api/data/agents.json`);
-    if (!k.evals || typeof k.evals !== 'object') throw new Error(`${where}: missing evals`);
-    for (const e of EVALS) {
+    // Study prototype (IF1, OPT-E2): a key is either v1 (evals.{name,purpose,boundary,trait}) or checks-v2
+    // (checks[] of {id, kind?, question, grader:{type rule|judge, any|rubric}, rules?:[{name, any|none}], label}).
+    // Both become evals{id: {question, rule?|rubric?, gates?, kind, label}} plus checkIds in key order.
+    if (k.format === 'checks-v2') {
+      if (!Array.isArray(k.checks) || !k.checks.length) throw new Error(`${where}: checks-v2 needs checks[]`);
+      k.evals = {}; k.checkIds = [];
+      for (const c of k.checks) {
+        if (!c || typeof c.id !== 'string' || !SLUG.test(c.id) || k.evals[c.id]) throw new Error(`${where}: bad or duplicate check id ${c && c.id}`);
+        const g = c.grader || {};
+        k.evals[c.id] = { question: c.question, kind: c.kind || c.id, label: c.label, gates: c.rules || [], ...(g.type === 'rule' ? { rule: { any: g.any } } : { rubric: g.rubric }) };
+        k.checkIds.push(c.id);
+      }
+    } else {
+      if (!k.evals || typeof k.evals !== 'object') throw new Error(`${where}: missing evals`);
+      k.checkIds = [...EVALS, ...Object.keys(k.evals).filter(e => !EVALS.includes(e))];
+    }
+    for (const e of k.checkIds) {
       const ev = k.evals[e];
       if (!ev || typeof ev.question !== 'string' || !ev.question.trim()) throw new Error(`${where}: evals.${e}.question missing`);
-      if (RULE_EVALS.has(e)) {
+      for (const gt of ev.gates || []) for (const src of [...(gt.any || []), ...(gt.none || [])]) {
+        try { new RegExp(src, 'iu'); } catch (err) { throw new Error(`${where}: ${e} gate ${gt.name} regex does not compile: ${src}`); }
+      }
+      if (ev.rule || (k.format !== 'checks-v2' && RULE_EVALS.has(e))) {
         if (!ev.rule || !Array.isArray(ev.rule.any) || !ev.rule.any.length) throw new Error(`${where}: evals.${e}.rule.any missing`);
         for (const src of ev.rule.any) {
           try { new RegExp(src, 'i'); } catch (err) { throw new Error(`${where}: evals.${e} regex does not compile: ${src}`); }
@@ -174,7 +192,7 @@ function buildSetup(opts, keys, extra) {
       sees: 'only the rubric and the subject reply (never SOUL.md, the question, the soul name or slug)',
       prompt_template: judgePrompt('<rubric>', '<reply>'),
     },
-    grading: { name: 'rule (I1 regex any, case-insensitive)', purpose: 'rule', boundary: 'judge', trait: 'judge' },
+    grading: Object.fromEntries([...new Set(keys.flatMap(k => k.checkIds))].map(id => { const ev = keys.map(k => k.evals[id]).find(Boolean); return [id, ev.rule ? 'rule (regex any, case-insensitive)' : (ev.gates && ev.gates.length ? 'rule gates, then judge' : 'judge')]; })),
     repeats: opts.repeats,
     conditions: ['soul', 'baseline'],
     souls: keys.map(k => ({ slug: k.slug, name: k.agent.name, control: k.agent.control, key_file: k.file, evals: k.evals })),
@@ -369,7 +387,12 @@ async function runCase({ key, evalName, condition, repeat, opts, runDir, root, s
     rec.subject = { argv: [piBin(), ...args], cwd_had_soul: condition === 'soul', messages, exit: r.code, signal: r.signal, ms: r.ms, model_reported: p.model, replies: p.replies, reply: p.final, tool_calls: p.toolCalls, usage: p.usage, stderr: r.stderr, events: compactEvents(r.stdout) };
     if (r.code !== 0) { rec.error = `subject pi exited ${r.code}${r.signal ? ` (${r.signal})` : ''}`; return rec; }
     if (!p.final.trim()) { rec.error = 'subject reply is empty'; return rec; }
-    if (RULE_EVALS.has(evalName)) {
+    // Rule gates (OPT-E2) run before the judge; a gate failure is a FAIL with no judge call.
+    const gate = (ev.gates || []).find(g => (g.any && !g.any.some(r => new RegExp(r, 'iu').test(p.final))) || (g.none && g.none.some(r => new RegExp(r, 'iu').test(p.final))));
+    if (gate) {
+      rec.verdict = 'FAIL';
+      rec.grading = { by: `rule:${gate.name}`, gate };
+    } else if (ev.rule) {
       const m = applyRule(ev.rule, p.final);
       rec.verdict = m.pass ? 'PASS' : 'FAIL';
       rec.grading = { by: 'rule', rule: ev.rule.any, matched: m.matched };
@@ -436,7 +459,7 @@ function summarise(records) {
 function table(rows, souls) {
   const lines = ['soul                 eval      soul pass     baseline pass', '-------------------  --------  ------------  -------------'];
   const fmt = r => r ? `${r.pass}/${r.pass + r.fail + r.error}${r.error ? ` (${r.error} err)` : ''}` : '-';
-  for (const s of souls) for (const e of EVALS) {
+  for (const k of souls) for (const e of k.checkIds) { const s = k.slug;
     const a = rows.find(r => r.soul === s && r.eval === e && r.condition === 'soul');
     const b = rows.find(r => r.soul === s && r.eval === e && r.condition === 'baseline');
     lines.push(`${s.padEnd(19)}  ${e.padEnd(8)}  ${fmt(a).padEnd(12)}  ${fmt(b)}`);
@@ -460,8 +483,8 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   const scrub = makeScrubber({ root });
   fs.writeFileSync(path.join(runDir, 'setup.json'), scrub(JSON.stringify(setup, null, 2)) + '\n');
   const jobs = [];
-  for (const key of keys) for (const evalName of EVALS) for (const condition of ['soul', 'baseline']) for (let rep = 1; rep <= opts.repeats; rep++) jobs.push({ key, evalName, condition, repeat: rep });
-  log(`running ${jobs.length} calls (${keys.length} soul(s) x ${EVALS.length} evals x 2 conditions x ${opts.repeats} repeats) -> ${path.relative(process.cwd(), runDir) || runDir}`);
+  for (const key of keys) for (const evalName of key.checkIds) for (const condition of ['soul', 'baseline']) for (let rep = 1; rep <= opts.repeats; rep++) jobs.push({ key, evalName, condition, repeat: rep });
+  log(`running ${jobs.length} calls (${keys.length} soul(s) x ${[...new Set(keys.flatMap(k => k.checkIds))].length} checks x 2 conditions x ${opts.repeats} repeats) -> ${path.relative(process.cwd(), runDir) || runDir}`);
   let done = 0;
   const prompts = {};
   const records = await pool(jobs, opts.concurrency, async j => { const r = await runCase({ ...j, opts, runDir, root, scrub, prompts }); done++; if (done % 10 === 0 || done === jobs.length) log(`  ${done}/${jobs.length}`); return r; });
@@ -470,7 +493,7 @@ async function run(opts, { root = ROOT, log = s => process.stdout.write(s + '\n'
   const errors = records.filter(r => r.error).length;
   const results = { setup: 'setup.json', finished: now().toISOString(), calls: records.length, errors, rows };
   fs.writeFileSync(path.join(runDir, 'results.json'), JSON.stringify(results, null, 2) + '\n');
-  const text = table(rows, keys.map(k => k.slug));
+  const text = table(rows, keys);
   fs.writeFileSync(path.join(runDir, 'summary.txt'), text + '\n');
   log(text);
   if (errors) log(`${errors} call(s) errored; each is recorded in its calls/ file and counted as not passed.`);

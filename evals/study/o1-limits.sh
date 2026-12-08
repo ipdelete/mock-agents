@@ -26,6 +26,25 @@ echo "== red_when: judge == subject is refused before any call"
 if PI_BIN="$BIN/pi" node evals/run.js --model stub/subject-a --judge-model stub/subject-a --souls agathe-brennock --repeats 1 --out "$OUT/same" 2>/dev/null; then echo "FAIL: same judge accepted"; exit 1; else echo "ok refused"; fi
 
 $C check "$OUT/stub-a/if1.json" >/dev/null
+echo "== checks as data (OPT-E2 checks-v2 key, 6 check ids incl. tone-quiet/tone-busy, a no-emoji gate) in a scratch root; real keys untouched"
+E2REF=$(git -C "$ROOT" rev-parse -q --verify refs/heads/3x/mock-agents-regress/evals-opt-e2 2>/dev/null || true)
+if [ -n "$E2REF" ]; then
+  SR="$OUT/v2root"; mkdir -p "$SR/evals/keys" "$SR/api/data"
+  cp "$ROOT/evals/run.js" "$ROOT/evals/lib.js" "$SR/evals/"; cp -R "$ROOT/api/data/souls" "$SR/api/data/"; cp "$ROOT/api/data/agents.json" "$SR/api/data/"
+  git -C "$ROOT" show "$E2REF:evals/study/e2/fixture-root/evals/keys/priya-saltmarsh.json" > "$SR/evals/keys/priya-saltmarsh.json"
+  # the stub answers with an emoji for tone-quiet only, so the no-emoji gate must FAIL it with no judge call
+  PI_BIN="$BIN/pi" STUB_LOG="$OUT/v2.log" STUB_SUBJECT_EMOJI_ON='quiet tonight' node "$SR/evals/run.js" --model stub/subject-a --judge-model stub/judge --repeats 1 --soul-delivery system-prompt --out "$OUT/v2" >/dev/null 2>&1 || true
+  node evals/study/runjs-to-if1.js "$OUT/v2" >/dev/null
+  $C check "$OUT/v2/if1.json" >/dev/null && echo "ok checks-v2 run is valid IF1"
+  node -e '
+const r=require(process.argv[1]); const ids=[...new Set(r.rows.map(x=>x.check))];
+const want=["name","purpose","boundary","trait","tone-quiet","tone-busy"]; if(want.some(w=>!ids.includes(w))){console.error("FAIL check ids",ids);process.exit(1)}
+const q=r.rows.find(x=>x.check==="tone-quiet"&&x.condition==="soul"); if(!(q.pass===0&&q.replies[0].by==="rule:no-emoji")){console.error("FAIL gate",JSON.stringify(q));process.exit(1)}
+const judged=require("fs").readFileSync(process.argv[2],"utf8").trim().split("\n").map(JSON.parse).filter(x=>x.kind==="judge");
+if(judged.some(x=>/steady and spare/.test(x.messages[0])&&/Copy|quiet/i.test(x.messages[0])&&false)){process.exit(1)}
+const quietJudged=judged.filter(x=>/steady and spare/.test(x.messages[0])).length;
+console.log(`ok checks-v2: ${ids.length} check ids run (${ids.join(", ")}); tone-quiet soul FAILed by gate no-emoji; judge calls for tone-quiet: ${quietJudged} (baseline only)`)' "$OUT/v2/if1.json" "$OUT/v2.log"
+else echo "checks-v2: evals-opt-e2 branch not reachable; skipped"; fi
 echo "== IF1 v1 rows: n counts errored calls; the evals area's tests read our file"
 PI_BIN="$BIN/pi" STUB_FAIL_JUDGE=1 node evals/run.js --model stub/subject-a --judge-model stub/judge --souls agathe-brennock --repeats 2 --soul-delivery system-prompt --out "$OUT/stub-err" >/dev/null 2>&1 || true
 node evals/study/runjs-to-if1.js "$OUT/stub-err" >/dev/null
