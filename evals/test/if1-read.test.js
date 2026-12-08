@@ -1,9 +1,9 @@
 // Shape tests for the IF1 reader (both harness shapes, counting, refusals). Offline, built-in fixtures only.
-// Run:  node --test evals/study/if1-read.test.js
+// Run:  node --test evals/test/if1-read.test.js
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readIF1 } = require('./if1-read.js');
+const { readIF1 } = require('../if1-read.js');
 
 const reply = (repeat, verdict, extra = {}) => ({ repeat, question: 'q', reply: verdict ? 'r' : null, verdict, reasoning: null, by: 'rule', ...extra });
 const ROW = { soul: 's', check: 'tone', condition: 'soul', model: 'A' };

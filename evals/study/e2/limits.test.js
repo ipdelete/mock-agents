@@ -45,8 +45,9 @@ test('red_when: a harness that reads only the fixed four check names (0368a8d ru
 });
 
 test('control: the real 0368a8d keys convert to E2 with the four old checks unchanged (read-only)', () => {
+  const { execFileSync } = require('node:child_process');
   for (const f of fs.readdirSync(path.join(REPO, 'evals', 'keys'))) {
-    const v1 = JSON.parse(fs.readFileSync(path.join(REPO, 'evals', 'keys', f), 'utf8'));
+    const v1 = JSON.parse(execFileSync('git', ['-C', REPO, 'show', `0368a8d:evals/keys/${f}`], { encoding: 'utf8' }));
     const v2 = fromV1(v1);
     for (const c of v2.checks) {
       assert.equal(c.question, v1.evals[c.id].question);
@@ -56,7 +57,7 @@ test('control: the real 0368a8d keys convert to E2 with the four old checks unch
 });
 
 test('result rows: per soul x check-id x condition x model, with replies and grader for the side-by-side report', () => {
-  const input = process.env.IF1_RESULTS ? require('../if1-read.js').readIF1(JSON.parse(fs.readFileSync(process.env.IF1_RESULTS, 'utf8'))) : rows([
+  const input = process.env.IF1_RESULTS ? require('../../if1-read.js').readIF1(JSON.parse(fs.readFileSync(process.env.IF1_RESULTS, 'utf8'))) : rows([
     { soul: 'priya-saltmarsh', check: 'tone-quiet', kind: 'tone', condition: 'soul', model: 'A', repeat: 1, reply: 'Quiet. Copy.', verdict: 'PASS', by: 'judge' },
   ]);
   for (const r of input) {
