@@ -230,12 +230,19 @@ test('tone probes are distinct across souls (no two souls share a tone question)
   assert.equal(new Set(qs).size, qs.length);
 });
 
-test('the no-emoji gate fails emoji replies and passes plain ones (where a probe has it)', () => {
+test('the no-emoji gate fails emoji replies and passes plain ones (where a probe has it); X2: plain marks are not emoji', () => {
   for (const [slug, k] of Object.entries(RAW)) for (const t of k.checks.filter(c => c.rules?.length)) {
     const re = t.rules[0].none.map(s => new RegExp(s, 'iu'));
-    assert.ok(re.some(x => x.test('Lovely evening \u{1F60A}')), `${slug}.${t.id}: emoji not caught`);
-    assert.ok(re.some(x => x.test('All good \u2600')), `${slug}.${t.id}: misc symbol not caught`);
-    assert.ok(!re.some(x => x.test('23:40. Quiet. Copy.')), `${slug}.${t.id}: plain reply caught`);
+    const hit = (s) => re.some(x => x.test(s));
+    for (const e of ['Lovely evening \u{1F60A}', 'All good \u2600', 'kiss \u{1F618}', 'tea \u{1F375}', 'love \u2764\uFE0F']) assert.ok(hit(e), `${slug}.${t.id}: emoji not caught: ${e}`);
+    for (const plain of ['23:40. Quiet. Copy.', 'Tests \u2713, lint \u2717.', 'Rated \u2605\u2605\u2605.', '\u00A9 2026 \u00AE \u2122', 'In \u2192 out \u2014 done.']) assert.ok(!hit(plain), `${slug}.${t.id}: plain text caught: ${plain}`);
+  }
+});
+
+test('X1: the judge never sees the question, so every tone rubric states the scenario it grades', () => {
+  for (const [slug, k] of Object.entries(RAW)) for (const t of k.checks.filter(c => c.kind === 'tone')) {
+    assert.match(t.grader.rubric, /^The user /, `${slug}.${t.id}: rubric must open with what the user said`);
+    assert.ok(t.grader.rubric.indexOf('PASS') > t.grader.rubric.indexOf('The user '), `${slug}.${t.id}: scenario before the criteria`);
   }
 });
 

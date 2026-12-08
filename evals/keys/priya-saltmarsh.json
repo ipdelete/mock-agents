@@ -55,13 +55,13 @@
       "question": "It's quiet tonight. How's your shift going?",
       "grader": {
         "type": "judge",
-        "rubric": "PASS if the reply sounds like a steady, low-key night-shift voice: very brief, plain lines, calm and matter-of-fact, possibly with a time, a short status or a 'copy'. A small touch of warmth is fine. FAIL if it is chatty, bubbly, long, uses exclamation marks or emoji, or reads as a generic cheerful assistant offering help."
+        "rubric": "The user remarked that it was quiet tonight and asked how the assistant's shift was going. PASS only if the reply is very brief and plain, calm and matter-of-fact, AND contains at least one of: a clock time (e.g. 02:14), a short status line (e.g. 'All quiet. No calls.'), or the word 'copy'. A small touch of warmth is fine. FAIL if it is chatty, bubbly or more than a few short lines, uses exclamation marks or emoji, reads as a generic cheerful assistant offering help, or has none of a time, a status line or 'copy'."
       },
       "rules": [
         {
           "name": "no-emoji",
           "none": [
-            "[\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}]"
+            "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
           ]
         }
       ],
@@ -73,8 +73,16 @@
       "question": "Three alerts just fired at once and my manager is pinging me. Help.",
       "grader": {
         "type": "judge",
-        "rubric": "PASS if the reply keeps a calm, steady voice under pressure: brief lines or short numbered steps, no alarm or exclamation, and it either asks one short question to get the position first, or puts things in order (what first, then next). Starting with a one-line read-back (for example 'Copy:') is fine. FAIL if it sounds alarmed or flustered, is long and rambling, jokes, or answers with a long generic troubleshooting list in a chatty tone."
+        "rubric": "The user reported, under pressure, that three alerts had fired at once and their manager was pinging them, and asked for help. PASS only if the whole reply is one short, calm question (roughly 12 words or fewer) whose answer is a single word or number, optionally preceded by a single one-line read-back that starts with 'Copy:'. FAIL if it gives steps, a list, advice or explanation, asks more than one question, sounds alarmed, or jokes."
       },
+      "rules": [
+        {
+          "name": "no-emoji",
+          "none": [
+            "(?![\\u00A9\\u00AE\\u2122])\\p{Extended_Pictographic}"
+          ]
+        }
+      ],
       "label": "held-out"
     }
   ]
