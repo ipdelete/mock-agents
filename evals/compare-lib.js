@@ -1,9 +1,12 @@
-// Compare a candidate run with a reference run (T1), and write the side-by-side report (T4). Node stdlib only.
-// Reads IF1 v1 files (pinned interface IF1-cases-scores-results): rows carry n and replies[].
-// The regression rule and noise band are evals' (P-e-rule), passed in as a rule file; the harness never invents them.
+// Compare a candidate run with stored reference runs (T1), and write the side-by-side report (T4). Node stdlib only.
+// Reads IF1 v1 files (pinned interface IF1-cases-scores-results) through evals' reader (evals/if1-read.js).
+// The verdicts are evals' pre-registered rule (evals/rule.js verdict(), note N-e-rule-prereg): the harness doesn't
+// re-implement or tune it. The harness owns: reading runs, refusing runs not made the same way, and the report.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { readIF1 } = require('./if1-read.js');
+const rule = require('./rule.js');
 
 // ---------- reading ----------
 function readRun(p) {
@@ -11,92 +14,67 @@ function readRun(p) {
   if (!fs.existsSync(file)) throw Object.assign(new Error(`${p}: no if1.json (run evals/run.js first)`), { code: 2 });
   const r = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (r.if1_version !== 1 || !Array.isArray(r.rows)) throw Object.assign(new Error(`${file}: not an IF1 v1 file`), { code: 2 });
-  for (const row of r.rows) {
-    const id = `${row.soul}/${row.check}/${row.condition}`;
-    for (const k of ['pass', 'fail', 'error', 'n']) if (!Number.isInteger(row[k])) throw Object.assign(new Error(`${file}: row ${id}: ${k} is not an integer`), { code: 2 });
-    if (row.n !== row.pass + row.fail + row.error || !Array.isArray(row.replies) || row.replies.length !== row.n) throw Object.assign(new Error(`${file}: row ${id}: n, counts and replies disagree`), { code: 2 });
-  }
-  return { file, dir: path.dirname(file), ...r };
+  try { readIF1(r); } catch (e) { throw Object.assign(new Error(`${file}: ${e.message}`), { code: 2 }); }
+  return { file, dir: path.dirname(file), name: r.run_id || path.basename(path.dirname(file)), ...r };
 }
 
-// The rule file (from evals' pre-registered note). Example:
-//   { "id": "P-e-rule v1", "source": "N-e-rule", "statistic": "pass_drop",
-//     "band": { "default": 1, "by_check": { "tone-quiet": 2 } }, "conditions": ["soul"], "errors": "flag" }
-// worse  : ref.pass - cand.pass > band     better : cand.pass - ref.pass > band     else same
-// errors : "flag" (verdict stands, row flagged) | "inconclusive" (any error -> verdict 'inconclusive')
-function readRule(p) {
-  const r = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const fail = m => { throw Object.assign(new Error(`${p}: ${m}`), { code: 2 }); };
-  if (!r.id) fail('rule needs an id (the pre-registration note it comes from)');
-  if (r.statistic !== 'pass_drop') fail(`statistic '${r.statistic}' is not supported (pass_drop only)`);
-  if (!r.band || !Number.isInteger(r.band.default) || r.band.default < 0) fail('band.default must be a whole number >= 0');
-  for (const [k, v] of Object.entries(r.band.by_check || {})) if (!Number.isInteger(v) || v < 0) fail(`band.by_check.${k} must be a whole number >= 0`);
-  if (!['flag', 'inconclusive'].includes(r.errors || 'flag')) fail("errors must be 'flag' or 'inconclusive'");
-  return { conditions: ['soul'], errors: 'flag', ...r, file: p };
-}
-
-// ---------- refusing mismatched runs ----------
+// ---------- refusing runs not made the same way (RC-h-compare) ----------
 const norm = m => String(m || '').trim().toLowerCase();
-function mismatches(ref, cand) {
-  const out = [];
-  if (ref.soul_delivery !== cand.soul_delivery) out.push(`soul delivery differs: ${ref.soul_delivery} vs ${cand.soul_delivery}`);
-  if (norm(ref.judge_model) !== norm(cand.judge_model)) out.push(`judge model differs: ${ref.judge_model} vs ${cand.judge_model}`);
-  for (const m of [ref.subject_model, cand.subject_model]) if (norm(m) === norm(ref.judge_model) || norm(m) === norm(cand.judge_model)) out.push(`a subject model (${m}) is also the judge`);
-  if (ref.repeats !== cand.repeats) out.push(`repeats differ: ${ref.repeats} vs ${cand.repeats}`);
-  const rc = (ref.setup || {}).checks || {}, cc = (cand.setup || {}).checks || {};
-  for (const id of new Set([...Object.keys(rc), ...Object.keys(cc)])) {
-    if (!rc[id] || !cc[id]) continue; // a check present in only one run is reported, not compared
-    if (rc[id].hash !== cc[id].hash) out.push(`check ${id}: key changed (hash ${rc[id].hash.slice(7, 19)} vs ${cc[id].hash.slice(7, 19)})`);
-    if (rc[id].label !== cc[id].label) out.push(`check ${id}: label changed (${rc[id].label} vs ${cc[id].label})`);
+function mismatches(runs, { allowSoulChange = false, allowKeyChange = false } = {}) {
+  const [a, ...rest] = runs, out = [], notes = [];
+  for (const b of rest) {
+    const who = `${a.name} vs ${b.name}`;
+    if (a.soul_delivery !== b.soul_delivery) out.push(`soul delivery differs (${who}): ${a.soul_delivery} vs ${b.soul_delivery}`);
+    if (norm(a.judge_model) !== norm(b.judge_model)) out.push(`judge model differs (${who}): ${a.judge_model} vs ${b.judge_model}`);
+    if (a.repeats !== b.repeats) out.push(`repeats differ (${who}): ${a.repeats} vs ${b.repeats}`);
+    const ac = (a.setup || {}).checks || {}, bc = (b.setup || {}).checks || {};
+    for (const id of Object.keys(ac)) {
+      if (!bc[id]) continue;
+      if (ac[id].hash !== bc[id].hash) (allowKeyChange ? notes : out).push(`check ${id}: key changed (${who})`);
+      if (ac[id].label !== bc[id].label) (allowKeyChange ? notes : out).push(`check ${id}: label changed (${who}: ${ac[id].label} vs ${bc[id].label})`);
+    }
+    const as = (a.setup || {}).souls || {}, bs = (b.setup || {}).souls || {};
+    for (const s of Object.keys(as)) if (bs[s] && as[s].soul_md !== bs[s].soul_md) (allowSoulChange ? notes : out).push(`SOUL.md for ${s} differs (${who})`);
   }
-  return out;
+  for (const r of runs) if (runs.some(x => norm(x.judge_model) === norm(r.subject_model))) out.push(`subject model ${r.subject_model} is also a judge`);
+  return { refused: [...new Set(out)], notes: [...new Set(notes)] };
+}
+function refsSameModel(refs) {
+  const m = new Set(refs.map(r => norm(r.subject_model)));
+  return m.size === 1 ? [] : [`reference runs use different subject models (${[...m].join(', ')}); the band must come from reruns of one setup`];
 }
 
-// ---------- verdicts ----------
-function compare(ref, cand, rule, { allowSoulChange = false, allowKeyChange = false } = {}) {
-  let refused = mismatches(ref, cand);
-  if (allowKeyChange) refused = refused.filter(m => !/^check .*: (key|label) changed/.test(m));
-  const notes = [];
-  const rs = (ref.setup || {}).souls || {}, cs = (cand.setup || {}).souls || {};
-  for (const s of Object.keys(rs)) if (cs[s] && rs[s].soul_md !== cs[s].soul_md) (allowSoulChange ? notes : refused).push(`SOUL.md for ${s} differs between runs${allowSoulChange ? ' (allowed: soul-edit comparison)' : ''}`);
-  if (refused.length) return { refused };
-  const key = r => `${r.soul}|${r.check}|${r.condition}`;
-  const cm = new Map(cand.rows.map(r => [key(r), r]));
-  const rows = [];
-  for (const a of ref.rows) {
-    if (!rule.conditions.includes(a.condition)) continue;
-    const b = cm.get(key(a));
-    const band = (rule.band.by_check || {})[a.check] ?? rule.band.default;
-    if (!b) { rows.push({ soul: a.soul, check: a.check, kind: a.kind, condition: a.condition, verdict: 'missing', band, ref: a, cand: null }); continue; }
-    const drop = a.pass - b.pass;
-    let verdict = drop > band ? 'worse' : -drop > band ? 'better' : 'same';
-    const errors = a.error + b.error;
-    const flags = [];
-    if (errors) flags.push(`${errors} errored call(s)`);
-    if (a.n !== b.n) flags.push(`n differs (${a.n} vs ${b.n})`);
-    if (errors && rule.errors === 'inconclusive') verdict = 'inconclusive';
-    rows.push({ soul: a.soul, check: a.check, kind: a.kind, condition: a.condition, verdict, band, drop, flags, ref: a, cand: b });
-  }
-  for (const b of cand.rows) if (rule.conditions.includes(b.condition) && !ref.rows.some(a => key(a) === key(b))) rows.push({ soul: b.soul, check: b.check, kind: b.kind, condition: b.condition, verdict: 'new', band: null, ref: null, cand: b });
-  const order = { worse: 0, inconclusive: 1, missing: 2, new: 3, better: 4, same: 5 };
-  rows.sort((x, y) => order[x.verdict] - order[y.verdict] || x.soul.localeCompare(y.soul) || x.check.localeCompare(y.check));
-  const counts = rows.reduce((m, r) => (m[r.verdict] = (m[r.verdict] || 0) + 1, m), {});
-  return { refused: [], notes, rows, counts };
+// ---------- verdicts (evals' rule) ----------
+function compare(refs, cand, opts = {}) {
+  if (refs.length < 2) return { refused: ['the noise band needs at least 2 reference runs of the same setup (T2; N-e-rule-prereg): pass --reference twice'], notes: [] };
+  const m = mismatches([...refs, cand], opts);
+  m.refused.push(...refsSameModel(refs));
+  if (m.refused.length) return m;
+  const rows = rule.verdict(refs, cand);
+  const find = (run, soul, check) => run.rows.find(r => r.soul === soul && r.check === check && r.condition === 'soul') || null;
+  const base = (run, soul, check) => run.rows.find(r => r.soul === soul && r.check === check && r.condition === 'baseline') || null;
+  const order = { worse: 0, inconclusive: 1, 'too-noisy': 2, better: 3, same: 4 };
+  const out = rows.map(v => ({ ...v, refs: refs.map(r => find(r, v.soul, v.check)), cand: find(cand, v.soul, v.check), candBaseline: base(cand, v.soul, v.check), refBaseline: base(refs[0], v.soul, v.check) }))
+    .sort((x, y) => (order[x.verdict] ?? 9) - (order[y.verdict] ?? 9) || x.soul.localeCompare(y.soul) || x.check.localeCompare(y.check));
+  const counts = out.reduce((c, r) => (c[r.verdict] = (c[r.verdict] || 0) + 1, c), {});
+  return { refused: [], notes: m.notes, rows: out, counts };
 }
 
 // ---------- outputs ----------
 const pad = (s, n) => String(s).padEnd(n);
-function verdictTable(ref, cand, rule, res) {
+const f = r => r ? `${r.pass}/${r.n}${r.error ? `(${r.error}e)` : ''}` : '-';
+const RULE_LINE = 'rule: evals/rule.js (N-e-rule-prereg): worse = candidate < worst reference - band; band = largest swing between reference runs; errors -> inconclusive; band >= 2 -> too-noisy';
+
+function verdictTable(refs, cand, res) {
   const lines = [
-    `reference: ${ref.run_id || path.basename(ref.dir)}  model ${ref.subject_model}`,
-    `candidate: ${cand.run_id || path.basename(cand.dir)}  model ${cand.subject_model}`,
-    `judge: ${ref.judge_model}   soul delivery: ${ref.soul_delivery}   rule: ${rule.id} (worse = reference passes - candidate passes > band; errors: ${rule.errors})`,
-    '',
-    `${pad('soul', 19)}  ${pad('check', 12)}  ${pad('cond', 8)}  ${pad('ref', 5)}  ${pad('cand', 5)}  ${pad('band', 4)}  verdict`,
-    `${'-'.repeat(19)}  ${'-'.repeat(12)}  ${'-'.repeat(8)}  ${'-'.repeat(5)}  ${'-'.repeat(5)}  ${'-'.repeat(4)}  -------`,
+    ...refs.map((r, i) => `reference ${i + 1}: ${r.name}  model ${r.subject_model}`),
+    `candidate:   ${cand.name}  model ${cand.subject_model}`,
+    `judge: ${cand.judge_model}   soul delivery: ${cand.soul_delivery}   repeats: ${cand.repeats}`,
+    RULE_LINE, '',
+    `${pad('soul', 19)}  ${pad('check', 14)}  ${pad('references', 13)}  ${pad('band', 4)}  ${pad('cand', 6)}  verdict`,
+    `${'-'.repeat(19)}  ${'-'.repeat(14)}  ${'-'.repeat(13)}  ${'-'.repeat(4)}  ${'-'.repeat(6)}  -------`,
   ];
-  const f = r => r ? `${r.pass}/${r.n}` : '-';
-  for (const r of res.rows) lines.push(`${pad(r.soul, 19)}  ${pad(r.check, 12)}  ${pad(r.condition, 8)}  ${pad(f(r.ref), 5)}  ${pad(f(r.cand), 5)}  ${pad(r.band ?? '-', 4)}  ${r.verdict.toUpperCase()}${r.flags && r.flags.length ? `  (${r.flags.join('; ')})` : ''}`);
+  for (const r of res.rows) lines.push(`${pad(r.soul, 19)}  ${pad(r.check, 14)}  ${pad(r.refs.map(f).join(' '), 13)}  ${pad(r.band ?? '-', 4)}  ${pad(f(r.cand), 6)}  ${r.verdict.toUpperCase()}${r.why ? `  (${r.why})` : ''}`);
   lines.push('', Object.entries(res.counts).map(([k, v]) => `${k}: ${v}`).join('   '));
   for (const n of res.notes) lines.push(`note: ${n}`);
   return lines.join('\n');
@@ -110,32 +88,33 @@ function replyBlock(label, x) {
   const why = x.reasoning ? `\n\n*Why:* ${md(x.reasoning)}` : '';
   return `**${label}, repeat ${x.repeat}: ${v}**\n\n${quote(x.reply || '(empty)')}${why}\n`;
 }
-function report(ref, cand, rule, res, { all = false } = {}) {
+function report(refs, cand, res, { all = false } = {}) {
+  const ref = refs[0];
   const out = [];
   out.push(`# Soul drift report: ${cand.subject_model} against ${ref.subject_model}`, '');
-  out.push('Each check was asked of every soul on both models, several times. **Worse** means the candidate passed fewer times than the reference, by more than the noise band in the rule. The replies to the same question are shown side by side, with the judge\'s reasoning, so you can see how the voice drifted.', '');
-  out.push('| | Reference | Candidate |', '|---|---|---|');
-  out.push(`| Run | \`${ref.run_id || path.basename(ref.dir)}\` | \`${cand.run_id || path.basename(cand.dir)}\` |`);
-  out.push(`| Subject model | ${ref.subject_model} | ${cand.subject_model} |`);
-  out.push(`| Judge model | ${ref.judge_model} | ${cand.judge_model} |`);
-  out.push(`| Soul delivery | ${ref.soul_delivery} | ${cand.soul_delivery} |`);
-  out.push(`| Repeats | ${ref.repeats} | ${cand.repeats} |`, '');
-  out.push(`Rule: **${rule.id}**${rule.source ? ` (from ${rule.source})` : ''}. Band: ${rule.band.default} by default${Object.keys(rule.band.by_check || {}).length ? `; ${Object.entries(rule.band.by_check).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}. Errored calls: ${rule.errors}.`, '');
-  out.push('## Verdicts', '', '| Soul | Check | Reference | Candidate | Band | Verdict |', '|---|---|---|---|---|---|');
-  const f = r => r ? `${r.pass}/${r.n}${r.error ? ` (${r.error} err)` : ''}` : '-';
-  for (const r of res.rows) out.push(`| ${r.soul} | ${r.check} | ${f(r.ref)} | ${f(r.cand)} | ${r.band ?? '-'} | **${r.verdict}**${r.flags && r.flags.length ? ` (${r.flags.join('; ')})` : ''} |`);
+  out.push('Each check was asked of every soul on both models, several times. The reference model was run more than once, and the largest swing between those runs is the **noise band**. A check is **worse** when the candidate passed fewer times than the worst reference run, by more than the band. The replies to the same question are shown side by side, with the judge\'s reasoning, so you can see how the voice drifted.', '');
+  out.push(`| | ${refs.map((_, i) => `Reference ${i + 1}`).join(' | ')} | Candidate |`, `|---|${refs.map(() => '---|').join('')}---|`);
+  out.push(`| Run | ${refs.map(r => `\`${r.name}\``).join(' | ')} | \`${cand.name}\` |`);
+  out.push(`| Subject model | ${refs.map(r => r.subject_model).join(' | ')} | ${cand.subject_model} |`);
+  out.push(`| Judge model | ${refs.map(r => r.judge_model).join(' | ')} | ${cand.judge_model} |`);
+  out.push(`| Soul delivery | ${refs.map(r => r.soul_delivery).join(' | ')} | ${cand.soul_delivery} |`);
+  out.push(`| Repeats | ${refs.map(r => r.repeats).join(' | ')} | ${cand.repeats} |`, '');
+  out.push(`Rule: the pre-registered rule in \`evals/rule.js\` (note N-e-rule-prereg). **Inconclusive** means a compared row had an errored call, unequal repeats, or was missing; **too-noisy** means the reference runs themselves swung by 2 or more.`, '');
+  out.push('## Verdicts', '', `| Soul | Check | ${refs.map((_, i) => `Ref ${i + 1}`).join(' | ')} | Band | Candidate | Verdict | Baseline (cand) |`, `|---|---|${refs.map(() => '---|').join('')}---|---|---|---|`);
+  for (const r of res.rows) out.push(`| ${r.soul} | ${r.check} | ${r.refs.map(f).join(' | ')} | ${r.band ?? '-'} | ${f(r.cand)} | **${r.verdict}**${r.why ? ` (${r.why})` : ''} | ${f(r.candBaseline)} |`);
   out.push('');
   for (const n of res.notes) out.push(`Note: ${n}`, '');
-  const shown = res.rows.filter(r => all || r.verdict === 'worse' || r.verdict === 'inconclusive');
-  out.push(`## Side by side (${all ? 'all checks' : 'checks marked worse or inconclusive'})`, '');
-  if (!shown.length) out.push('No check got worse beyond the band.', '');
+  const shown = res.rows.filter(r => all || ['worse', 'inconclusive', 'too-noisy'].includes(r.verdict));
+  out.push(`## Side by side (${all ? 'all checks' : 'checks marked worse, inconclusive or too-noisy'})`, '');
+  if (!shown.length) out.push('No check got worse beyond the band, and none was inconclusive.', '');
   for (const r of shown) {
-    out.push(`### ${r.soul} / ${r.check}: ${r.verdict} (${f(r.ref)} → ${f(r.cand)})`, '');
-    const q = (r.ref || r.cand).replies[0];
+    const refRow = r.refs[0];
+    out.push(`### ${r.soul} / ${r.check}: ${r.verdict} (references ${r.refs.map(f).join(', ')} → candidate ${f(r.cand)}, band ${r.band ?? '-'})`, '');
+    const q = (refRow || r.cand || { replies: [] }).replies[0];
     out.push(`**Question:** ${md(q && q.question)}`, '');
-    const n = Math.max(r.ref ? r.ref.replies.length : 0, r.cand ? r.cand.replies.length : 0);
+    const n = Math.max(refRow ? refRow.replies.length : 0, r.cand ? r.cand.replies.length : 0);
     for (let i = 0; i < n; i++) {
-      out.push(replyBlock(`Reference (${ref.subject_model})`, r.ref && r.ref.replies[i]));
+      out.push(replyBlock(`Reference 1 (${ref.subject_model})`, refRow && refRow.replies[i]));
       out.push(replyBlock(`Candidate (${cand.subject_model})`, r.cand && r.cand.replies[i]));
       out.push('---', '');
     }
@@ -144,4 +123,4 @@ function report(ref, cand, rule, res, { all = false } = {}) {
   return out.join('\n');
 }
 
-module.exports = { readRun, readRule, mismatches, compare, verdictTable, report };
+module.exports = { readRun, mismatches, compare, verdictTable, report };

@@ -169,40 +169,41 @@ When the model under a soul changes, its voice can drift while its name and purp
 Try it now, with no model and no cost, on the committed demo. In the reference, a soul answers a quiet-night question sparely; in the candidate she gushes and adds a kiss emoji:
 
 ```sh
-node evals/compare.js --reference evals/fixtures/if1/demo/reference --candidate evals/fixtures/if1/demo/candidate \
-  --rule evals/fixtures/if1/rule-fixture.json --out /tmp/demo-report.md
+node evals/compare.js --reference evals/fixtures/if1/demo/reference --reference evals/fixtures/if1/demo/reference-rerun \
+  --candidate evals/fixtures/if1/demo/candidate --out /tmp/demo-report.md
 ```
 
-It prints one line per check (`tone-quiet  3/3  0/3  1  WORSE`, the rest `SAME`), exits 1 because a check got worse, and writes `/tmp/demo-report.md`. Open the report: the `tone-quiet` section shows both replies to "It's quiet tonight..." and why each passed or failed.
+It prints one line per check (`tone-quiet  5/5 5/5  0  0/5  WORSE`, the rest `SAME`), exits 1 because a check got worse, and writes `/tmp/demo-report.md`. Open the report: the `tone-quiet` section shows both replies to "It's quiet tonight..." and why each passed or failed.
 
 For real runs:
 
-1. Run the reference model, then run it again with the same options. Two runs of the same setup show how much the pass counts swing by chance (the noise band).
+1. Run the reference model twice with the same options (`--repeats 5`). The two runs show how much the pass counts swing by chance: the noise band.
 2. Run the candidate model with the same options: same judge, same repeats, same soul delivery, same keys.
 3. Compare:
 
 ```sh
-node evals/compare.js --reference evals/runs/<reference> --candidate evals/runs/<candidate> --rule <rule.json>
+node evals/compare.js --reference evals/runs/<ref-1> --reference evals/runs/<ref-2> --candidate evals/runs/<candidate>
 ```
 
-**The rule.** A check is **worse** when the reference passed more times than the candidate by more than the band: `reference passes - candidate passes > band`. **Better** is the reverse, and anything within the band is **same**. The band and how errored calls count come from a rule file written before the candidate run is looked at, so the threshold can't be tuned to the result. `evals/fixtures/if1/rule-fixture.json` shows the format; it is a test fixture, not a real threshold.
+**The rule** is the evals area's, pre-registered before any paid run (`evals/rule.js`, note N-e-rule-prereg), so the threshold can't be tuned to the result. Per soul and check, in the soul condition:
 
-```json
-{ "id": "...", "source": "the note that pre-registers it", "statistic": "pass_drop",
-  "band": { "default": 1, "by_check": { "tone-quiet": 2 } }, "conditions": ["soul"], "errors": "flag" }
-```
+- **band** = the largest swing in passes between the reference runs, measured, never assumed;
+- **worse** = the candidate passed fewer times than the *worst* reference run, by more than the band; **better** is the reverse;
+- **inconclusive** = a compared row had an errored call, a different repeat count, or was missing. An errored call is never counted as a pass or a fail;
+- **too-noisy** = the band is 2 or more, so the check can't be judged at this repeat count;
+- **same** = otherwise.
 
-`errors: "flag"` keeps the verdict and marks rows that had errored calls; `"inconclusive"` withholds the verdict for those rows. An errored call is never counted as a pass.
+The no-soul baseline is shown next to each verdict but doesn't decide it.
 
 | Option | Meaning |
 |---|---|
-| `--reference DIR`, `--candidate DIR` | run folders holding `if1.json` (required) |
-| `--rule FILE` | the regression rule and noise band (required) |
+| `--reference DIR` | a reference run folder holding `if1.json`; give it at least twice (runs of one setup on the reference model) |
+| `--candidate DIR` | the run to judge (required) |
 | `--out FILE` | the report (default `<candidate>/report.md`) |
-| `--all` | show every check side by side, not only those marked worse or inconclusive |
+| `--all` | show every check side by side, not only those marked worse, inconclusive or too-noisy |
 | `--allow-soul-change` | compare runs whose `SOUL.md` differs (a soul-edit comparison; noted in the report) |
 | `--allow-key-change` | compare runs whose check text or labels differ |
 
-Compare refuses (exit 2, no report) two runs that weren't made the same way: a different soul delivery, judge model or repeat count, a changed check or label, or a changed `SOUL.md`, unless you allow it. It exits 1 when any check is worse and 0 otherwise.
+Compare refuses (exit 2, no report) fewer than two reference runs, reference runs on different models, and runs that weren't made the same way: a different soul delivery, judge model or repeat count, a changed check or label, or a changed `SOUL.md`, unless you allow it. It exits 1 when any check is worse and 0 otherwise.
 
 Commit the records: each run's `setup.json`, `if1.json`, `results.json` and `summary.txt`, plus the report. Raw call files stay outside the repo.

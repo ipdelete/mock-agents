@@ -19,7 +19,7 @@ const HELP = `usage: node evals/run.js --model <subject> --judge-model <judge> [
   --soul-delivery D   cwd-file (default, the README way) or system-prompt
 
 Writes <run dir>/setup.json, if1.json, results.json and summary.txt (the records), and <raw dir>/calls/*.json and system-prompts.json (raw calls).
-Compare two runs with: node evals/compare.js --reference DIR --candidate DIR --rule FILE`;
+Compare runs with: node evals/compare.js --reference DIR --reference DIR --candidate DIR`;
 
 (async () => {
   let opts;
