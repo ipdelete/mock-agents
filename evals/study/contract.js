@@ -11,7 +11,7 @@
 const fs = require('node:fs');
 
 const norm = m => String(m || '').trim().toLowerCase().split('/').slice(-2).join('/');
-function check(file, { expectSystemPrompt = false, expectName } = {}) {
+function check(file, { expectSystemPrompt = false, expectName, allowNoJudge = false } = {}) {
   const r = JSON.parse(fs.readFileSync(file, 'utf8'));
   const fail = [];
   for (const k of ['harness', 'subject_model', 'judge_model', 'soul_delivery', 'rows']) if (r[k] === undefined) fail.push(`missing ${k}`);
@@ -36,7 +36,7 @@ function check(file, { expectSystemPrompt = false, expectName } = {}) {
     }
     if (expectName && row.check === 'name' && row.condition === 'soul' && !row.replies.every(x => new RegExp(expectName, 'i').test(x.reply))) fail.push(`LT1: soul name /${expectName}/ not in every name reply`);
   }
-  if (!judged) fail.push('LT2: no reply was graded by the judge');
+  if (!judged && !allowNoJudge) fail.push('LT2: no reply was graded by the judge');
   return { ok: fail.length === 0, fail, rows: (r.rows || []).length, replies };
 }
 
@@ -54,9 +54,9 @@ if (require.main === module) {
   let res;
   if (cmd === 'check') {
     const i = args.indexOf('--expect-name');
-    res = check(args[0], { expectSystemPrompt: args.includes('--expect-system-prompt'), expectName: i >= 0 ? args[i + 1] : undefined });
+    res = check(args[0], { expectSystemPrompt: args.includes('--expect-system-prompt'), expectName: i >= 0 ? args[i + 1] : undefined, allowNoJudge: args.includes('--allow-no-judge') });
   } else if (cmd === 'compare') res = compare(args[0], args[1]);
-  else { process.stderr.write('usage: contract.js check FILE [--expect-system-prompt] [--expect-name RE] | compare REF CAND\n'); process.exit(2); }
+  else { process.stderr.write('usage: contract.js check FILE [--expect-system-prompt] [--expect-name RE] [--allow-no-judge] | compare REF CAND\n'); process.exit(2); }
   process.stdout.write(JSON.stringify(res, null, 2) + '\n');
   process.exit(res.ok ? 0 : 1);
 }
