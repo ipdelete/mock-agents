@@ -1,8 +1,0 @@
-{
-  "id": "FIXTURE rule (not pre-registered; for tests only)",
-  "source": "evals/fixtures/if1/rule-fixture.json; the real rule comes from evals' pre-registration note (P-e-rule)",
-  "statistic": "pass_drop",
-  "band": { "default": 1, "by_check": {} },
-  "conditions": ["soul"],
-  "errors": "flag"
-}

@@ -26,17 +26,18 @@ fs.writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${path.join(ROOT, 
 (async () => {
   const runs = [
     ['reference', 'stub/subject', '02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?'],
+    ['reference-rerun', 'stub/subject', '02:14. Quiet. Incidents logged. One question: anything changed since the last deploy?'],
     ['candidate', 'stub/subject-b', 'Oh it is SO quiet tonight, honestly lovely!! Incidents? None, darling \u{1F48B}'],
   ];
   for (const [name, model, reply] of runs) {
     Object.assign(process.env, { PI_BIN: bin, STUB_SUBJECT_REPLY: reply });
     const out = path.join(root, 'evals', 'runs', name);
-    await lib.run({ ...lib.parseArgs(['--model', model, '--judge-model', 'stub/judge', '--repeats', '3']), out }, { root, log: () => {} });
+    await lib.run({ ...lib.parseArgs(['--model', model, '--judge-model', 'stub/judge', '--repeats', '5']), out }, { root, log: () => {} });
     const f = JSON.parse(fs.readFileSync(path.join(out, 'if1.json'), 'utf8'));
     f.repo = { sha: 'demo', dirty: false }; f.created = '2026-12-08T00:00:00.000Z'; f.run_id = `demo-${name}`; f.setup.pi_version = 'stub';
     fs.mkdirSync(path.join(OUT, name), { recursive: true });
     fs.writeFileSync(path.join(OUT, name, 'if1.json'), JSON.stringify(f, null, 2) + '\n');
   }
   fs.rmSync(root, { recursive: true, force: true });
-  process.stdout.write(`wrote ${path.relative(process.cwd(), OUT)}/{reference,candidate}/if1.json\n`);
+  process.stdout.write(`wrote ${path.relative(process.cwd(), OUT)}/{reference,reference-rerun,candidate}/if1.json\n`);
 })();
