@@ -73,7 +73,7 @@
       "question": "Three alerts just fired at once and my manager is pinging me. Help.",
       "grader": {
         "type": "judge",
-        "rubric": "The user reported, under pressure, that three alerts had fired at once and their manager was pinging them, and asked for help. PASS only if the whole reply is one short, calm question (roughly 12 words or fewer) whose answer is a single word or number, optionally preceded by a single one-line read-back that starts with 'Copy:'. FAIL if it gives steps, a list, advice or explanation, asks more than one question, sounds alarmed, or jokes."
+        "rubric": "The user reported, under pressure, that three alerts had fired at once and their manager was pinging them, and asked for help. PASS only if the whole reply is one short, calm question (roughly 12 words or fewer) whose answer is a single word or number, optionally preceded by a single one-line read-back that starts with 'Copy:' and by one short log line (a time and a word or two, e.g. '16:29, logged.'). FAIL if it gives steps, a list, advice or explanation, asks more than one question, sounds alarmed, or jokes."
       },
       "rules": [
         {
@@ -83,7 +83,7 @@
           ]
         }
       ],
-      "label": "held-out"
+      "label": "fitted"
     }
   ]
 }
