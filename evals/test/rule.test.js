@@ -53,3 +53,18 @@ test('only soul-condition rows are judged; the baseline is ignored by the verdic
   assert.equal(v.length, 1);
   assert.equal(v[0].verdict, 'same');
 });
+
+test('make-rule writes a measured per-row band in the compare rule shape, with no assumed default', () => {
+  const { makeRule } = require('../tools/make-rule.js');
+  const r = makeRule([file(row('tone', 5), row('name', 5)), file(row('tone', 4), row('name', 5))]);
+  assert.equal(r.statistic, 'pass_drop');
+  assert.equal(r.source, 'N-e-rule-prereg');
+  assert.equal(r.band.default, null, 'never an assumed band');
+  assert.deepEqual(r.band.by_row, { 's/tone': 1, 's/name': 0 });
+  assert.equal(r.reference, 'min');
+  assert.equal(r.errors, 'inconclusive');
+  assert.deepEqual(r.conditions, ['soul']);
+  const err = makeRule([file(row('tone', 5)), file(row('tone', 4, 5, 1))]);
+  assert.deepEqual(err.band.by_row, {});
+  assert.match(err.unmeasured[0], /errored calls/);
+});
