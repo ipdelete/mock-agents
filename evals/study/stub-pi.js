@@ -27,6 +27,8 @@ if (system) soul = fs.existsSync(system) ? fs.readFileSync(system, 'utf8') : sys
 else if (fs.existsSync(path.join(process.cwd(), 'SOUL.md'))) soul = fs.readFileSync(path.join(process.cwd(), 'SOUL.md'), 'utf8');
 const isJudge = messages.length === 1 && /RUBRIC:|<Rubric>/i.test(messages[0]);
 if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ kind: isJudge ? 'judge' : 'subject', model, system: system !== null, soul: soul !== null, messages }) + '\n');
+// STUB_FAIL_JUDGE=1: judge calls exit 1 (an errored call, for the IF1 n/error rule).
+if (isJudge && process.env.STUB_FAIL_JUDGE === '1') { process.stderr.write('stub judge failure\n'); process.exit(1); }
 const out = o => process.stdout.write(JSON.stringify(o) + '\n');
 const say = text => out({ type: 'message_end', message: { role: 'assistant', content: [{ type: 'text', text }], model, usage: { input: 1, output: 1 }, stopReason: 'stop' } });
 out({ type: 'session', version: 3, id: 'stub' });
