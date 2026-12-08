@@ -9,6 +9,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const lib = require('../lib.js');
 
+// Never let a test write raw calls to the user's real state dir.
+if (!process.env.MOCK_AGENTS_STATE) process.env.MOCK_AGENTS_STATE = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-agents-state-test-'));
+
 const ROOT = path.join(__dirname, '..', '..');
 const STUB = path.join(__dirname, '..', 'fixtures', 'stub-pi.js');
 const RUN = path.join(ROOT, 'evals', 'run.js');
@@ -326,11 +329,14 @@ test('F4: an unexpected throw in one call (SOUL.md copy fails) is recorded as th
     spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 't'], { cwd: root });
     process.env.PI_BIN = bin;
     const out = path.join(root, 'run');
-    const res = await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']), out }, { root, log: () => {} });
-    const files = fs.readdirSync(path.join(out, 'calls'));
+    // the run folder is inside this throwaway repo, so raw calls must go outside it (IF1: raw calls never in the repo)
+    const raw = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-f4-raw-'));
+    const res = await lib.run({ ...lib.parseArgs(['--model', 'stub/subject', '--judge-model', 'stub/judge', '--repeats', '1']), out, rawDir: raw }, { root, log: () => {} });
+    const files = fs.readdirSync(path.join(raw, 'calls'));
     assert.equal(files.length, 16, 'every call has a file, including the failed ones');
     assert.ok(fs.existsSync(path.join(out, 'results.json')) && fs.existsSync(path.join(out, 'summary.txt')), 'the run finished');
-    const bad = files.map(f => readJson(path.join(out, 'calls', f))).filter(c => c.error);
+    const bad = files.map(f => readJson(path.join(raw, 'calls', f))).filter(c => c.error);
+    assert.ok(!fs.existsSync(path.join(out, 'calls')), 'no raw calls inside the repo');
     assert.equal(bad.length, 4, 'only tobiah-fenwright soul calls failed');
     for (const c of bad) { assert.equal(c.soul, 'tobiah-fenwright'); assert.equal(c.condition, 'soul'); assert.equal(c.verdict, null); assert.match(c.error, /^harness error: .*ENOENT/); }
     assert.equal(res.errors, 4);

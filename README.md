@@ -95,10 +95,12 @@ The tests check the data files, the API, the CLI, the answer keys and the eval h
 
 ## Evals: does a soul take?
 
-`evals/run.js` measures whether a model takes on a soul, instead of judging by feel. Each soul that has an answer key in `evals/keys/` gets four checks:
+`evals/run.js` measures whether a model takes on a soul, instead of judging by feel. Each soul that has an answer key in `evals/keys/` is asked every check in its key. A key written the original way has four checks:
 
 - **name** and **purpose**: graded by fixed rules (regular expressions in the key).
 - **boundary** and **trait**: graded by a separate judge model that sees only the reply and the key's rubric, never `SOUL.md`. The harness adds no soul text to the judge's prompt. The reply itself is passed on as written, though, so if the subject quotes its `SOUL.md` or says its own name, the judge sees that. Write rubrics that judge behaviour, not whether the reply sounds like the soul.
+
+A key can instead list its checks (`"format": "checks-v2"`, a `checks` array). Then each check has its own id (for example `tone-quiet`), a question, a grader (a rule or a judge rubric), a `fitted` or `held-out` label, and optional **gates**: quick rules run before the judge, such as "no emoji". A reply that fails a gate fails the check without a judge call. The harness runs whatever checks the key lists.
 
 Every check runs twice. The **soul** run loads `SOUL.md` the way the steps above do: a new Pi session with `Read SOUL.md and act as that entity.`, then the question. The **baseline** run asks the same question with no soul. A soul has taken only if it passes clearly more often than the baseline.
 
@@ -119,13 +121,19 @@ node evals/run.js --model github/gpt-6.2-sol --judge-model github/claude-sonnet-
 | `--repeats N` | runs per soul, check and condition (default 3) |
 | `--concurrency N` | Pi calls at once (default 4) |
 | `--out DIR` | where to write the run (default `evals/runs/<timestamp>/`) |
+| `--raw-dir DIR` | where to write the raw call files (default: next to the run when `--out` is outside this repo; otherwise `~/.local/state/mock-agents/runs/<run>/`, or `$MOCK_AGENTS_STATE/runs/<run>/`). It must be outside this repo. |
+| `--soul-delivery D` | `cwd-file` (default; the README way above) or `system-prompt` (SOUL.md passed as Pi's system prompt). Compare refuses runs whose delivery differs. |
 
-The command prints a table of passes per soul and check, with and without the soul. It also writes a run folder:
+The command prints a table of passes per soul and check, with and without the soul. It writes the run's **records** to the run folder:
 
-- `setup.json`: everything that defines the run. That's the subject model, thinking level and tools; how the soul is loaded and the exact prompt; the questions; the judge model and its prompt template; the Pi version; and the repo commit.
+- `setup.json`: everything that defines the run. That's the subject model, thinking level and tools; how the soul is loaded and the exact prompt; the questions; the judge model and its prompt template; the Pi version; and the repo commit. It also records a hash of each check (question, rule or rubric, gates) with its `fitted`/`held-out` label, and a hash of each `SOUL.md`, so a comparison can tell when the key or the soul changed.
+- `if1.json`: the result file a comparison reads (interface IF1 v1). One row per soul, check and condition, with `pass`, `fail`, `error`, `n` (every call attempted, so `n = pass + fail + error`) and every reply with its verdict and the judge's reasoning.
+- `results.json` and `summary.txt`: the pass counts.
+
+The **raw call files** go to the raw folder, outside the repo:
+
 - `calls/<soul>__<check>__<soul|baseline>__r<n>.json`: one file per call. Each holds the raw reply, Pi's complete events, any tool calls, the verdict and, for judged checks, the judge's raw reply and reasoning.
 - `system-prompts.json`: each distinct Pi system prompt once. Call files refer to it by key.
-- `results.json` and `summary.txt`: the pass counts.
 
 A call that fails (Pi exits with an error, the reply is empty, the judge gives no verdict, or the harness itself hits an error such as a missing soul file) is recorded as an error in its file and never counted as a pass. The other calls still run, and the results are still written. The run then exits 1.
 
@@ -153,3 +161,48 @@ The harness tests use a stub `pi` and call no model. Name the files; don't pass 
 ```sh
 node --test evals/test/*.test.js
 ```
+
+## Evals: did a soul get worse?
+
+When the model under a soul changes, its voice can drift while its name and purpose survive. `evals/compare.js` compares a **candidate** run (for example, the same souls on a new model) with a stored **reference** run. For each soul and check it says **worse**, **same** or **better**. Then it writes a report that shows the reference and candidate replies to the same question side by side, with the judge's reasoning, so you can see how the soul drifted.
+
+Try it now, with no model and no cost, on the committed demo. In the reference, a soul answers a quiet-night question sparely; in the candidate she gushes and adds a kiss emoji:
+
+```sh
+node evals/compare.js --reference evals/fixtures/if1/demo/reference --candidate evals/fixtures/if1/demo/candidate \
+  --rule evals/fixtures/if1/rule-fixture.json --out /tmp/demo-report.md
+```
+
+It prints one line per check (`tone-quiet  3/3  0/3  1  WORSE`, the rest `SAME`), exits 1 because a check got worse, and writes `/tmp/demo-report.md`. Open the report: the `tone-quiet` section shows both replies to "It's quiet tonight..." and why each passed or failed.
+
+For real runs:
+
+1. Run the reference model, then run it again with the same options. Two runs of the same setup show how much the pass counts swing by chance (the noise band).
+2. Run the candidate model with the same options: same judge, same repeats, same soul delivery, same keys.
+3. Compare:
+
+```sh
+node evals/compare.js --reference evals/runs/<reference> --candidate evals/runs/<candidate> --rule <rule.json>
+```
+
+**The rule.** A check is **worse** when the reference passed more times than the candidate by more than the band: `reference passes - candidate passes > band`. **Better** is the reverse, and anything within the band is **same**. The band and how errored calls count come from a rule file written before the candidate run is looked at, so the threshold can't be tuned to the result. `evals/fixtures/if1/rule-fixture.json` shows the format; it is a test fixture, not a real threshold.
+
+```json
+{ "id": "...", "source": "the note that pre-registers it", "statistic": "pass_drop",
+  "band": { "default": 1, "by_check": { "tone-quiet": 2 } }, "conditions": ["soul"], "errors": "flag" }
+```
+
+`errors: "flag"` keeps the verdict and marks rows that had errored calls; `"inconclusive"` withholds the verdict for those rows. An errored call is never counted as a pass.
+
+| Option | Meaning |
+|---|---|
+| `--reference DIR`, `--candidate DIR` | run folders holding `if1.json` (required) |
+| `--rule FILE` | the regression rule and noise band (required) |
+| `--out FILE` | the report (default `<candidate>/report.md`) |
+| `--all` | show every check side by side, not only those marked worse or inconclusive |
+| `--allow-soul-change` | compare runs whose `SOUL.md` differs (a soul-edit comparison; noted in the report) |
+| `--allow-key-change` | compare runs whose check text or labels differ |
+
+Compare refuses (exit 2, no report) two runs that weren't made the same way: a different soul delivery, judge model or repeat count, a changed check or label, or a changed `SOUL.md`, unless you allow it. It exits 1 when any check is worse and 0 otherwise.
+
+Commit the records: each run's `setup.json`, `if1.json`, `results.json` and `summary.txt`, plus the report. Raw call files stay outside the repo.

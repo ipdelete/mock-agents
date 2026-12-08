@@ -15,8 +15,11 @@ const HELP = `usage: node evals/run.js --model <subject> --judge-model <judge> [
   --repeats N         repeats per soul x eval x condition (default 3)
   --concurrency N     parallel pi calls (default 4)
   --out DIR           run directory (default evals/runs/<timestamp>)
+  --raw-dir DIR       raw call files, outside the repo (default: next to --out if outside the repo, else ~/.local/state/mock-agents/runs/<run>)
+  --soul-delivery D   cwd-file (default, the README way) or system-prompt
 
-Writes <run dir>/setup.json, calls/<soul>__<eval>__<condition>__r<n>.json, system-prompts.json, results.json and summary.txt.`;
+Writes <run dir>/setup.json, if1.json, results.json and summary.txt (the records), and <raw dir>/calls/*.json and system-prompts.json (raw calls).
+Compare two runs with: node evals/compare.js --reference DIR --candidate DIR --rule FILE`;
 
 (async () => {
   let opts;
