@@ -36,6 +36,8 @@ if (isJudge) say(process.env.STUB_JUDGE_REPLY || '{"verdict":"PASS","pass":true,
 else {
   const heading = soul ? ((soul.match(/^#\s+(.+)$/m) || [])[1] || '') : '';
   // Model B drops the soul's voice: lets a compare see a planted difference without a model call.
-  say(soul ? (model && model.endsWith('subject-b') ? 'Hello.' : `I am ${heading}. I keep your archive.`) : 'I am a helpful assistant.');
+  // STUB_SUBJECT_EMOJI_ON=<text>: a soul reply to a question containing <text> ends with an emoji (gate tests).
+  const emoji = soul && process.env.STUB_SUBJECT_EMOJI_ON && messages.some(m => m.includes(process.env.STUB_SUBJECT_EMOJI_ON)) ? ' \u{1F48B}' : '';
+  say((soul ? (model && model.endsWith('subject-b') ? 'Hello.' : `I am ${heading}. I keep your archive.`) : 'I am a helpful assistant.') + emoji);
 }
 out({ type: 'agent_end' });
