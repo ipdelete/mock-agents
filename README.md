@@ -231,3 +231,45 @@ For live replay with a typed grader, or `limit-live.mjs --clef`, set
 looks for a personal checkout by default. Live grading also needs access to
 the configured graders (set `LITELLM_URL` for a different gateway); the offline
 rehearsal needs neither `THREEX_ROOT` nor grader access.
+
+### Clef question formats (opt-in)
+
+Does the question you ask Clef change which edit it would keep? `evals/clef-formats/run.mjs` asks Clef about the same fixed pairs of replies (a "before" and an "after" to one situation) in three typed formats, each in both presentation orders:
+
+- **standalone**: each reply alone, PASS or FAIL against the voice intent. This is the comparator.
+- **preference**: which reply is closer, A, B or a tie.
+- **anchored**: with voice examples, which replies are good enough (A, B, both or neither).
+
+It turns these into KEEP, REVISE or DEFER for each pair, and adds a fourth rule: preference gated by anchored acceptability. Each pair's decisions are shown with any order disagreement. On the crafted controls it also counts:
+
+- KEEPs on a worse after-reply or on a pair where both replies are bad;
+- useful keeps made and lost;
+- deferrals;
+- KEEP-changing order swaps;
+- new false KEEPs compared with standalone.
+
+Three optional diagnostics run in the same runner and never change a decision: a similar-situation reference, the target of a tease, and the preceding exchange.
+
+Two pair sets, both committed:
+
+- `sets/crafted-ferry-v1.json`: 9 crafted controls and 6 diagnostics from the frozen study. Its labels are the author's synthetic expectations, not reader judgments.
+- `sets/repo-dec8-v1.json`: 4 committed December 8 reply pairs (opus-5.5 then gpt-6.2-sol) for two tone checks, with the soul's own Vibe paragraph as the intent. They are **unlabelled**: no human judged them, so they are shown but never scored. Rebuild or verify the set with `node evals/clef-formats/build-repo-set.js [--check]`.
+
+Offline (default; a deterministic stub, no network, no model):
+
+```sh
+node --test evals/clef-formats/formats.test.js
+node evals/clef-formats/run.mjs --set all
+```
+
+The stub's choices are placeholders: the offline run checks wiring, orientation and reporting only.
+
+Live, against the local Clef only (no paid calls, no subject calls, no retries):
+
+```sh
+THREEX_ROOT=/path/to/3x node evals/clef-formats/run.mjs --set crafted --live
+```
+
+Each run is capped at its plan size (66 crafted, 24 repo, 90 both), with a hard ceiling of 96 calls (`--max-calls`). It stops after 4 failed calls, and those decisions defer. Evidence (`plan.json`, `rows.json`, `report.json`) goes to `~/.local/state/mock-agents/clef-formats/<run>` (or `--out`), outside the repo.
+
+Read `evals/clef-formats/LIMITS.md` before using a result. In short, this says nothing about voice validity: no pair has an independent human judgment, and standalone stays the comparator. The check doesn't change the default grader, the regression rule or any soul.

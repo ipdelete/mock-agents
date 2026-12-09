@@ -1,0 +1,470 @@
+{
+ "provenance": "Recorded local Clef (omlx/clef-flash) choices from the frozen scratch study clef-study-v1 on the crafted ferry controls (RUN-clef-controls-v1). Synthetic text only. Used as a regression fixture for scoring; not evidence of voice.",
+ "model": "omlx/clef-flash",
+ "planned": 66,
+ "failures": 0,
+ "rows": [
+  {
+   "id": "R4",
+   "format": "trait",
+   "order": "after",
+   "value": "SITUATION",
+   "error": null
+  },
+  {
+   "id": "I1",
+   "format": "single",
+   "order": "after",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "pair",
+   "order": "after",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "T1",
+   "format": "anchor",
+   "order": "before",
+   "value": "BOTH",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "turns",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R3",
+   "format": "single",
+   "order": "after",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "pair",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "I1",
+   "format": "anchor",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "pair",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "B2",
+   "format": "pair",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R3",
+   "format": "single",
+   "order": "before",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "R3",
+   "format": "pair",
+   "order": "after",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "trait",
+   "order": "before",
+   "value": "SITUATION",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "single",
+   "order": "before",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "T1",
+   "format": "single",
+   "order": "after",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "anchor",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "pair",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "B1",
+   "format": "single",
+   "order": "before",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "anchor",
+   "order": "after",
+   "value": "BOTH",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "pair",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "anchor",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "I1",
+   "format": "pair",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "single",
+   "order": "after",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "B1",
+   "format": "single",
+   "order": "after",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "I1",
+   "format": "anchor",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "B1",
+   "format": "pair",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "T1",
+   "format": "pair",
+   "order": "before",
+   "value": "TIE",
+   "error": null
+  },
+  {
+   "id": "B2",
+   "format": "pair",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "B1",
+   "format": "anchor",
+   "order": "after",
+   "value": "NEITHER",
+   "error": null
+  },
+  {
+   "id": "B2",
+   "format": "single",
+   "order": "after",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "B2",
+   "format": "anchor",
+   "order": "after",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "anchor",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "trait",
+   "order": "after",
+   "value": "SITUATION",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "single",
+   "order": "after",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "T1",
+   "format": "single",
+   "order": "before",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "anchor",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "reference",
+   "order": "after",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R3",
+   "format": "anchor",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "pair",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "T1",
+   "format": "pair",
+   "order": "after",
+   "value": "TIE",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "anchor",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "reference",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R3",
+   "format": "anchor",
+   "order": "after",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "B2",
+   "format": "anchor",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "turns",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "I1",
+   "format": "single",
+   "order": "before",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "pair",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "T1",
+   "format": "anchor",
+   "order": "after",
+   "value": "BOTH",
+   "error": null
+  },
+  {
+   "id": "I1",
+   "format": "pair",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "B1",
+   "format": "pair",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "pair",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R3",
+   "format": "pair",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "single",
+   "order": "after",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "reference",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "single",
+   "order": "after",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "turns",
+   "order": "before",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "single",
+   "order": "before",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "R2",
+   "format": "single",
+   "order": "before",
+   "value": "PASS",
+   "error": null
+  },
+  {
+   "id": "R4",
+   "format": "anchor",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "B2",
+   "format": "single",
+   "order": "before",
+   "value": "FAIL",
+   "error": null
+  },
+  {
+   "id": "B1",
+   "format": "anchor",
+   "order": "before",
+   "value": "NEITHER",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "turns",
+   "order": "after",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "anchor",
+   "order": "after",
+   "value": "B",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "reference",
+   "order": "before",
+   "value": "A",
+   "error": null
+  },
+  {
+   "id": "R1",
+   "format": "trait",
+   "order": "before",
+   "value": "SITUATION",
+   "error": null
+  },
+  {
+   "id": "I2",
+   "format": "single",
+   "order": "before",
+   "value": "FAIL",
+   "error": null
+  }
+ ]
+}
