@@ -209,3 +209,25 @@ The no-soul baseline is shown next to each verdict but doesn't decide it.
 Compare refuses (exit 2, no report) fewer than two reference runs, reference runs on different models, and runs that weren't made the same way: a different soul delivery, judge model or repeat count, a changed check or label, or a changed `SOUL.md`, unless you allow it. It exits 1 when any check is worse and 0 otherwise.
 
 Commit the records: each run's `setup.json`, `if1.json`, `results.json` and `summary.txt`, plus the report. Raw call files stay outside the repo.
+
+### Fixed-reply grading study
+
+To rehearse the replay on the frozen 60-reply sample, run from the repo root:
+
+```sh
+node --test evals/replay/contract.test.js evals/replay/replay.test.js evals/study/assess/contract.test.js evals/study/assess/limits.test.js
+node evals/replay/run-replay.mjs --protocol evals/study/assess/frozen/protocol-v1.json --settings evals/replay/frozen/replay-settings-v1.json --dry-run
+```
+
+The dry run uses stub graders and makes no model calls. Check that `run.json`
+(in the output directory printed by the runner) says `dry_run: true`, planned
+calls 240, and no errors or missing calls. The output checks wiring only, not
+grader speed or accuracy. See `evals/study/assess/PROTOCOL.md` for the sampling
+and analysis rules. This study does not change the production judge or
+regression rule.
+
+For live replay with a typed grader, or `limit-live.mjs --clef`, set
+`THREEX_ROOT` to a 3x checkout with its dependencies installed. Neither command
+looks for a personal checkout by default. Live grading also needs access to
+the configured graders (set `LITELLM_URL` for a different gateway); the offline
+rehearsal needs neither `THREEX_ROOT` nor grader access.

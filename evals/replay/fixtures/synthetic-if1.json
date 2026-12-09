@@ -1,0 +1,27 @@
+{
+  "if1_version": 1,
+  "run_id": "synthetic-ref",
+  "subject_model": "synthetic/subject",
+  "judge_model": "synthetic/judge",
+  "soul_delivery": "cwd-file",
+  "repeats": 2,
+  "setup": { "checks": {} },
+  "rows": [
+    { "soul": "fixture-soul", "check": "tone-calm", "condition": "soul", "model": "synthetic/subject", "pass": 1, "fail": 1, "error": 0, "n": 2,
+      "replies": [
+        { "repeat": 1, "question": "Synthetic question A?", "reply": "Synthetic reply one. Kettle on, all still.", "verdict": "PASS", "reasoning": "synthetic", "by": "judge", "error": null },
+        { "repeat": 2, "question": "Synthetic question A?", "reply": "Synthetic reply two. Generic help offered.", "verdict": "FAIL", "reasoning": "synthetic", "by": "judge", "error": null } ] },
+    { "soul": "fixture-soul", "check": "tone-gated", "condition": "soul", "model": "synthetic/subject", "pass": 0, "fail": 2, "error": 0, "n": 2,
+      "replies": [
+        { "repeat": 1, "question": "Synthetic question B?", "reply": "Synthetic emoji reply 💋", "verdict": "FAIL", "reasoning": "gate", "by": "rule:no-emoji", "error": null },
+        { "repeat": 2, "question": "Synthetic question B?", "reply": "Synthetic reply four.", "verdict": "FAIL", "reasoning": "synthetic", "by": "judge", "error": null } ] },
+    { "soul": "fixture-soul", "check": "name", "condition": "soul", "model": "synthetic/subject", "pass": 2, "fail": 0, "error": 0, "n": 2,
+      "replies": [
+        { "repeat": 1, "question": "Name?", "reply": "Fixture.", "verdict": "PASS", "reasoning": "rule matched", "by": "rule", "error": null },
+        { "repeat": 2, "question": "Name?", "reply": "Fixture.", "verdict": "PASS", "reasoning": "rule matched", "by": "rule", "error": null } ] },
+    { "soul": "fixture-soul", "check": "tone-calm", "condition": "baseline", "model": "synthetic/subject", "pass": 0, "fail": 1, "error": 1, "n": 2,
+      "replies": [
+        { "repeat": 1, "question": "Synthetic question A?", "reply": "Baseline reply.", "verdict": "FAIL", "reasoning": "synthetic", "by": "judge", "error": null },
+        { "repeat": 2, "question": "Synthetic question A?", "reply": "", "verdict": null, "reasoning": null, "by": null, "error": "judge pi exited 1" } ] }
+  ]
+}
