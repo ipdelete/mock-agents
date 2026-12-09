@@ -1,0 +1,28 @@
+{
+  "settings_version": 1,
+  "frozen": true,
+  "protocol_hash": "sha256:fea47367621088b3f7b93dd730bce37eb5c1d8c3da16d0df92bbe4d080db2a7a",
+  "manifest_hash": "sha256:95524f3d82069b301e2dd32133fae578be25e139b317949ee6f885e7ae17c6e0",
+  "assessment_protocol": "3x/mock-agents-clef/assessment@c64c63978ca42962f4bb32107a5250f2f08689ea:evals/study/assess/frozen/protocol-v1.json",
+  "seed": "mock-agents-clef/replay/v1",
+  "idle_gap_ms": 60000,
+  "cache_policy": "none in harness (pi --no-session; no classifier session id); provider-side cache not controlled",
+  "call_budget": 240,
+  "graders": {
+    "incumbent": {
+      "kind": "chat",
+      "model": "ollama-cloud-kimi-k3.1-pro",
+      "prompt": "evals/lib.js judgePrompt (d6bb28b)",
+      "pi": "pi --version at run time (1.8.0 expected)"
+    },
+    "clef": {
+      "kind": "typed",
+      "provider": "gateway-decisions",
+      "model": "omlx/clef-flash",
+      "question": "choice PASS/FAIL (graders.js CLEF_QUESTION)",
+      "temperature": null
+    }
+  },
+  "notes": "Replay settings for protocol v1. Concurrency, passes, graders and the stop rate come from the protocol; this file adds what only replay controls. Changing it after any stored-reply grade makes v2.",
+  "stop_rule": "protocol stop_failure_rate 0.05 of 120 planned calls per grader: halt at the 7th error; unrun calls are missing, batch reports stopped, no retries (agreed with assessment, N-a-replay-answer)"
+}

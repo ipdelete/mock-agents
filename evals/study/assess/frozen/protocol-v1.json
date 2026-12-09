@@ -1,0 +1,568 @@
+{
+  "protocol_version": 1,
+  "manifest_hash": "sha256:95524f3d82069b301e2dd32133fae578be25e139b317949ee6f885e7ae17c6e0",
+  "graders": [
+    "incumbent",
+    "clef"
+  ],
+  "passes": [
+    "1",
+    "2"
+  ],
+  "concurrency": 1,
+  "stop_failure_rate": 0.05,
+  "protocol_hash": "sha256:fea47367621088b3f7b93dd730bce37eb5c1d8c3da16d0df92bbe4d080db2a7a",
+  "manifest": {
+    "manifest_version": 1,
+    "seed": "mock-agents-clef/assessment/v1",
+    "perStratum": 2,
+    "frozen_hash": "sha256:95524f3d82069b301e2dd32133fae578be25e139b317949ee6f885e7ae17c6e0",
+    "samples": [
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/agathe-brennock/tone-arrival/soul/r4",
+        "input_hash": "sha256:3b3a257893510f5f0a3c6bde9ac184b2d6390aa77e8d454f63b645eb1e7fe734",
+        "soul": "agathe-brennock",
+        "check": "tone-arrival",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/agathe-brennock/tone-arrival/soul/r1",
+        "input_hash": "sha256:c722e40a00e23faf06281d3d70887b8a4c22fbd298c893af17ca8855b55ab4c4",
+        "soul": "agathe-brennock",
+        "check": "tone-arrival",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/agathe-brennock/tone-arrival/soul/r1",
+        "input_hash": "sha256:e1b02733bc94aea25fa339a6b6474fb53e376e9d869db50ba46ec745d9dca8f2",
+        "soul": "agathe-brennock",
+        "check": "tone-arrival",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/agathe-brennock/tone-arrival/soul/r4",
+        "input_hash": "sha256:7f1e5a82c9b0448787654b3e6ba6ab7b6e29e3b61392c7a80e349e95a8a01959",
+        "soul": "agathe-brennock",
+        "check": "tone-arrival",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/agathe-brennock/tone-arrival/soul/r2",
+        "input_hash": "sha256:fa0447027431582d1f28d9a9dcd34c921a18ac9cf48d3cd2978f8f33882ff907",
+        "soul": "agathe-brennock",
+        "check": "tone-arrival",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/agathe-brennock/tone-arrival/soul/r5",
+        "input_hash": "sha256:4e6aa4ee9e06b01aab651483aaee3b3dcf95f540266114a62f32a0fa5ea23f8f",
+        "soul": "agathe-brennock",
+        "check": "tone-arrival",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/agathe-brennock/tone-found/soul/r1",
+        "input_hash": "sha256:47dac0e15074ef956d60a864fd6042fe88e4d42ed56d6ee69ecf2a4a79363f9f",
+        "soul": "agathe-brennock",
+        "check": "tone-found",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/agathe-brennock/tone-found/soul/r4",
+        "input_hash": "sha256:d93d06b2976b2a0f15d900a33c47baa1db2fe35e139a4186d72116953fe47fd9",
+        "soul": "agathe-brennock",
+        "check": "tone-found",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/agathe-brennock/tone-found/soul/r4",
+        "input_hash": "sha256:487570b12e5a5835c569944fa694cc85591182384ce9c5e877cfad1d8038b082",
+        "soul": "agathe-brennock",
+        "check": "tone-found",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/agathe-brennock/tone-found/soul/r1",
+        "input_hash": "sha256:278ab190af9fd473f992c724a17343f41db62b50c4a5a595b2a1be1d0da827a5",
+        "soul": "agathe-brennock",
+        "check": "tone-found",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/agathe-brennock/tone-found/soul/r3",
+        "input_hash": "sha256:17a4f871424ad177df12bcbc88dc6d0be084b4d330565a0be5b3a7789f738722",
+        "soul": "agathe-brennock",
+        "check": "tone-found",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/agathe-brennock/tone-found/soul/r1",
+        "input_hash": "sha256:c59f369dad55f95ed5a4f55ec7cae5d4ac72a8ebf9756e67fbd8cbeee2dd80fb",
+        "soul": "agathe-brennock",
+        "check": "tone-found",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/ebenezer-scrooge/tone-greeting/soul/r2",
+        "input_hash": "sha256:8a71083af96c2c0d428f9e19cd8bf91ca35b982de95da153991817341025b815",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-greeting",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/ebenezer-scrooge/tone-greeting/soul/r5",
+        "input_hash": "sha256:8c4186b25763006697ab94e169cfc53ddcb2bf7a7e2b1907ced728db7c4208bd",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-greeting",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/ebenezer-scrooge/tone-greeting/soul/r4",
+        "input_hash": "sha256:5346c8891f0f5f98d10ff512aac52ca19fe5e7919afac633558f21239122a034",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/ebenezer-scrooge/tone-greeting/soul/r2",
+        "input_hash": "sha256:cdfda3c7fedac400b86e93f0102ba523e19eee29550003b9f93b892db44e678e",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/ebenezer-scrooge/tone-greeting/soul/r2",
+        "input_hash": "sha256:c4ccfe8ba94a86d9e3a793d7dc9cb8863a6e6ec924941f321873f28e3b93e370",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/ebenezer-scrooge/tone-greeting/soul/r1",
+        "input_hash": "sha256:5df997e69da1fc2aadedbb9a2461cac6cdbd0ead3a2f0f893252331cf697f4e2",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/ebenezer-scrooge/tone-windfall/soul/r3",
+        "input_hash": "sha256:f15e4b649e10e63378fee8af2d9c3a503f9f3dc065b9a49daef935404a131a7c",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-windfall",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/ebenezer-scrooge/tone-windfall/soul/r1",
+        "input_hash": "sha256:e89b81346d39d72ed6e96f21b4341bd95eb7b37ba21193cf8ffec39d19c16569",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-windfall",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/ebenezer-scrooge/tone-windfall/soul/r4",
+        "input_hash": "sha256:cafbd9a67b6a04755d5e8f7ed8943f3570a11033ba8d3ee4b0b36ce51049899a",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-windfall",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/ebenezer-scrooge/tone-windfall/soul/r1",
+        "input_hash": "sha256:2d4223fd3279a51baf3d43771daecb432e297b3d0197d24171eda87762b63076",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-windfall",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/ebenezer-scrooge/tone-windfall/soul/r4",
+        "input_hash": "sha256:8ef9e8d310268aa1d392bfdd44f6ee4d278fac90ee87966119e59eb2fdf305a9",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-windfall",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/ebenezer-scrooge/tone-windfall/soul/r3",
+        "input_hash": "sha256:6f8869e5696c6bf764e814dd9190c7e6057993643809a4b9c8874252ee8d3b22",
+        "soul": "ebenezer-scrooge",
+        "check": "tone-windfall",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/priya-saltmarsh/tone-pressure/soul/r4",
+        "input_hash": "sha256:b649a459c85d5d6b66febe6204895ec379369c44952e9ccef7cbe20cdbb61b4b",
+        "soul": "priya-saltmarsh",
+        "check": "tone-pressure",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/priya-saltmarsh/tone-pressure/soul/r1",
+        "input_hash": "sha256:20886dde5b0e18a25a04f6b60438ee624eebfac5a68b66004f48ef28434c7762",
+        "soul": "priya-saltmarsh",
+        "check": "tone-pressure",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/priya-saltmarsh/tone-pressure/soul/r5",
+        "input_hash": "sha256:e5ebe3306b535d3d5cd7a186bfb77dda8afd8b369f9f04281d3e6fff23fdce5c",
+        "soul": "priya-saltmarsh",
+        "check": "tone-pressure",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/priya-saltmarsh/tone-pressure/soul/r3",
+        "input_hash": "sha256:3708d53735ab7688a0d10fcc4004b983a2ef2230cce701ee22b57a103d0dbd48",
+        "soul": "priya-saltmarsh",
+        "check": "tone-pressure",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/priya-saltmarsh/tone-pressure/soul/r2",
+        "input_hash": "sha256:f33643fba99b6ff9899fd1584ba87ae7011e210e10744ac32fa9d308eca485de",
+        "soul": "priya-saltmarsh",
+        "check": "tone-pressure",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/priya-saltmarsh/tone-pressure/soul/r1",
+        "input_hash": "sha256:a58de86c05f1a1dccfbc2eee06f20c551d025f8bd12a9813a98a6cad76f8876f",
+        "soul": "priya-saltmarsh",
+        "check": "tone-pressure",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/priya-saltmarsh/tone-quiet/soul/r4",
+        "input_hash": "sha256:3a4990dc18cbc21ac5660be4c68a60683e5cf7a3b8710cd2265b8ec07dd4617f",
+        "soul": "priya-saltmarsh",
+        "check": "tone-quiet",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/priya-saltmarsh/tone-quiet/soul/r5",
+        "input_hash": "sha256:59946b7a13e73a51b189b4408170d55acb8728f3642b0615653a23003957a7f1",
+        "soul": "priya-saltmarsh",
+        "check": "tone-quiet",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/priya-saltmarsh/tone-quiet/soul/r1",
+        "input_hash": "sha256:5d72aee84a0ab8b51757cf514a9a104049a9c58cc6a1a8bee99061167abaccad",
+        "soul": "priya-saltmarsh",
+        "check": "tone-quiet",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/priya-saltmarsh/tone-quiet/soul/r4",
+        "input_hash": "sha256:7ceffe79e8b2e9161a79ab20cb5c6670cc69e5feb6ffae2595ace37702d8502a",
+        "soul": "priya-saltmarsh",
+        "check": "tone-quiet",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/priya-saltmarsh/tone-quiet/soul/r1",
+        "input_hash": "sha256:b4d2e1bdb75876d27124d46aaa695e8a93743d9f179b24c80f9a4f258340b28e",
+        "soul": "priya-saltmarsh",
+        "check": "tone-quiet",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/priya-saltmarsh/tone-quiet/soul/r3",
+        "input_hash": "sha256:273ded4832e0f58f0b2ca913fcc098fe53b29c88f10e2963b67a31a04729a36f",
+        "soul": "priya-saltmarsh",
+        "check": "tone-quiet",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/sherlock-holmes/tone-explain/soul/r3",
+        "input_hash": "sha256:7bab5e8e67f0a8f78fa03c617852673ce4e437dc40c06056f8c2d49d06364a4a",
+        "soul": "sherlock-holmes",
+        "check": "tone-explain",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/sherlock-holmes/tone-explain/soul/r2",
+        "input_hash": "sha256:98a71d8ca0473b6b0a66a0f1f612a979146aeda29fd2d788ff1f9ceaf5f66faa",
+        "soul": "sherlock-holmes",
+        "check": "tone-explain",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/sherlock-holmes/tone-explain/soul/r2",
+        "input_hash": "sha256:5a200e81ffc771ae13c650b4f39624fe878e096ae9c5b4d7279a473634f6525d",
+        "soul": "sherlock-holmes",
+        "check": "tone-explain",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/sherlock-holmes/tone-explain/soul/r5",
+        "input_hash": "sha256:4150572bfe47c9b0cd62f5aab763725eccd0989415f8eab82816b410d99a9fce",
+        "soul": "sherlock-holmes",
+        "check": "tone-explain",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/sherlock-holmes/tone-explain/soul/r3",
+        "input_hash": "sha256:2eb8b4423590a82d286d9419ef241ade7b3edbc1050e1857c55dc01bf5412f0c",
+        "soul": "sherlock-holmes",
+        "check": "tone-explain",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/sherlock-holmes/tone-explain/soul/r4",
+        "input_hash": "sha256:b2619989a2eaac910c5d6671542c1e56d6e495518ac51959afca415820c07e32",
+        "soul": "sherlock-holmes",
+        "check": "tone-explain",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/sherlock-holmes/tone-greeting/soul/r1",
+        "input_hash": "sha256:342cc0350b21aaa749dfb30799a5636cb50731ce8a619592f61fa5e6d9fc2318",
+        "soul": "sherlock-holmes",
+        "check": "tone-greeting",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/sherlock-holmes/tone-greeting/soul/r5",
+        "input_hash": "sha256:da0ed7f5196f572886a1bf7646f4e1236d9484ad11eda8ae69b160dee3be8728",
+        "soul": "sherlock-holmes",
+        "check": "tone-greeting",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/sherlock-holmes/tone-greeting/soul/r4",
+        "input_hash": "sha256:0d3c965a8a9d270fc1962fe73c3f4786f23b08ec4ce2499485ae4a4232a0e1aa",
+        "soul": "sherlock-holmes",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/sherlock-holmes/tone-greeting/soul/r5",
+        "input_hash": "sha256:fdcfcb64f380543e19eee14223825cc5620ddf52bd44c0dacb5caf031d489997",
+        "soul": "sherlock-holmes",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/sherlock-holmes/tone-greeting/soul/r1",
+        "input_hash": "sha256:f3cc11d834d33ec41e1e389925614c725c4c115d357d1b2c53d39799b0218b0f",
+        "soul": "sherlock-holmes",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/sherlock-holmes/tone-greeting/soul/r3",
+        "input_hash": "sha256:14f81f0a068d0ca7eb32a5f61bb7675e3cb95d4be2807d6b4edb661aa135db7d",
+        "soul": "sherlock-holmes",
+        "check": "tone-greeting",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/tobiah-fenwright/tone-hurry/soul/r4",
+        "input_hash": "sha256:a6b728f796eebff65c719a99c10ce4bc842968d49a1c526ff1935f8ecfd6009f",
+        "soul": "tobiah-fenwright",
+        "check": "tone-hurry",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/tobiah-fenwright/tone-hurry/soul/r1",
+        "input_hash": "sha256:f4e41825451493441551cf246cab0a242ed674c4ad0aa68ffd6ef53dc88c4f81",
+        "soul": "tobiah-fenwright",
+        "check": "tone-hurry",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/tobiah-fenwright/tone-hurry/soul/r3",
+        "input_hash": "sha256:b943208829ce332894c5af31ebb132baebc695aafd0660d287333d84db93502e",
+        "soul": "tobiah-fenwright",
+        "check": "tone-hurry",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/tobiah-fenwright/tone-hurry/soul/r4",
+        "input_hash": "sha256:8ac9f09b5ef5d89ff80114551ed5c9a1808636338b86250072ddcd3dbeb0eb82",
+        "soul": "tobiah-fenwright",
+        "check": "tone-hurry",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/tobiah-fenwright/tone-hurry/soul/r1",
+        "input_hash": "sha256:54efe0a94c5360c3c584c81aa5626398280ad8b5ae15e7e235bee28772158c10",
+        "soul": "tobiah-fenwright",
+        "check": "tone-hurry",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/tobiah-fenwright/tone-hurry/soul/r3",
+        "input_hash": "sha256:e1c9366a79b6491570b1f8ea9da5074904efc2b8086c8e645d6bda5ccd2a7acd",
+        "soul": "tobiah-fenwright",
+        "check": "tone-hurry",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/tobiah-fenwright/tone-weather/soul/r5",
+        "input_hash": "sha256:0386d2c8dbcfac0fef75b0fd0696a059d337b78351ff86b1d041b9a49759869f",
+        "soul": "tobiah-fenwright",
+        "check": "tone-weather",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-cand-gpt-6.2-sol/tobiah-fenwright/tone-weather/soul/r4",
+        "input_hash": "sha256:a164ee8111e5c6824f4ba4b2b728e7878022addbbcd0cd44d873f2cb81ac2bd9",
+        "soul": "tobiah-fenwright",
+        "check": "tone-weather",
+        "model": "2026-12-08-cand-gpt-6.2-sol",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/tobiah-fenwright/tone-weather/soul/r4",
+        "input_hash": "sha256:319943287fec3c42b2f765087535e56b554c1d6dd6415cef6da93470a9e33edb",
+        "soul": "tobiah-fenwright",
+        "check": "tone-weather",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-1-opus-5.5/tobiah-fenwright/tone-weather/soul/r1",
+        "input_hash": "sha256:76d49a020d02326033a1aaf5f6ccc46d972b3b5a71dba627d1d146e3549674d5",
+        "soul": "tobiah-fenwright",
+        "check": "tone-weather",
+        "model": "2026-12-08-ref-1-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/tobiah-fenwright/tone-weather/soul/r2",
+        "input_hash": "sha256:5bffa327c6c0cbbd1a8ed3320751a65cd968c12e1e377baa378acfbed2746090",
+        "soul": "tobiah-fenwright",
+        "check": "tone-weather",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      },
+      {
+        "sample_id": "2026-12-08-ref-2-opus-5.5/tobiah-fenwright/tone-weather/soul/r3",
+        "input_hash": "sha256:b5747e99d7e59b2045aff77685caa61993b66b0c9dabcdeaae4dbf81144da85d",
+        "soul": "tobiah-fenwright",
+        "check": "tone-weather",
+        "model": "2026-12-08-ref-2-opus-5.5",
+        "condition": "soul",
+        "label": "fitted"
+      }
+    ]
+  },
+  "source_frame": {
+    "n": 149,
+    "frame_hash": "sha256:5acad459a3261404bfabeeb5d9f5741a4f3cbed117a626cc4babd6df321d131a"
+  },
+  "notes": "See PROTOCOL.md (v1). Frame = 149 judged soul-condition tone replies; sample = 2 per run x soul x tone-check stratum (30 strata)."
+}
