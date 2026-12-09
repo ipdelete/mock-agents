@@ -270,6 +270,6 @@ Live, against the local Clef only (no paid calls, no subject calls, no retries):
 THREEX_ROOT=/path/to/3x node evals/clef-formats/run.mjs --set crafted --live
 ```
 
-Each run is capped at its plan size (66 crafted, 24 repo, 90 both), with a hard ceiling of 96 calls (`--max-calls`). It stops after 4 failed calls, and those decisions defer. Evidence (`plan.json`, `rows.json`, `report.json`) goes to `~/.local/state/mock-agents/clef-formats/<run>` (or `--out`), outside the repo.
+Each run is capped at its plan size (66 crafted, 24 repo, 90 both), with a hard ceiling of 96 calls (`--max-calls`). It stops after 4 failed calls: the partial evidence and report are still written, unrun calls are recorded and defer, and the command exits with status 3. If Clef returns an exact tie between its top two choices, the raw choice is kept but every decision that uses it defers. Near-ties (within 0.01) are only flagged. Evidence (`plan.json`, `rows.json`, `report.json`) goes to `~/.local/state/mock-agents/clef-formats/<run>` (or `--out`), outside the repo.
 
 Read `evals/clef-formats/LIMITS.md` before using a result. In short, this says nothing about voice validity: no pair has an independent human judgment, and standalone stays the comparator. The check doesn't change the default grader, the regression rule or any soul.

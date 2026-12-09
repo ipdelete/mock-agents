@@ -61,9 +61,28 @@ function planTasks(set, { diagnostics = true, seed = 217 } = {}) {
   return tasks.map((t, i) => ({ ...t, seq: i, question: QUESTIONS[t.format], task_hash: sha(canonical({ q: QUESTIONS[t.format], state: t.state })) }));
 }
 
-// ---------- scoring (ported verbatim from study.js, with explicit failures) ----------
+// ---------- exact ties ----------
+// An EXACT tie: the top choice's probability equals the runner-up's (as returned). The reported choice then rests on
+// the classifier's tie-break, not on any preference. The raw choice and probabilities are kept on the row, but the
+// row is not used as a decision input: every action that reads it DEFERs (the gate too, since it reads both pair
+// and anchor). A NEAR tie (top two within 0.01, not equal) is only warned about; it still decides.
+function exactTie(row) {
+  if (!row || !row.probabilities) return false;
+  const p = Object.values(row.probabilities).filter(x => typeof x === 'number').sort((a, b) => b - a);
+  return p.length > 1 && p[0] === p[1];
+}
+const NEAR_TIE = 0.01;
+function nearTie(row) {
+  if (!row || !row.probabilities) return false;
+  const p = Object.values(row.probabilities).filter(x => typeof x === 'number').sort((a, b) => b - a);
+  return p.length > 1 && p[0] !== p[1] && p[0] - p[1] < NEAR_TIE;
+}
+
+// ---------- scoring (ported verbatim from study.js, with explicit failures and exact ties) ----------
 const canon = (v, i) => (v === 'A' ? SIDES[i] : v === 'B' ? SIDES[1 - i] : v);
-const labels = (rows, id, format) => SIDES.map(order => rows.find(r => r.id === id && r.format === format && r.order === order)?.value ?? null);
+// Decision input for one task: the raw value, unless the call failed or was an exact tie (then null, so it defers).
+const labels = (rows, id, format) => SIDES.map(order => { const r = rows.find(x => x.id === id && x.format === format && x.order === order); return !r || exactTie(r) ? null : r.value ?? null; });
+const rawLabels = (rows, id, format) => SIDES.map(order => rows.find(r => r.id === id && r.format === format && r.order === order)?.value ?? null);
 const mapped = (rows, id, f) => labels(rows, id, f).map(canon);
 function scoreCase(rows, id) {
   const s = labels(rows, id, 'single'), p = mapped(rows, id, 'pair'), a = mapped(rows, id, 'anchor');
@@ -78,7 +97,8 @@ function scoreCase(rows, id) {
     gate: !agree ? 'DEFER' : p[0] === 'after' ? (after(a[0]) ? 'KEEP' : 'DEFER') : p[0] === 'before' || !after(a[0]) ? 'REVISE' : 'DEFER',
   };
   const missing = [s, p, a].some(x => !complete(x));
-  return { s, p, a, actions, incomplete: missing,
+  const ties = rows.filter(r => r.id === id && CORE.includes(r.format) && exactTie(r)).map(r => `${r.format}/${r.order}`);
+  return { s, p, a, raw: { s: rawLabels(rows, id, 'single'), p: rawLabels(rows, id, 'pair').map(canon), a: rawLabels(rows, id, 'anchor').map(canon) }, exact_ties: ties, actions, incomplete: missing,
     rawSwaps: { preference: complete(p) && !stable(p), anchored: complete(a) && !stable(a) },
     keepSwaps: { preference: flip(p, v => v === 'after'), anchored: flip(a, v => v === 'after'), gate: complete([...p, ...a]) && ((p[0] === 'after' && after(a[0])) !== (p[1] === 'after' && after(a[1]))) } };
 }
@@ -135,4 +155,4 @@ function checkOrientation(tasks, rows) {
   return { ok: !problems.length, problems };
 }
 
-module.exports = { QUESTIONS, QUESTIONS_VERSION, CORE, CHOICES, SIDES, sha, canonical, planTasks, scoreCase, report, checkOrientation, labels, mapped, canon };
+module.exports = { exactTie, nearTie, NEAR_TIE, QUESTIONS, QUESTIONS_VERSION, CORE, CHOICES, SIDES, sha, canonical, planTasks, scoreCase, report, checkOrientation, labels, mapped, canon };

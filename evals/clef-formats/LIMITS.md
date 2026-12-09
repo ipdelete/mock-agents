@@ -11,10 +11,13 @@ This is an **opt-in engineering check**. It is not the default grader, it does n
 - **Order matters.** Every pair is asked in both presentation orders. Raw and KEEP-changing order disagreements are reported separately. A one-order answer is not a decision.
 - **Repo excerpts compare models, not edits.** They pair an opus-5.5 reply ("before") with a gpt-6.2-sol reply ("after") to the same question. That shows how the formats treat a real voice drift. It is not an instruction edit, and it is not evidence that an edit improved anything.
 - **Anchors.** The crafted anchors are substitutes, not editor-approved. For repo excerpts, the anchored format's only example is the soul's own Vibe paragraph.
-- **Near-ties decide some choices.** Clef returns probabilities; when the top two are within 0.01 the reported choice rests on tie-breaking. Such rows are listed as near-ties. In the first live rehearsal, the only choice that differed from the frozen study (crafted R1, anchored, "after" order) was an exact tie (A = B = 0.2961). It moved R1's anchored action from DEFER to KEEP.
+- **Exact ties defer; near-ties only warn.** Clef returns a probability for each choice.
+  - **Exact tie:** the top two probabilities are equal. The reported choice then comes from the classifier's tie-break, not from a preference. The raw choice and probabilities stay in `rows.json`, but the call is not used as a decision input: every action that reads it DEFERs. That includes the gate when either its preference or its anchored input is tied. Exact ties are listed in the output.
+  - **Near-tie:** the top two are within 0.01 but not equal. This is a warning only, and the choice still decides.
+  - In the first live rehearsal (04d66db), the only choice that differed from the frozen study was an exact tie: crafted R1, anchored, "after" order (A = B = 0.2961). Before this rule, the tie-break made anchored KEEP a worse edit. It now DEFERs.
 - **Diagnostics never decide.** The reference-cue, trait-target and across-turns probes run in the same runner on named crafted cases. They are reported beside the decisions and never change an action.
 - **Offline output is not Clef.** The default run uses a deterministic stub whose choices are derived from a hash. It checks wiring, plan size, orientation and reporting only.
 - **Live scope.** `--live` calls only the local classifier `gateway-decisions/omlx/clef-flash`, through a 3x checkout's typed adapter (`THREEX_ROOT`). No paid model, no subject call, no retries.
   - Each run is capped at the plan size: 66 for the crafted set, 24 for the repo set, 90 for both. There is a hard ceiling of 96, and the run stops after 4 failed calls.
-  - Unrun calls are reported as not run, and their decisions DEFER.
+  - Unrun calls are reported as not run, and their decisions DEFER. A stopped run still writes its partial `plan.json`, `rows.json` and `report.json`, then exits with status 3.
 - **Small and fitted.** 9 crafted cases and 4 repo pairs, on fitted tone probes. Nothing here generalises.

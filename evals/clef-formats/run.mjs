@@ -46,7 +46,10 @@ if (!live) {
   const cp = require('node:child_process');
   for (const k of ['spawn', 'spawnSync', 'execFile', 'execFileSync', 'exec', 'execSync', 'fork']) cp[k] = () => { attempts.process++; throw new Error('process start blocked offline'); };
   graderId = 'stub:deterministic';
+  // Test hook (offline stub only): CLEF_FORMATS_STUB_FAIL=1 makes every stub call fail, to exercise the stop rule.
+  const stubFail = process.env.CLEF_FORMATS_STUB_FAIL === '1';
   classify = async (_m, ctx) => {
+    if (stubFail) return { stopReason: 'error', errorMessage: 'stub failure (CLEF_FORMATS_STUB_FAIL)', answers: {} };
     const q = Object.values(ctx.questions)[0];
     const keys = Object.keys(q.criteria);
     const h = parseInt(F.sha(F.canonical(ctx)).slice(7, 15), 16);
@@ -90,8 +93,9 @@ for (const { set, tasks } of plans) {
     } catch (e) { failures++; row = { value: null, probabilities: null, error: String(e.message).slice(0, 200) }; }
     rows.push({ id: t.id, format: t.format, order: t.order, seq: t.seq, task_hash: t.task_hash, ...row, latency_ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e3) / 1e3 });
   }
-  // Near-ties: the top two choice probabilities within 0.01. The choice then rests on tie-breaking, not on Clef's view.
-  for (const r of rows) if (r.probabilities) { const p = Object.values(r.probabilities).sort((a, b) => b - a); r.near_tie = p.length > 1 && p[0] - p[1] < 0.01; }
+  // Exact ties keep their raw choice and probabilities on the row but defer every action that reads them (formats.js).
+  // Near-ties (within 0.01, not equal) are warned about only.
+  for (const r of rows) { r.exact_tie = F.exactTie(r); r.near_tie = F.nearTie(r); }
   const orientation = F.checkOrientation(tasks, rows);
   const rep = F.report(set, rows);
   results.push({ set: set.id, provenance: set.provenance, rows, orientation, ...rep });
@@ -100,11 +104,11 @@ fs.writeFileSync(path.join(out, 'rows.json'), JSON.stringify(results.map(r => ({
 const summary = { run_id: runId, mode: live ? 'live-local-clef' : 'offline-stub', grader: graderId, questions_version: F.QUESTIONS_VERSION, planned, calls_made: calls, failures, not_run: planned - calls,
   stopped: failures >= STOP_AFTER_FAILURES, offline_blocked_attempts: live ? null : attempts, subject_calls: 0, out,
   sets: results.map(r => ({ set: r.set, orientation_ok: r.orientation.ok, orientation_problems: r.orientation.problems, denominators: r.denominators, aggregate: r.aggregate,
-    near_ties: r.rows.filter(x => x.near_tie).map(x => `${x.id}/${x.format}/${x.order}`), cases: r.cases.map(c => ({ id: c.id, label: c.label, actions: c.actions, incomplete: c.incomplete, keep_swaps: c.keepSwaps, probes: c.probes })) })) };
+    exact_ties: r.rows.filter(x => x.exact_tie).map(x => `${x.id}/${x.format}/${x.order}`), near_ties: r.rows.filter(x => x.near_tie).map(x => `${x.id}/${x.format}/${x.order}`), cases: r.cases.map(c => ({ id: c.id, label: c.label, actions: c.actions, incomplete: c.incomplete, keep_swaps: c.keepSwaps, probes: c.probes })) })) };
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(summary, null, 2));
 
 // ---------- readable output ----------
-const lines = [`Clef format check (${summary.mode}, ${graderId}); ${calls}/${planned} calls, ${failures} failed${summary.stopped ? ', STOPPED' : ''}; evidence: ${out}`];
+const lines = [`Clef format check (${summary.mode}, ${graderId}); ${calls}/${planned} calls, ${failures} failed${summary.stopped ? `, STOPPED after ${STOP_AFTER_FAILURES} failures (partial; unrun calls DEFER)` : ''}; evidence: ${out}`];
 if (!live) lines.push('OFFLINE STUB: choices are hash-derived placeholders that test wiring only. They say nothing about Clef or about voice.');
 for (const r of summary.sets) {
   lines.push('', `== ${r.set}  (orientation ${r.orientation_ok ? 'ok' : 'PROBLEMS: ' + r.orientation_problems.join('; ')})`);
@@ -116,10 +120,12 @@ for (const r of summary.sets) {
     lines.push('rule         keep-on-worse  keep-on-both-bad  useful-keep  useful-lost  defer  keep-changing-swaps  new-false-keep-vs-standalone');
     for (const [k, a] of Object.entries(r.aggregate)) lines.push(`${k.padEnd(12)} ${String(a.keep_on_worse).padEnd(14)} ${String(a.keep_on_both_bad).padEnd(17)} ${String(a.useful_keep).padEnd(12)} ${String(a.useful_keep_lost).padEnd(12)} ${String(a.defer).padEnd(6)} ${String(a.keep_changing_order_swaps ?? 'n/a').padEnd(20)} ${a.new_false_keep_vs_standalone ?? 'n/a'}`);
   }
-  if (r.near_ties.length) lines.push('', `near-ties (top two probabilities within 0.01; the choice rests on tie-breaking): ${r.near_ties.join(', ')}`);
+  if (r.exact_ties.length) lines.push('', `exact ties (top two probabilities equal; raw choice kept, every action using it DEFERs): ${r.exact_ties.join(', ')}`);
+  if (r.near_ties.length) lines.push('', `near-ties (top two within 0.01 but not equal; warning only, the choice still decides): ${r.near_ties.join(', ')}`);
   if (d.unlabelled) lines.push('', `${d.unlabelled} unlabelled repo excerpt(s): decisions shown, never scored. No human label exists for them.`);
 }
 lines.push('', 'Not voice validity: no independent human judgments. Standalone is the comparator, not an adopted rule. See evals/clef-formats/LIMITS.md.');
 console.log(lines.join('\n'));
 if (!live && (attempts.network || attempts.process)) { console.error('offline run attempted network or process start'); process.exit(1); }
+if (summary.stopped) { console.error(`STOPPED after ${failures} failed calls; ${planned - calls} call(s) not run. Partial evidence and report written to ${out}`); process.exit(3); }
 process.exit(summary.sets.every(s => s.orientation_ok) ? 0 : 1);

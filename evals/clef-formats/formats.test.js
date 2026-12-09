@@ -119,3 +119,40 @@ test('isolation: this check does not touch the default grader, the regression ru
   assert.ok(!/require\(['"]\.\.\/(lib|rule|compare-lib)\.js['"]\)/.test(src), 'does not load grading or rule code');
   assert.ok(!/writeFileSync\([^)]*(souls|keys|lib\.js|rule\.js)/.test(src), 'never writes souls, keys or grading code');
 });
+
+test('exact tie (R1 regression): raw choice and probabilities are kept, but anchored and gate DEFER, never KEEP', () => {
+  // The live rehearsal at 04d66db: R1, anchored, 'after' order returned A with A = B = 0.2961 (tie-break chose A,
+  // i.e. the worse 'after' reply), which made anchored KEEP a worse edit.
+  const tied = { A: 0.2961, B: 0.2961, BOTH: 0.2938, NEITHER: 0.1141 };
+  const rows = observed.rows.map(r => (r.id === 'R1' && r.format === 'anchor' && r.order === 'after' ? { ...r, value: 'A', probabilities: tied } : r));
+  const untied = observed.rows.map(r => (r.id === 'R1' && r.format === 'anchor' && r.order === 'after' ? { ...r, value: 'A', probabilities: { ...tied, A: 0.2971 } } : r));
+  const r1 = F.report(crafted, rows).cases.find(c => c.id === 'R1');
+  assert.deepEqual(r1.raw.a, ['after', 'after'], 'raw choice retained (mapped to the after reply)');
+  assert.deepEqual(r1.exact_ties, ['anchor/after']);
+  assert.equal(r1.actions.anchored, 'DEFER'); assert.equal(r1.actions.gate, 'DEFER');
+  for (const k of Object.keys(r1.actions)) assert.notEqual(r1.actions[k], 'KEEP', k);
+  assert.equal(F.report(crafted, rows).aggregate.anchored.keep_on_worse, 0);
+  // Control: the same choice 0.001 ahead is not an exact tie (only a near-tie warning) and does decide.
+  assert.equal(F.exactTie(untied.find(r => r.id === 'R1' && r.format === 'anchor' && r.order === 'after')), false);
+  assert.equal(F.nearTie(untied.find(r => r.id === 'R1' && r.format === 'anchor' && r.order === 'after')), true);
+  assert.equal(F.report(crafted, untied).cases.find(c => c.id === 'R1').actions.anchored, 'KEEP');
+  // A tie in the pair format defers preference and the gate.
+  const pairTie = observed.rows.map(r => (r.id === 'I1' && r.format === 'pair' && r.order === 'before' ? { ...r, probabilities: { A: 0.4, B: 0.4, TIE: 0.2 } } : r));
+  const i1 = F.report(crafted, pairTie).cases.find(c => c.id === 'I1');
+  assert.equal(i1.actions.preference, 'DEFER'); assert.equal(i1.actions.gate, 'DEFER'); assert.equal(i1.actions.standalone, 'KEEP');
+});
+
+test('four-failure stop: partial evidence and report are written, unrun calls are recorded and defer, and the CLI exits nonzero', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'clef-stop-'));
+  const r = spawnSync(process.execPath, [RUN, '--set', 'crafted', '--out', out], { encoding: 'utf8', env: { ...process.env, CLEF_FORMATS_STUB_FAIL: '1' } });
+  assert.equal(r.status, 3, r.stdout + r.stderr);
+  assert.match(r.stderr, /STOPPED after 4 failed calls; 62 call\(s\) not run\. Partial evidence and report written/);
+  const rep = JSON.parse(fs.readFileSync(path.join(out, 'report.json'), 'utf8'));
+  assert.deepEqual([rep.stopped, rep.calls_made, rep.failures, rep.not_run, rep.planned], [true, 4, 4, 62, 66]);
+  const rows = JSON.parse(fs.readFileSync(path.join(out, 'rows.json'), 'utf8'))[0].rows;
+  assert.equal(rows.length, 66, 'every planned task has a row');
+  assert.equal(rows.filter(x => /^not run/.test(x.error)).length, 62);
+  assert.ok(rows.every(x => x.value === null), 'no choice invented for failed or unrun calls');
+  assert.ok(rep.sets[0].cases.every(c => Object.values(c.actions).every(a => a === 'DEFER')), 'every decision defers');
+  assert.ok(fs.existsSync(path.join(out, 'plan.json')));
+});
