@@ -103,6 +103,7 @@ test('CLI offline by default: no network or process start, every set orientation
   assert.equal(rep.subject_calls, 0);
   assert.ok(rep.sets.every(s => s.orientation_ok));
   assert.match(r.stdout, /Not voice validity/);
+  assert.ok(rep.sets.every(s => Array.isArray(s.near_ties)), 'near-ties reported per set');
 });
 
 test('CLI caps: refuses above the hard ceiling or the plan size, and --live without THREEX_ROOT (no calls)', () => {

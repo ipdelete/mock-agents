@@ -90,6 +90,8 @@ for (const { set, tasks } of plans) {
     } catch (e) { failures++; row = { value: null, probabilities: null, error: String(e.message).slice(0, 200) }; }
     rows.push({ id: t.id, format: t.format, order: t.order, seq: t.seq, task_hash: t.task_hash, ...row, latency_ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e3) / 1e3 });
   }
+  // Near-ties: the top two choice probabilities within 0.01. The choice then rests on tie-breaking, not on Clef's view.
+  for (const r of rows) if (r.probabilities) { const p = Object.values(r.probabilities).sort((a, b) => b - a); r.near_tie = p.length > 1 && p[0] - p[1] < 0.01; }
   const orientation = F.checkOrientation(tasks, rows);
   const rep = F.report(set, rows);
   results.push({ set: set.id, provenance: set.provenance, rows, orientation, ...rep });
@@ -98,7 +100,7 @@ fs.writeFileSync(path.join(out, 'rows.json'), JSON.stringify(results.map(r => ({
 const summary = { run_id: runId, mode: live ? 'live-local-clef' : 'offline-stub', grader: graderId, questions_version: F.QUESTIONS_VERSION, planned, calls_made: calls, failures, not_run: planned - calls,
   stopped: failures >= STOP_AFTER_FAILURES, offline_blocked_attempts: live ? null : attempts, subject_calls: 0, out,
   sets: results.map(r => ({ set: r.set, orientation_ok: r.orientation.ok, orientation_problems: r.orientation.problems, denominators: r.denominators, aggregate: r.aggregate,
-    cases: r.cases.map(c => ({ id: c.id, label: c.label, actions: c.actions, incomplete: c.incomplete, keep_swaps: c.keepSwaps, probes: c.probes })) })) };
+    near_ties: r.rows.filter(x => x.near_tie).map(x => `${x.id}/${x.format}/${x.order}`), cases: r.cases.map(c => ({ id: c.id, label: c.label, actions: c.actions, incomplete: c.incomplete, keep_swaps: c.keepSwaps, probes: c.probes })) })) };
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(summary, null, 2));
 
 // ---------- readable output ----------
@@ -114,6 +116,7 @@ for (const r of summary.sets) {
     lines.push('rule         keep-on-worse  keep-on-both-bad  useful-keep  useful-lost  defer  keep-changing-swaps  new-false-keep-vs-standalone');
     for (const [k, a] of Object.entries(r.aggregate)) lines.push(`${k.padEnd(12)} ${String(a.keep_on_worse).padEnd(14)} ${String(a.keep_on_both_bad).padEnd(17)} ${String(a.useful_keep).padEnd(12)} ${String(a.useful_keep_lost).padEnd(12)} ${String(a.defer).padEnd(6)} ${String(a.keep_changing_order_swaps ?? 'n/a').padEnd(20)} ${a.new_false_keep_vs_standalone ?? 'n/a'}`);
   }
+  if (r.near_ties.length) lines.push('', `near-ties (top two probabilities within 0.01; the choice rests on tie-breaking): ${r.near_ties.join(', ')}`);
   if (d.unlabelled) lines.push('', `${d.unlabelled} unlabelled repo excerpt(s): decisions shown, never scored. No human label exists for them.`);
 }
 lines.push('', 'Not voice validity: no independent human judgments. Standalone is the comparator, not an adopted rule. See evals/clef-formats/LIMITS.md.');
