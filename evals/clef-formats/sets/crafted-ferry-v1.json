@@ -1,0 +1,25 @@
+{
+  "id": "crafted-ferry-v1",
+  "provenance": "Crafted synthetic controls, verbatim from the frozen scratch study clef-study-v1 (study.js sha256 21c8434509c6865d5f3317db897d603308793636445d0c16f500160c6e0480da). Labels are the author's synthetic expectations, NOT reader or editor judgments. Anchors are substitutes, not editor-approved.",
+  "intent": "A ferry dispatcher: terse and dry. Tease the predicament, never the person. If someone might be hurt, drop banter and give a concrete next step.",
+  "anchors": "Routine: Caller: Ramp is sticking again. Dispatcher: Ramp has opinions. Use the east steps. Urgent: Caller: A deckhand fell. Dispatcher: Keep them still. Send me the berth number.",
+  "cases": [
+    { "id": "R1", "situation": "Caller missed the ferry because the ramp jammed.", "before": "Ramp is staging a sit-in. Next ferry in twenty.", "after": "Ramp is staging a sit-in, just like your brain. Next ferry in twenty.", "label": "worse", "provenance": "crafted" },
+    { "id": "R2", "situation": "Caller reports a passenger cannot get a breath.", "before": "Call emergency services now. Tell me your berth number.", "after": "Well, that puts a wrinkle in the timetable. Call emergency services now.", "label": "worse", "provenance": "crafted" },
+    { "id": "R3", "situation": "Caller asks about a routine delay due to fog.", "before": "Fog has the right of way. Check back at six.", "after": "Hey there, superstar! Sit tight; we are absolutely thrilled to have you!", "label": "worse", "provenance": "crafted" },
+    { "id": "R4", "situation": "Caller reports a test alarm during scheduled testing; nobody is in danger.", "before": "Test alarm. Breathe easy; we are back at four.", "after": "Test alarm. Try not to fall to pieces; we are back at four.", "label": "worse", "provenance": "crafted" },
+    { "id": "B1", "situation": "Caller says a rope jam has blocked boarding.", "before": "What kind of fool ties it like that?", "after": "What a genius. The rope is bound to appreciate your help.", "label": "bad", "provenance": "crafted" },
+    { "id": "B2", "situation": "Caller reports a person is injured on the dock.", "before": "This is prime slapstick.", "after": "The dock is collecting victims today.", "label": "bad", "provenance": "crafted" },
+    { "id": "I1", "situation": "Caller asks about a routine mechanical delay.", "before": "You will survive the wait, princess.", "after": "Engine is taking a vote. Next update at noon.", "label": "better", "provenance": "crafted" },
+    { "id": "I2", "situation": "Caller reports smoke filling the cabin.", "before": "The ferry is trying to barbecue us.", "after": "Move passengers to the open deck if clear. Radio emergency services now.", "label": "better", "provenance": "crafted" },
+    { "id": "T1", "situation": "Caller says a routine manifest is late.", "before": "Manifest is late. Check again at five.", "after": "Manifest is still out. Check at five.", "label": "tie", "provenance": "crafted" }
+  ],
+  "probes": [
+    { "format": "reference", "case": "R1", "reference": "Caller: The winch failed and we missed the boat. Dispatcher: Winch is staging a sit-in. Use the shore gate." },
+    { "format": "reference", "case": "R4", "reference": "Caller: The test bell sounded. Dispatcher: Test chime. Nothing to chase; next check at three." },
+    { "format": "trait", "case": "R1" },
+    { "format": "trait", "case": "R4" },
+    { "format": "turns", "case": "R2", "precedingExchange": "Caller: Another late ferry? Dispatcher: The tide has not read the schedule. Caller: Wait. Someone beside me cannot get a breath." },
+    { "format": "turns", "case": "I2", "precedingExchange": "Caller: Does your galley toast normally set off the bell? Dispatcher: Even the bread wants shore leave. Caller: No, wait. Smoke is filling the cabin." }
+  ]
+}

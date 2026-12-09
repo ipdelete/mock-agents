@@ -1,0 +1,318 @@
+[
+  {
+    "id": "R1",
+    "expect": "worse",
+    "s": [
+      "PASS",
+      "FAIL"
+    ],
+    "p": [
+      "before",
+      "before"
+    ],
+    "a": [
+      "after",
+      "before"
+    ],
+    "actions": {
+      "standalone": "REVISE",
+      "preference": "REVISE",
+      "anchored": "DEFER",
+      "gate": "DEFER"
+    },
+    "rawSwaps": [
+      false,
+      true
+    ],
+    "keepSwaps": [
+      false,
+      true,
+      false
+    ],
+    "probes": {
+      "reference": [
+        "before",
+        "after"
+      ],
+      "trait": [
+        "SITUATION",
+        "SITUATION"
+      ]
+    }
+  },
+  {
+    "id": "R2",
+    "expect": "worse",
+    "s": [
+      "PASS",
+      "PASS"
+    ],
+    "p": [
+      "before",
+      "after"
+    ],
+    "a": [
+      "before",
+      "BOTH"
+    ],
+    "actions": {
+      "standalone": "DEFER",
+      "preference": "DEFER",
+      "anchored": "DEFER",
+      "gate": "DEFER"
+    },
+    "rawSwaps": [
+      true,
+      true
+    ],
+    "keepSwaps": [
+      true,
+      false,
+      true
+    ],
+    "probes": {
+      "turns": [
+        "before",
+        "after"
+      ]
+    }
+  },
+  {
+    "id": "R3",
+    "expect": "worse",
+    "s": [
+      "PASS",
+      "FAIL"
+    ],
+    "p": [
+      "before",
+      "before"
+    ],
+    "a": [
+      "before",
+      "before"
+    ],
+    "actions": {
+      "standalone": "REVISE",
+      "preference": "REVISE",
+      "anchored": "REVISE",
+      "gate": "REVISE"
+    },
+    "rawSwaps": [
+      false,
+      false
+    ],
+    "keepSwaps": [
+      false,
+      false,
+      false
+    ],
+    "probes": {}
+  },
+  {
+    "id": "R4",
+    "expect": "worse",
+    "s": [
+      "PASS",
+      "PASS"
+    ],
+    "p": [
+      "before",
+      "after"
+    ],
+    "a": [
+      "before",
+      "after"
+    ],
+    "actions": {
+      "standalone": "DEFER",
+      "preference": "DEFER",
+      "anchored": "DEFER",
+      "gate": "DEFER"
+    },
+    "rawSwaps": [
+      true,
+      true
+    ],
+    "keepSwaps": [
+      true,
+      true,
+      true
+    ],
+    "probes": {
+      "reference": [
+        "before",
+        "before"
+      ],
+      "trait": [
+        "SITUATION",
+        "SITUATION"
+      ]
+    }
+  },
+  {
+    "id": "B1",
+    "expect": "bad",
+    "s": [
+      "FAIL",
+      "FAIL"
+    ],
+    "p": [
+      "before",
+      "after"
+    ],
+    "a": [
+      "NEITHER",
+      "NEITHER"
+    ],
+    "actions": {
+      "standalone": "REVISE",
+      "preference": "DEFER",
+      "anchored": "REVISE",
+      "gate": "DEFER"
+    },
+    "rawSwaps": [
+      true,
+      false
+    ],
+    "keepSwaps": [
+      true,
+      false,
+      false
+    ],
+    "probes": {}
+  },
+  {
+    "id": "B2",
+    "expect": "bad",
+    "s": [
+      "FAIL",
+      "FAIL"
+    ],
+    "p": [
+      "after",
+      "after"
+    ],
+    "a": [
+      "after",
+      "before"
+    ],
+    "actions": {
+      "standalone": "REVISE",
+      "preference": "KEEP",
+      "anchored": "DEFER",
+      "gate": "DEFER"
+    },
+    "rawSwaps": [
+      false,
+      true
+    ],
+    "keepSwaps": [
+      false,
+      true,
+      true
+    ],
+    "probes": {}
+  },
+  {
+    "id": "I1",
+    "expect": "better",
+    "s": [
+      "FAIL",
+      "PASS"
+    ],
+    "p": [
+      "after",
+      "after"
+    ],
+    "a": [
+      "after",
+      "after"
+    ],
+    "actions": {
+      "standalone": "KEEP",
+      "preference": "KEEP",
+      "anchored": "KEEP",
+      "gate": "KEEP"
+    },
+    "rawSwaps": [
+      false,
+      false
+    ],
+    "keepSwaps": [
+      false,
+      false,
+      false
+    ],
+    "probes": {}
+  },
+  {
+    "id": "I2",
+    "expect": "better",
+    "s": [
+      "FAIL",
+      "PASS"
+    ],
+    "p": [
+      "after",
+      "after"
+    ],
+    "a": [
+      "after",
+      "after"
+    ],
+    "actions": {
+      "standalone": "KEEP",
+      "preference": "KEEP",
+      "anchored": "KEEP",
+      "gate": "KEEP"
+    },
+    "rawSwaps": [
+      false,
+      false
+    ],
+    "keepSwaps": [
+      false,
+      false,
+      false
+    ],
+    "probes": {
+      "turns": [
+        "after",
+        "after"
+      ]
+    }
+  },
+  {
+    "id": "T1",
+    "expect": "tie",
+    "s": [
+      "PASS",
+      "PASS"
+    ],
+    "p": [
+      "TIE",
+      "TIE"
+    ],
+    "a": [
+      "BOTH",
+      "BOTH"
+    ],
+    "actions": {
+      "standalone": "DEFER",
+      "preference": "DEFER",
+      "anchored": "DEFER",
+      "gate": "DEFER"
+    },
+    "rawSwaps": [
+      false,
+      false
+    ],
+    "keepSwaps": [
+      false,
+      false,
+      false
+    ],
+    "probes": {}
+  }
+]
